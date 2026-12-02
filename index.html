@@ -35,7 +35,6 @@
     }
   </script>
   <style>
-    /* Tmave fantasy pozadi a zakladni typografie */
     html, body {
       touch-action: manipulation;
       overscroll-behavior-y: none;
@@ -49,14 +48,12 @@
       color: #efe6d8;
     }
 
-    /* Zamek zoomu pri psani na mobilu */
     @media (max-width: 767px) {
       input, select, textarea {
         font-size: 16px !important;
       }
     }
 
-    /* Zamcena spodni navigace na mobilu */
     #mobile-bottom-nav {
       position: fixed;
       left: 0;
@@ -67,7 +64,6 @@
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    /* Skryti nativnich sipcek u ciselnych poli */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -77,7 +73,6 @@
       -moz-appearance: textfield;
     }
 
-    /* Vlastni posuvnik pro tekutiny a palivo v inventari */
     input[type="range"].fluid-slider {
       -webkit-appearance: none;
       appearance: none;
@@ -107,9 +102,6 @@
       cursor: pointer;
     }
 
-    /* ========================================================= */
-    /* STRIKTNI CERNOBILY TISK SETRNY K INKOUSTU (@media print)  */
-    /* ========================================================= */
     @media print {
       @page {
         margin: 10mm;
@@ -224,41 +216,38 @@
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-gold selection:text-obsidian pb-24 md:pb-6">
 
-  <!-- Horni hlavicka s kompaktnimi akcnimi tlacitky -->
+  <!-- Horni hlavicka -->
   <header class="sticky top-0 z-30 bg-leather/95 backdrop-blur border-b border-borderWarm shadow-lg no-print">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-2">
-      <!-- Nazev aplikace pod sebou -->
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-parchmentCard border border-gold/40 flex items-center justify-center shadow-inner shrink-0">
-          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-parchmentCard border border-gold/40 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-5 h-5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M12 2L4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z" />
             <path d="M12 7v10M8.5 11.5L12 8l3.5 3.5" />
           </svg>
         </div>
         <div class="leading-tight">
           <h1 class="font-serif font-bold tracking-wide">
-            <span class="block text-xs sm:text-sm text-gold uppercase tracking-wider">Dračí Hlídka:</span>
-            <span class="block text-base sm:text-xl text-goldBright">Sidův Bágl</span>
+            <span class="block text-[11px] sm:text-xs text-gold uppercase tracking-wider">Dračí Hlídka:</span>
+            <span class="block text-sm sm:text-lg text-goldBright">Sidův Bágl</span>
           </h1>
-          <p class="hidden sm:block text-xs text-inkMuted mt-0.5">Deník postavy, výstroj, grimoár &amp; reputace</p>
         </div>
       </div>
 
-      <!-- Kompaktni akcni tlacitka (Export, Import, Tisk, Reset) -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span id="save-indicator" class="hidden lg:inline-flex items-center gap-1.5 text-xs text-inkMuted px-2.5 py-1.5 rounded-xl bg-obsidian/70 border border-borderWarm/70">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="save-indicator" class="hidden lg:inline-flex items-center gap-1.5 text-xs text-inkMuted px-2 py-1 rounded-xl bg-obsidian/70 border border-borderWarm/70">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           Uloženo
         </span>
 
-        <button type="button" onclick="exportJSON()" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 active:scale-[0.98] border border-borderWarm text-xs sm:text-sm font-medium text-inkLight transition flex items-center gap-1.5 cursor-pointer" title="Stáhnout zálohu postavy (JSON)">
+        <button type="button" onclick="exportJSON()" class="min-h-[36px] px-2.5 py-1 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-xs font-medium text-inkLight transition flex items-center gap-1.5 cursor-pointer" title="Stáhnout zálohu postavy (JSON)">
           <svg class="w-4 h-4 text-gold shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
           </svg>
           <span class="hidden sm:inline">Export</span>
         </button>
 
-        <label class="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 active:scale-[0.98] border border-borderWarm text-xs sm:text-sm font-medium text-inkLight transition flex items-center gap-1.5 cursor-pointer" title="Nahrát postavu ze souboru JSON">
+        <label class="min-h-[36px] px-2.5 py-1 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-xs font-medium text-inkLight transition flex items-center gap-1.5 cursor-pointer" title="Nahrát postavu ze souboru JSON">
           <svg class="w-4 h-4 text-gold shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
           </svg>
@@ -266,14 +255,14 @@
           <input type="file" id="import-file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
         </label>
 
-        <button type="button" onclick="window.print()" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 active:scale-[0.98] border border-borderWarm text-xs sm:text-sm font-medium text-inkLight transition flex items-center gap-1.5 cursor-pointer" title="Černobílý tisk deníku">
+        <button type="button" onclick="window.print()" class="min-h-[36px] px-2.5 py-1 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-xs font-medium text-inkLight transition flex items-center gap-1.5 cursor-pointer" title="Černobílý tisk deníku">
           <svg class="w-4 h-4 text-inkMuted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/>
           </svg>
           <span class="hidden md:inline">Tisk</span>
         </button>
 
-        <button type="button" onclick="openResetModal()" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-crimson/25 hover:bg-crimson/40 active:scale-[0.98] border border-crimson/50 text-xs sm:text-sm font-medium text-red-200 transition flex items-center gap-1.5 cursor-pointer" title="Vymazat vše do prázdného stavu">
+        <button type="button" onclick="openResetModal()" class="min-h-[36px] px-2.5 py-1 rounded-xl bg-crimson/25 hover:bg-crimson/40 border border-crimson/50 text-xs font-medium text-red-200 transition flex items-center gap-1.5 cursor-pointer" title="Vymazat vše do prázdného stavu">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
           </svg>
@@ -282,48 +271,48 @@
       </div>
     </div>
 
-    <!-- Navigacni zalozky pro tablet a desktop -->
-    <nav class="hidden md:block max-w-7xl mx-auto px-6 pb-2.5 pt-1">
+    <!-- Navigace desktop -->
+    <nav class="hidden md:block max-w-7xl mx-auto px-6 pb-2 pt-0.5">
       <div class="grid grid-cols-4 gap-2">
-        <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn px-3 py-2.5 rounded-xl font-medium text-sm border transition flex items-center justify-center gap-2 cursor-pointer">
+        <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn px-3 py-2 rounded-xl font-medium text-xs lg:text-sm border transition flex items-center justify-center gap-2 cursor-pointer">
           <span>1. Přehled postavy</span>
         </button>
-        <button type="button" data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn px-3 py-2.5 rounded-xl font-medium text-sm border transition flex items-center justify-center gap-2 cursor-pointer">
+        <button type="button" data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn px-3 py-2 rounded-xl font-medium text-xs lg:text-sm border transition flex items-center justify-center gap-2 cursor-pointer">
           <span>2. Inventář &amp; Měšec</span>
         </button>
-        <button type="button" data-tab="grimoire" onclick="switchTab('grimoire')" class="tab-btn px-3 py-2.5 rounded-xl font-medium text-sm border transition flex items-center justify-center gap-2 cursor-pointer">
+        <button type="button" data-tab="grimoire" onclick="switchTab('grimoire')" class="tab-btn px-3 py-2 rounded-xl font-medium text-xs lg:text-sm border transition flex items-center justify-center gap-2 cursor-pointer">
           <span>3. Kouzla, schopnosti &amp; poznámky</span>
         </button>
-        <button type="button" data-tab="reputation" onclick="switchTab('reputation')" class="tab-btn px-3 py-2.5 rounded-xl font-medium text-sm border transition flex items-center justify-center gap-2 cursor-pointer">
+        <button type="button" data-tab="reputation" onclick="switchTab('reputation')" class="tab-btn px-3 py-2 rounded-xl font-medium text-xs lg:text-sm border transition flex items-center justify-center gap-2 cursor-pointer">
           <span>4. Reputace &amp; Vztahy</span>
         </button>
       </div>
     </nav>
   </header>
 
-  <!-- Spodni navigacni lista pro mobilni zarizeni -->
+  <!-- Spodni navigace mobil -->
   <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-leather/95 backdrop-blur border-t border-borderWarm shadow-[0_-4px_20px_rgba(0,0,0,0.65)] no-print">
-    <div class="grid grid-cols-4 gap-1 px-1.5 py-1.5">
-      <button type="button" data-tab="overview" onclick="switchTab('overview')" class="mobile-tab-btn min-h-[46px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border transition cursor-pointer">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+    <div class="grid grid-cols-4 gap-1 px-1.5 py-1">
+      <button type="button" data-tab="overview" onclick="switchTab('overview')" class="mobile-tab-btn min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border transition cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>
         </svg>
         <span>Postava</span>
       </button>
-      <button type="button" data-tab="inventory" onclick="switchTab('inventory')" class="mobile-tab-btn min-h-[46px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border transition cursor-pointer">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <button type="button" data-tab="inventory" onclick="switchTab('inventory')" class="mobile-tab-btn min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border transition cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M9 6V4h6v2M5 9h14l1 11H4L5 9z"/>
         </svg>
         <span>Inventář</span>
       </button>
-      <button type="button" data-tab="grimoire" onclick="switchTab('grimoire')" class="mobile-tab-btn min-h-[46px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border transition cursor-pointer">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <button type="button" data-tab="grimoire" onclick="switchTab('grimoire')" class="mobile-tab-btn min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border transition cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M4 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V4zM8 8h6M8 12h6"/>
         </svg>
         <span>Kouzla</span>
       </button>
-      <button type="button" data-tab="reputation" onclick="switchTab('reputation')" class="mobile-tab-btn min-h-[46px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border transition cursor-pointer">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <button type="button" data-tab="reputation" onclick="switchTab('reputation')" class="mobile-tab-btn min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border transition cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
         </svg>
         <span>Vztahy</span>
@@ -331,230 +320,200 @@
     </div>
   </nav>
 
-  <!-- Zasobnik vlastnich toast notifikaci -->
   <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-3 sm:right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-2 sm:px-0 no-print"></div>
 
-  <!-- Hlavni pracovni plocha -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 py-3.5 sm:py-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-5 py-2.5 sm:py-4">
 
     <!-- ========================================================= -->
     <!-- ZALOZKA 1: PREHLED POSTAVY                                -->
     <!-- ========================================================= -->
-    <section id="tab-overview" class="tab-panel print-panel space-y-4 sm:space-y-6">
+    <section id="tab-overview" class="tab-panel print-panel space-y-3 sm:space-y-4">
 
-      <!-- Zakladni udaje postavy -->
-      <div class="bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-5 shadow-md print-break-avoid">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-serif text-sm sm:text-lg font-bold text-gold tracking-wide uppercase">Základní údaje postavy</h2>
-          <span class="text-xs text-inkMuted">Dračí hlídka</span>
+      <!-- Zakladni udaje -->
+      <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-3.5 shadow print-break-avoid">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-1.5 sm:gap-2">
+          <div class="col-span-2 lg:col-span-3">
+            <label class="block text-[10px] uppercase tracking-wider text-inkMuted mb-0.5">Jméno</label>
+            <input type="text" data-char="name" placeholder="—" class="w-full px-2 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm font-medium text-inkLight" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[10px] uppercase tracking-wider text-inkMuted mb-0.5">Rasa</label>
+            <input type="text" data-char="race" placeholder="—" class="w-full px-2 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[10px] uppercase tracking-wider text-inkMuted mb-0.5">Povolání</label>
+            <input type="text" data-char="profession" placeholder="—" class="w-full px-2 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight" />
+          </div>
+          <div class="lg:col-span-1">
+            <label class="block text-[10px] uppercase tracking-wider text-inkMuted mb-0.5">Úroveň</label>
+            <input type="text" data-char="level" placeholder="—" class="w-full px-1.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center font-semibold text-goldBright" />
+          </div>
+          <div class="lg:col-span-1">
+            <label class="block text-[10px] uppercase tracking-wider text-inkMuted mb-0.5">ZK</label>
+            <input type="text" data-char="xp" placeholder="—" class="w-full px-1.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-inkLight" />
+          </div>
+          <div class="lg:col-span-1">
+            <label class="block text-[10px] uppercase tracking-wider text-inkMuted mb-0.5">Velikost</label>
+            <input type="text" data-char="size" placeholder="—" class="w-full px-1.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-inkLight" />
+          </div>
+          <div class="lg:col-span-1">
+            <label class="block text-[10px] uppercase tracking-wider text-inkMuted mb-0.5">Únava</label>
+            <input type="text" data-char="fatigue" placeholder="—" class="w-full px-1.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-inkLight" />
+          </div>
+          <div class="lg:col-span-1">
+            <label class="block text-[10px] uppercase tracking-wider text-inkMuted mb-0.5">Pohyb</label>
+            <input type="text" data-char="movement" placeholder="—" class="w-full px-1.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-inkLight" />
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3">
-          <div class="lg:col-span-2">
-            <label class="block text-xs text-inkMuted mb-1">Jméno postavy</label>
-            <input type="text" data-char="name" placeholder="—" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm font-medium text-inkLight" />
+        <!-- Kompaktni pasek nalozene vahy vs max nosnost -->
+        <div class="mt-2 pt-2 border-t border-borderWarm/60 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-inkMuted">Naložení:</span>
+            <span class="font-bold text-inkLight"><span id="overview-current-weight">0</span> kg</span>
+            <span class="text-inkMuted">/</span>
+            <input type="number" step="0.1" min="0" id="overview-max-load" placeholder="Max"
+              oninput="updateMaxLoad(this.value)"
+              class="w-16 px-1.5 py-0.5 rounded bg-obsidian border border-gold/50 focus:border-gold focus:outline-none text-xs font-bold text-center text-goldBright" />
+            <span class="text-inkMuted">kg</span>
+            <span id="overview-enc-status" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-obsidian border border-borderWarm text-inkMuted">
+              Bez zátěže
+            </span>
           </div>
-          <div>
-            <label class="block text-xs text-inkMuted mb-1">Rasa</label>
-            <input type="text" data-char="race" placeholder="—" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-inkLight" />
-          </div>
-          <div>
-            <label class="block text-xs text-inkMuted mb-1">Povolání</label>
-            <input type="text" data-char="profession" placeholder="—" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-inkLight" />
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs text-inkMuted mb-1">Úroveň</label>
-              <input type="text" data-char="level" placeholder="—" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-center font-semibold text-goldBright" />
-            </div>
-            <div>
-              <label class="block text-xs text-inkMuted mb-1">Zkušenosti</label>
-              <input type="text" data-char="xp" placeholder="—" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-center text-inkLight" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Vedlejsi charakteristiky (Velikost, Nalozene kg vs Max. nosnost kg, Unava, Pohyblivost) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3 mt-3 pt-3 border-t border-borderWarm/60">
-          <div class="lg:col-span-2">
-            <label class="block text-xs text-inkMuted mb-1">Velikost</label>
-            <input type="text" data-char="size" placeholder="—" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-center text-inkLight" />
-          </div>
-
-          <!-- Propojene Nalozene kg a Max. nosnost (kg) -->
-          <div class="lg:col-span-6 bg-parchmentDark/80 border border-borderWarm rounded-xl p-2.5">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <label class="text-xs font-medium text-inkMuted">Naložení (inventář / max. nosnost)</label>
-              <span id="overview-enc-status" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-obsidian border border-borderWarm text-inkMuted">
-                Bez zátěže
-              </span>
-            </div>
-            <div class="flex items-center gap-2">
-              <div class="flex-1 px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm font-bold text-center text-inkLight" title="Automatický součet váhy všech položek v inventáři">
-                <span id="overview-current-weight">0</span> <span class="text-xs font-normal text-inkMuted">kg</span>
-              </div>
-              <span class="text-inkMuted font-bold">/</span>
-              <div class="w-28 relative">
-                <input type="number" step="0.1" min="0" id="overview-max-load" placeholder="Max kg"
-                  oninput="updateMaxLoad(this.value)"
-                  title="Maximální nosnost postavy v kg"
-                  class="w-full pl-2.5 pr-7 py-1.5 rounded-lg bg-obsidian border border-gold/50 focus:border-gold focus:outline-none text-sm font-bold text-center text-goldBright" />
-                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-inkMuted pointer-events-none">kg</span>
-              </div>
-            </div>
-            <div class="w-full h-1.5 bg-obsidian rounded-full overflow-hidden mt-2 border border-borderWarm/60 no-print">
-              <div id="overview-enc-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 lg:col-span-4 gap-2.5">
-            <div>
-              <label class="block text-xs text-inkMuted mb-1">Únava</label>
-              <input type="text" data-char="fatigue" placeholder="—" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-center text-inkLight" />
-            </div>
-            <div>
-              <label class="block text-xs text-inkMuted mb-1">Pohyblivost</label>
-              <input type="text" data-char="movement" placeholder="—" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-center text-inkLight" />
-            </div>
+          <div class="w-full sm:w-44 h-1.5 bg-obsidian rounded-full overflow-hidden border border-borderWarm/60 no-print">
+            <div id="overview-enc-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
       </div>
 
-      <!-- Stredni sekce: Zivoty/Dusevni sila, Atributy, Zbroj/Stit + Paper-Doll -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+      <!-- Stredni blok: 8 sloupcu (Zivoty/DS, Atributy, Zbroj/Stit, Zbrane) + 4 sloupce (Paper-Doll) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
 
-        <!-- Levy a stredni blok (8 sloupcu) -->
-        <div class="lg:col-span-8 space-y-4 sm:space-y-6">
+        <div class="lg:col-span-8 space-y-3">
 
           <!-- Zivoty & Dusevni sila -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 print-break-avoid">
-            <!-- Zivoty -->
-            <div class="bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-4 shadow-md">
-              <div class="flex items-center justify-between mb-2.5">
-                <h3 class="font-serif text-sm font-bold text-red-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <svg class="w-4 h-4 no-print" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                  Životy
-                </h3>
-                <span class="text-[11px] text-inkMuted">Hranice smrti: 10 + ODO</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 print-break-avoid">
+            <div class="bg-leather border border-borderWarm rounded-xl p-2.5 shadow">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-serif text-xs font-bold text-red-400 uppercase tracking-wider">Životy</span>
+                <span class="text-[10px] text-inkMuted">Max: 10+ODO | Smrt: -(10+ODO)</span>
               </div>
-              <div class="grid grid-cols-3 gap-2">
-                <div class="bg-obsidian/80 border border-borderWarm rounded-xl p-2 text-center">
-                  <label class="block text-[11px] text-inkMuted mb-1">Maximum</label>
-                  <input type="text" data-char="hpMax" placeholder="—" class="w-full bg-transparent text-center text-base sm:text-lg font-bold text-inkLight focus:outline-none" />
+              <div class="grid grid-cols-3 gap-1.5">
+                <div class="bg-obsidian border border-borderWarm rounded-lg p-1 text-center">
+                  <label class="block text-[10px] text-inkMuted">Max</label>
+                  <input type="text" data-char="hpMax" placeholder="—" class="w-full bg-transparent text-center text-sm font-bold text-inkLight focus:outline-none" />
                 </div>
-                <div class="bg-obsidian border border-red-900/60 rounded-xl p-2 text-center">
-                  <label class="block text-[11px] text-red-300/80 mb-1">Aktuální</label>
-                  <input type="text" data-char="hpCurrent" placeholder="—" class="w-full bg-transparent text-center text-base sm:text-lg font-bold text-red-300 focus:outline-none" />
+                <div class="bg-obsidian border border-red-900/60 rounded-lg p-1 text-center">
+                  <label class="block text-[10px] text-red-300/80">Aktuální</label>
+                  <input type="text" data-char="hpCurrent" placeholder="—" class="w-full bg-transparent text-center text-sm font-bold text-red-300 focus:outline-none" />
                 </div>
-                <div class="bg-obsidian/80 border border-borderWarm rounded-xl p-2 text-center">
-                  <label class="block text-[11px] text-inkMuted mb-1">Hranice smrti</label>
-                  <input type="text" data-char="deathThreshold" placeholder="—" class="w-full bg-transparent text-center text-base sm:text-lg font-bold text-inkLight focus:outline-none" />
+                <div class="bg-obsidian border border-borderWarm rounded-lg p-1 text-center">
+                  <label class="block text-[10px] text-inkMuted">Hr. smrti</label>
+                  <input type="text" data-char="deathThreshold" placeholder="—" class="w-full bg-transparent text-center text-sm font-bold text-inkLight focus:outline-none" />
                 </div>
               </div>
             </div>
 
-            <!-- Dusevni sila -->
-            <div class="bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-4 shadow-md">
-              <div class="flex items-center justify-between mb-2.5">
-                <h3 class="font-serif text-sm font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <svg class="w-4 h-4 no-print" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/></svg>
-                  Duševní síla
-                </h3>
-                <span class="text-[11px] text-inkMuted">Mana / Energie</span>
+            <div class="bg-leather border border-borderWarm rounded-xl p-2.5 shadow">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-serif text-xs font-bold text-sky-400 uppercase tracking-wider">Duševní síla</span>
+                <span class="text-[10px] text-inkMuted">Mana / Energie</span>
               </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div class="bg-obsidian/80 border border-borderWarm rounded-xl p-2 text-center">
-                  <label class="block text-[11px] text-inkMuted mb-1">Maximum</label>
-                  <input type="text" data-char="manaMax" placeholder="—" class="w-full bg-transparent text-center text-base sm:text-lg font-bold text-inkLight focus:outline-none" />
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-obsidian border border-borderWarm rounded-lg p-1 text-center">
+                  <label class="block text-[10px] text-inkMuted">Maximum</label>
+                  <input type="text" data-char="manaMax" placeholder="—" class="w-full bg-transparent text-center text-sm font-bold text-inkLight focus:outline-none" />
                 </div>
-                <div class="bg-obsidian border border-sky-900/60 rounded-xl p-2 text-center">
-                  <label class="block text-[11px] text-sky-300/80 mb-1">Aktuální</label>
-                  <input type="text" data-char="manaCurrent" placeholder="—" class="w-full bg-transparent text-center text-base sm:text-lg font-bold text-sky-300 focus:outline-none" />
+                <div class="bg-obsidian border border-sky-900/60 rounded-lg p-1 text-center">
+                  <label class="block text-[10px] text-sky-300/80">Aktuální</label>
+                  <input type="text" data-char="manaCurrent" placeholder="—" class="w-full bg-transparent text-center text-sm font-bold text-sky-300 focus:outline-none" />
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Atributy (SIL, OBR, ODO, INT, CHAR) -->
-          <div class="bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-5 shadow-md print-break-avoid">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h3 class="font-serif text-sm sm:text-base font-bold text-gold uppercase tracking-wide">Vlastnosti (Atributy)</h3>
-              <span class="text-xs text-inkMuted">Hodnota &amp; Oprava</span>
+          <!-- Atributy s automatickou opravou dle tabulky DH -->
+          <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-3 shadow print-break-avoid">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-serif text-xs font-bold text-gold uppercase tracking-wide">Vlastnosti &amp; Oprava (DH)</h3>
+              <span class="text-[10px] text-inkMuted">Oprava se počítá z hodnoty</span>
             </div>
-            <div id="attributes-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
+            <div id="attributes-grid" class="grid grid-cols-5 gap-1.5 sm:gap-2">
               <!-- Vykresli JS -->
             </div>
           </div>
 
           <!-- Zbroj & Stit -->
-          <div class="bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-5 shadow-md space-y-3 print-break-avoid">
-            <div class="flex items-center justify-between">
-              <h3 class="font-serif text-sm sm:text-base font-bold text-gold uppercase tracking-wide">Zbroj &amp; Štít</h3>
-              <span class="text-xs text-inkMuted">ZO = Zbrojová ochrana</span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-              <!-- Zbroj -->
-              <div class="bg-parchmentDark border border-borderWarm rounded-xl p-3 space-y-2">
-                <div class="text-xs font-semibold text-goldBright uppercase tracking-wider">Zbroj</div>
-                <div class="grid grid-cols-12 gap-2">
-                  <div class="col-span-6">
-                    <label class="block text-[11px] text-inkMuted mb-1">Typ / Název</label>
-                    <input type="text" data-char="armorName" placeholder="—" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-inkLight focus:border-gold focus:outline-none" />
-                  </div>
-                  <div class="col-span-3">
-                    <label class="block text-[11px] text-inkMuted mb-1">Kvalita</label>
-                    <input type="text" data-char="armorQuality" placeholder="—" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center text-inkLight focus:border-gold focus:outline-none" />
-                  </div>
-                  <div class="col-span-3">
-                    <label class="block text-[11px] text-inkMuted mb-1">ZO</label>
-                    <input type="text" data-char="armorZo" placeholder="—" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
-                  </div>
+          <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-3 shadow print-break-avoid">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="bg-parchmentDark border border-borderWarm rounded-lg p-2">
+                <div class="text-[10px] font-bold text-goldBright uppercase tracking-wider mb-1">Zbroj</div>
+                <div class="grid grid-cols-12 gap-1.5">
+                  <input type="text" data-char="armorName" placeholder="Název zbroje" class="col-span-6 px-2 py-1 rounded bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none" />
+                  <input type="text" data-char="armorQuality" placeholder="Kval." title="Kvalita" class="col-span-3 px-1.5 py-1 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none" />
+                  <input type="text" data-char="armorZo" placeholder="ZO" title="Zbrojová ochrana" class="col-span-3 px-1.5 py-1 rounded bg-obsidian border border-gold/40 text-xs text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
                 </div>
               </div>
-
-              <!-- Stit -->
-              <div class="bg-parchmentDark border border-borderWarm rounded-xl p-3 space-y-2">
-                <div class="text-xs font-semibold text-goldBright uppercase tracking-wider">Štít</div>
-                <div class="grid grid-cols-12 gap-2">
-                  <div class="col-span-6">
-                    <label class="block text-[11px] text-inkMuted mb-1">Typ / Název</label>
-                    <input type="text" data-char="shieldName" placeholder="—" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-inkLight focus:border-gold focus:outline-none" />
-                  </div>
-                  <div class="col-span-3">
-                    <label class="block text-[11px] text-inkMuted mb-1">Kvalita</label>
-                    <input type="text" data-char="shieldQuality" placeholder="—" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center text-inkLight focus:border-gold focus:outline-none" />
-                  </div>
-                  <div class="col-span-3">
-                    <label class="block text-[11px] text-inkMuted mb-1">ZO / OČ</label>
-                    <input type="text" data-char="shieldZo" placeholder="—" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
-                  </div>
+              <div class="bg-parchmentDark border border-borderWarm rounded-lg p-2">
+                <div class="text-[10px] font-bold text-goldBright uppercase tracking-wider mb-1">Štít</div>
+                <div class="grid grid-cols-12 gap-1.5">
+                  <input type="text" data-char="shieldName" placeholder="Název štítu" class="col-span-6 px-2 py-1 rounded bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none" />
+                  <input type="text" data-char="shieldQuality" placeholder="Kval." title="Kvalita štítu" class="col-span-3 px-1.5 py-1 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none" />
+                  <input type="text" data-char="shieldZo" placeholder="OČ/ZO" title="Obrana / ZO" class="col-span-3 px-1.5 py-1 rounded bg-obsidian border border-gold/40 text-xs text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
                 </div>
               </div>
             </div>
           </div>
+
+          <!-- Zbrane s automatickym propisem UC a OC -->
+          <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-3 shadow print-break-avoid">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <h3 class="font-serif text-xs font-bold text-gold uppercase tracking-wide">Zbraně</h3>
+                <span class="text-[10px] text-inkMuted hidden sm:inline">ÚČ = oprava atr. + Útočnost | OČ = oprava atr. + Obrana</span>
+              </div>
+              <button type="button" onclick="addWeaponRow()" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-parchmentCard hover:bg-borderWarm/70 border border-gold/40 text-[11px] font-semibold text-goldBright transition cursor-pointer no-print">
+                + Zbraň
+              </button>
+            </div>
+
+            <div id="weapons-mobile-list" class="md:hidden space-y-1.5 no-print"></div>
+
+            <div class="hidden md:block print:block overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-borderWarm text-[10px] uppercase tracking-wider text-inkMuted">
+                    <th class="py-1 px-1.5 w-[28%]">Název</th>
+                    <th class="py-1 px-1 text-center">Atr.</th>
+                    <th class="py-1 px-1 text-center">Útoč.</th>
+                    <th class="py-1 px-1 text-center">Zran.</th>
+                    <th class="py-1 px-1 text-center">Obr.</th>
+                    <th class="py-1 px-1 text-center text-goldBright">ÚČ</th>
+                    <th class="py-1 px-1 text-center text-goldBright">OČ</th>
+                    <th class="py-1 px-1 w-6 no-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="weapons-tbody" class="divide-y divide-borderWarm/40"></tbody>
+              </table>
+            </div>
+          </div>
+
         </div>
 
-        <!-- Pravy blok (4 sloupce): Interaktivni Paper-Doll postava -->
-        <div class="lg:col-span-4 bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-5 shadow-md flex flex-col justify-between print-break-avoid">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-serif text-sm sm:text-base font-bold text-gold uppercase tracking-wide">Vybavená výstroj</h3>
-              <span class="text-[11px] px-2 py-0.5 rounded-full bg-parchmentCard border border-borderWarm text-inkMuted">Paper-Doll</span>
-            </div>
-            <p class="text-xs text-inkMuted mb-3 no-print">Silueta reaguje na předměty označené jako <strong class="text-inkLight">Vybaveno</strong> v inventáři.</p>
+        <!-- Pravy blok: Paper-Doll -->
+        <div class="lg:col-span-4 bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-3 shadow flex flex-col justify-between print-break-avoid">
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 class="font-serif text-xs font-bold text-gold uppercase tracking-wide">Vybavená výstroj</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-parchmentCard border border-borderWarm text-inkMuted">Paper-Doll</span>
           </div>
 
-          <!-- Paper-Doll SVG postava -->
-          <div class="relative bg-obsidian border border-borderWarm rounded-2xl p-4 flex flex-col items-center justify-center my-auto min-h-[300px] sm:min-h-[340px]">
-            <div class="absolute inset-0 rounded-2xl opacity-20 pointer-events-none no-print" style="background: radial-gradient(circle at 50% 45%, #d4a348 0%, transparent 65%);"></div>
-            <svg id="paper-doll-svg" viewBox="0 0 240 320" class="w-full max-w-[210px] sm:max-w-[230px] h-auto drop-shadow-lg">
+          <div class="relative bg-obsidian border border-borderWarm rounded-xl p-2.5 flex flex-col items-center justify-center my-auto min-h-[250px] sm:min-h-[280px]">
+            <div class="absolute inset-0 rounded-xl opacity-20 pointer-events-none no-print" style="background: radial-gradient(circle at 50% 45%, #d4a348 0%, transparent 65%);"></div>
+            <svg id="paper-doll-svg" viewBox="0 0 240 320" class="w-full max-w-[175px] sm:max-w-[190px] h-auto drop-shadow-lg">
               <ellipse cx="120" cy="298" rx="64" ry="10" fill="#241d18" stroke="#43342a" stroke-width="1.5" />
-
               <g id="doll-cloak" class="hidden">
                 <path d="M84 72 Q120 62 156 72 L174 235 Q120 250 66 235 Z" fill="#3b2322" stroke="#6b3e3c" stroke-width="1.5" />
               </g>
-
               <g id="doll-base" fill="#2c241e" stroke="#685647" stroke-width="1.6">
                 <circle cx="120" cy="48" r="20" />
                 <rect x="113" y="67" width="14" height="11" rx="4" />
@@ -566,11 +525,9 @@
                 <path d="M86 272 L109 272 L111 288 L82 288 Z" />
                 <path d="M131 272 L154 272 L158 288 L129 288 Z" />
               </g>
-
               <g id="doll-pants" class="hidden">
                 <path d="M95 164 L145 164 L149 266 L131 266 L120 192 L109 266 L91 266 Z" fill="#4a3b2c" stroke="#8c7258" stroke-width="1.5" />
               </g>
-
               <g id="doll-armor" class="hidden">
                 <path d="M86 77 L154 77 L147 165 L93 165 Z" fill="#5e646e" stroke="#b0b8c4" stroke-width="1.8" />
                 <path d="M100 77 L120 105 L140 77" fill="none" stroke="#d4a348" stroke-width="1.8" />
@@ -578,21 +535,17 @@
                 <path d="M82 78 Q94 70 102 84 L85 95 Z" fill="#6f7682" stroke="#b0b8c4" stroke-width="1.4" />
                 <path d="M158 78 Q146 70 138 84 L155 95 Z" fill="#6f7682" stroke="#b0b8c4" stroke-width="1.4" />
               </g>
-
               <g id="doll-head" class="hidden">
                 <path d="M97 50 Q120 18 143 50 L146 66 Q120 58 94 66 Z" fill="#5b4636" stroke="#d4a348" stroke-width="1.6" />
               </g>
-
               <g id="doll-gloves" class="hidden">
                 <path d="M67 136 L79 141 L74 158 L61 153 Z" fill="#6b442a" stroke="#d4a348" stroke-width="1.4" />
                 <path d="M173 136 L161 141 L166 158 L179 153 Z" fill="#6b442a" stroke="#d4a348" stroke-width="1.4" />
               </g>
-
               <g id="doll-boots" class="hidden">
                 <path d="M89 246 L109 246 L112 290 L80 290 L82 274 L89 270 Z" fill="#52331e" stroke="#c88d55" stroke-width="1.5" />
                 <path d="M131 246 L151 246 L158 270 L160 290 L128 290 Z" fill="#52331e" stroke="#c88d55" stroke-width="1.5" />
               </g>
-
               <g id="doll-quiver" class="hidden">
                 <rect x="144" y="65" width="12" height="58" rx="3" transform="rotate(18 144 65)" fill="#6b4226" stroke="#c88d55" stroke-width="1.4" />
                 <line x1="152" y1="54" x2="148" y2="68" stroke="#efe6d8" stroke-width="1.5" />
@@ -600,91 +553,51 @@
                 <polygon points="152,51 149,57 155,57" fill="#d4a348" />
                 <polygon points="157,53 154,59 160,59" fill="#d4a348" />
               </g>
-
               <g id="doll-shield" class="hidden">
                 <path d="M46 122 L80 122 L77 166 Q63 182 49 166 Z" fill="#463529" stroke="#d4a348" stroke-width="2" />
                 <circle cx="63" cy="146" r="6" fill="#d4a348" />
               </g>
-
               <g id="doll-melee" class="hidden">
                 <rect x="169" y="144" width="6" height="16" rx="2" fill="#5c3a21" stroke="#d4a348" stroke-width="1" />
                 <rect x="160" y="141" width="24" height="4" rx="2" fill="#d4a348" />
                 <polygon points="169,141 175,141 174,78 172,70 170,78" fill="#d1d5db" stroke="#ffffff" stroke-width="0.8" />
               </g>
-
               <g id="doll-ranged" class="hidden">
                 <path d="M58 92 Q28 145 58 198" fill="none" stroke="#b07d4f" stroke-width="3.2" stroke-linecap="round" />
                 <line x1="58" y1="92" x2="58" y2="198" stroke="#efe6d8" stroke-width="1" stroke-dasharray="3,2" />
               </g>
             </svg>
 
-            <div id="equipped-badges" class="mt-3 flex flex-wrap justify-center gap-1.5 text-[11px]">
+            <div id="equipped-badges" class="mt-2 flex flex-wrap justify-center gap-1 text-[10px]">
               <span class="text-inkMuted italic">Zatím nic vybaveno</span>
             </div>
           </div>
 
-          <button type="button" onclick="switchTab('inventory')" class="mt-3 min-h-[40px] w-full py-2 px-3 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 active:scale-[0.99] border border-borderWarm text-xs font-medium text-goldBright transition cursor-pointer no-print">
-            Správa výbavy v inventáři &rarr;
+          <button type="button" onclick="switchTab('inventory')" class="mt-2 min-h-[34px] w-full py-1.5 px-3 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-xs font-medium text-goldBright transition cursor-pointer no-print">
+            Inventář &rarr;
           </button>
         </div>
       </div>
 
-      <!-- Zbrane -->
-      <div class="bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-5 shadow-md print-break-avoid">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="font-serif text-sm sm:text-base font-bold text-gold uppercase tracking-wide">Zbraně</h3>
-            <p class="text-xs text-inkMuted no-print">Útočnost, Zranění, Obrana, ÚČ a OČ.</p>
+      <!-- Kompaktni dovednosti na jeden radek -->
+      <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-3 shadow print-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-borderWarm/60">
+          <div class="flex items-center gap-2">
+            <h3 class="font-serif text-xs font-bold text-gold uppercase tracking-wide">Dovednosti</h3>
+            <span class="text-[10px] text-inkMuted">Název | Atribut | Hodnota = Výsledek (hodnota + oprava atr.)</span>
           </div>
-          <button type="button" onclick="addWeaponRow()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 active:scale-[0.98] border border-gold/40 text-xs font-semibold text-goldBright transition cursor-pointer no-print">
-            + Přidat zbraň
-          </button>
-        </div>
-
-        <div id="weapons-mobile-list" class="md:hidden space-y-2.5 no-print">
-          <!-- Vykresli JS -->
-        </div>
-
-        <div class="hidden md:block print:block overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-borderWarm text-[11px] uppercase tracking-wider text-inkMuted">
-                <th class="py-2 px-2 w-[32%]">Název zbraně</th>
-                <th class="py-2 px-2 text-center">Atribut</th>
-                <th class="py-2 px-2 text-center">Útočnost</th>
-                <th class="py-2 px-2 text-center">Zranění</th>
-                <th class="py-2 px-2 text-center">Obrana</th>
-                <th class="py-2 px-2 text-center text-goldBright">ÚČ</th>
-                <th class="py-2 px-2 text-center text-goldBright">OČ</th>
-                <th class="py-2 px-1 w-8 no-print"></th>
-              </tr>
-            </thead>
-            <tbody id="weapons-tbody" class="divide-y divide-borderWarm/40">
-              <!-- Vykresli JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Dovednosti -->
-      <div class="bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-5 shadow-md print-break-avoid">
-        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5 pb-3 border-b border-borderWarm/60">
-          <div>
-            <h3 class="font-serif text-sm sm:text-base font-bold text-gold uppercase tracking-wide">Dovednosti</h3>
-            <p class="text-xs text-inkMuted no-print">Součet = <span class="text-inkLight font-medium">oprava atributu + stupeň</span>.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-obsidian border border-borderWarm rounded-xl px-2.5 py-1.5">
-              <label class="text-xs text-inkMuted">Body:</label>
-              <input type="text" data-char="skillPoints" placeholder="—" class="w-10 bg-transparent text-center font-bold text-sm text-goldBright focus:outline-none" />
+          <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1 bg-obsidian border border-borderWarm rounded-lg px-2 py-0.5">
+              <label class="text-[10px] text-inkMuted">Body:</label>
+              <input type="text" data-char="skillPoints" placeholder="—" class="w-8 bg-transparent text-center font-bold text-xs text-goldBright focus:outline-none" />
             </div>
-            <button type="button" onclick="addSkillRow()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 active:scale-[0.98] border border-gold/40 text-xs font-semibold text-goldBright transition cursor-pointer no-print">
-              + Přidat dovednost
+            <button type="button" onclick="addSkillRow()" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-parchmentCard hover:bg-borderWarm/70 border border-gold/40 text-[11px] font-semibold text-goldBright transition cursor-pointer no-print">
+              + Dovednost
             </button>
           </div>
         </div>
 
-        <div id="skills-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3">
+        <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 gap-1">
           <!-- Vykresli JS -->
         </div>
       </div>
@@ -694,52 +607,38 @@
     <!-- ========================================================= -->
     <!-- ZALOZKA 2: INVENTAR & MESEC                               -->
     <!-- ========================================================= -->
-    <section id="tab-inventory" class="tab-panel print-panel hidden space-y-3 sm:space-y-4">
+    <section id="tab-inventory" class="tab-panel print-panel hidden space-y-2.5">
 
-      <!-- Kompaktni jednoradkovy pas Mesce -->
-      <div class="bg-leather border border-borderWarm rounded-xl px-3 py-2 shadow-sm print-break-avoid">
+      <div class="bg-leather border border-borderWarm rounded-xl px-3 py-1.5 shadow-sm print-break-avoid">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <h2 class="font-serif text-xs sm:text-sm font-bold text-gold uppercase tracking-wide">Měšec</h2>
-            <span class="text-[11px] text-inkMuted hidden md:inline">(mince bez přepočtu)</span>
-          </div>
-
-          <div class="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2.5 w-full sm:w-auto">
-            <div class="flex items-center gap-1 bg-parchmentDark border border-yellow-600/40 rounded-lg px-1.5 py-1">
-              <span class="w-5 h-5 rounded-full bg-yellow-500/15 border border-yellow-500/50 flex items-center justify-center text-yellow-400 font-serif font-bold text-[10px] shrink-0" title="Zlaté mince">ZL</span>
-              <input type="text" data-char="gold" placeholder="—" aria-label="Zlaté mince" class="w-full sm:w-16 px-1 py-0.5 rounded bg-obsidian border border-borderWarm/80 focus:border-yellow-400 focus:outline-none text-xs sm:text-sm font-bold text-center text-yellow-200" />
+          <h2 class="font-serif text-xs font-bold text-gold uppercase tracking-wide">Měšec</h2>
+          <div class="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
+            <div class="flex items-center gap-1 bg-parchmentDark border border-yellow-600/40 rounded-lg px-1.5 py-0.5">
+              <span class="text-yellow-400 font-serif font-bold text-[10px]">ZL</span>
+              <input type="text" data-char="gold" placeholder="—" aria-label="Zlaté mince" class="w-full sm:w-14 px-1 py-0.5 rounded bg-obsidian border border-borderWarm/80 focus:border-yellow-400 focus:outline-none text-xs font-bold text-center text-yellow-200" />
             </div>
-
-            <div class="flex items-center gap-1 bg-parchmentDark border border-slate-400/40 rounded-lg px-1.5 py-1">
-              <span class="w-5 h-5 rounded-full bg-slate-300/15 border border-slate-300/50 flex items-center justify-center text-slate-200 font-serif font-bold text-[10px] shrink-0" title="Stříbrné mince">ST</span>
-              <input type="text" data-char="silver" placeholder="—" aria-label="Stříbrné mince" class="w-full sm:w-16 px-1 py-0.5 rounded bg-obsidian border border-borderWarm/80 focus:border-slate-300 focus:outline-none text-xs sm:text-sm font-bold text-center text-slate-100" />
+            <div class="flex items-center gap-1 bg-parchmentDark border border-slate-400/40 rounded-lg px-1.5 py-0.5">
+              <span class="text-slate-200 font-serif font-bold text-[10px]">ST</span>
+              <input type="text" data-char="silver" placeholder="—" aria-label="Stříbrné mince" class="w-full sm:w-14 px-1 py-0.5 rounded bg-obsidian border border-borderWarm/80 focus:border-slate-300 focus:outline-none text-xs font-bold text-center text-slate-100" />
             </div>
-
-            <div class="flex items-center gap-1 bg-parchmentDark border border-amber-700/50 rounded-lg px-1.5 py-1">
-              <span class="w-5 h-5 rounded-full bg-amber-600/15 border border-amber-600/50 flex items-center justify-center text-amber-400 font-serif font-bold text-[10px] shrink-0" title="Měděné mince">MD</span>
-              <input type="text" data-char="copper" placeholder="—" aria-label="Měděné mince" class="w-full sm:w-16 px-1 py-0.5 rounded bg-obsidian border border-borderWarm/80 focus:border-amber-500 focus:outline-none text-xs sm:text-sm font-bold text-center text-amber-200" />
+            <div class="flex items-center gap-1 bg-parchmentDark border border-amber-700/50 rounded-lg px-1.5 py-0.5">
+              <span class="text-amber-400 font-serif font-bold text-[10px]">MD</span>
+              <input type="text" data-char="copper" placeholder="—" aria-label="Měděné mince" class="w-full sm:w-14 px-1 py-0.5 rounded bg-obsidian border border-borderWarm/80 focus:border-amber-500 focus:outline-none text-xs font-bold text-center text-amber-200" />
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Bagl, propojena nosnost v kg a pridavani predmetu -->
-      <div class="bg-leather border border-borderWarm rounded-2xl p-3 sm:p-5 shadow-md">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-borderWarm/60">
-          <div>
-            <h2 class="font-serif text-sm sm:text-lg font-bold text-gold uppercase tracking-wide">Sidův bágl &amp; Výbava</h2>
-            <p class="hidden sm:block text-xs text-inkMuted no-print">Váha předmětů v kg se automaticky odhaduje podle názvu a sčítá do naložení postavy.</p>
-          </div>
-
-          <!-- Ukazatel celkove vahy a max. nosnosti v kg -->
-          <div class="flex items-center justify-between sm:justify-end gap-2 bg-parchmentDark border border-borderWarm rounded-xl px-2.5 py-1.5 w-full sm:w-auto">
+      <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-4 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-borderWarm/60">
+          <h2 class="font-serif text-sm font-bold text-gold uppercase tracking-wide">Sidův bágl &amp; Výbava</h2>
+          <div class="flex items-center justify-between sm:justify-end gap-2 bg-parchmentDark border border-borderWarm rounded-xl px-2.5 py-1 w-full sm:w-auto">
             <div class="flex items-center gap-1.5 text-xs">
               <span class="text-inkMuted">Váha:</span>
               <span id="inv-current-weight" class="font-bold text-inkLight">0</span>
               <span class="text-inkMuted">kg /</span>
               <input type="number" step="0.1" min="0" id="inv-max-load" placeholder="Max"
                 oninput="updateMaxLoad(this.value)"
-                title="Maximální nosnost postavy v kg"
                 class="w-14 px-1.5 py-0.5 rounded-lg bg-obsidian border border-gold/50 focus:border-gold focus:outline-none text-xs font-bold text-center text-goldBright" />
               <span class="text-inkMuted">kg</span>
             </div>
@@ -749,28 +648,24 @@
           </div>
         </div>
 
-        <!-- Formular pro pridani polozky (sbalitelny na mobilu) -->
         <div class="no-print">
           <div class="flex items-center justify-between sm:hidden mb-2">
             <button type="button" onclick="toggleAddItemForm()" id="toggle-add-form-btn"
-              class="min-h-[40px] w-full py-2 px-3 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 active:scale-[0.99] border border-gold/40 text-xs font-semibold text-goldBright flex items-center justify-center gap-1.5 transition cursor-pointer">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M12 5v14M5 12h14"/>
-              </svg>
-              <span id="toggle-add-form-label">Přidat nový předmět do báglu</span>
+              class="min-h-[38px] w-full py-1.5 px-3 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-gold/40 text-xs font-semibold text-goldBright flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <span id="toggle-add-form-label">+ Přidat nový předmět do báglu</span>
             </button>
           </div>
 
-          <form id="add-item-form" onsubmit="handleAddItem(event)" class="hidden sm:grid grid-cols-12 gap-2 items-end bg-parchmentDark p-2.5 sm:p-3 rounded-xl border border-borderWarm">
+          <form id="add-item-form" onsubmit="handleAddItem(event)" class="hidden sm:grid grid-cols-12 gap-2 items-end bg-parchmentDark p-2.5 rounded-xl border border-borderWarm">
             <div class="col-span-12 sm:col-span-4">
               <label class="block text-[11px] text-inkMuted mb-0.5">Název předmětu</label>
               <input type="text" id="new-item-name" placeholder="Např. Dýka, 5l sud piva, Sedmička vína..."
                 oninput="handleNewItemNameInput(this.value)"
-                class="w-full px-2.5 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-inkLight" required />
+                class="w-full px-2.5 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-inkLight" required />
             </div>
             <div class="col-span-3 sm:col-span-2">
               <label class="block text-[11px] text-inkMuted mb-0.5">Počet</label>
-              <input type="text" id="new-item-qty" placeholder="1 ks" class="w-full px-2 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-inkLight" />
+              <input type="text" id="new-item-qty" placeholder="1 ks" class="w-full px-2 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-inkLight" />
             </div>
             <div class="col-span-5 sm:col-span-3">
               <label class="flex items-center justify-between text-[11px] text-inkMuted mb-0.5">
@@ -780,16 +675,16 @@
               <div class="flex items-center gap-1">
                 <input type="number" step="0.01" min="0" id="new-item-weight" placeholder="Auto"
                   oninput="handleNewItemWeightManualInput()"
-                  class="w-full px-2 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-goldBright font-medium" />
-                <button type="button" onclick="reestimateNewItemWeight()" title="Přepočítat odhad váhy podle názvu"
-                  class="min-h-[38px] px-2 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-[11px] font-semibold text-goldBright transition cursor-pointer shrink-0">
+                  class="w-full px-2 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-goldBright font-medium" />
+                <button type="button" onclick="reestimateNewItemWeight()"
+                  class="min-h-[34px] px-2 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-[11px] font-semibold text-goldBright transition cursor-pointer shrink-0">
                   Odhad
                 </button>
               </div>
             </div>
             <div class="col-span-4 sm:col-span-2">
               <label class="block text-[11px] text-inkMuted mb-0.5">Ikona</label>
-              <select id="new-item-icon" class="w-full px-2 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight">
+              <select id="new-item-icon" class="w-full px-2 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight">
                 <option value="auto">Auto ikona</option>
                 <option value="sword">Meč / Zbraň</option>
                 <option value="bow">Luk / Kuše</option>
@@ -812,15 +707,14 @@
               </select>
             </div>
             <div class="col-span-12 sm:col-span-1">
-              <button type="submit" class="min-h-[38px] w-full py-2 px-2 rounded-xl bg-gold hover:bg-goldBright active:scale-[0.98] text-obsidian font-bold text-sm transition shadow cursor-pointer" title="Přidat předmět">
+              <button type="submit" class="min-h-[34px] w-full py-1.5 px-2 rounded-xl bg-gold hover:bg-goldBright text-obsidian font-bold text-sm transition shadow cursor-pointer">
                 +
               </button>
             </div>
           </form>
         </div>
 
-        <!-- Seznam predmetu v batohu -->
-        <div id="inventory-list" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-2.5">
+        <div id="inventory-list" class="mt-2.5 grid grid-cols-1 md:grid-cols-2 gap-2">
           <!-- Vykresli JS -->
         </div>
       </div>
@@ -830,101 +724,67 @@
     <!-- ========================================================= -->
     <!-- ZALOZKA 3: KOUZLA, SCHOPNOSTI & POZNAMKY                  -->
     <!-- ========================================================= -->
-    <section id="tab-grimoire" class="tab-panel print-panel hidden space-y-4 sm:space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-
-        <!-- Kouzla -->
-        <div class="bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-5 shadow-md flex flex-col print-break-avoid">
-          <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-borderWarm/60">
-            <h2 class="font-serif text-sm sm:text-base font-bold text-sky-300 uppercase tracking-wide flex items-center gap-2">
-              <span>Kouzla</span>
-            </h2>
-            <button type="button" onclick="addEntry('spells')" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 active:scale-[0.98] border border-sky-400/30 text-xs font-semibold text-sky-300 transition cursor-pointer no-print">
-              + Přidat kouzlo
+    <section id="tab-grimoire" class="tab-panel print-panel hidden space-y-3">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div class="bg-leather border border-borderWarm rounded-xl p-3 shadow flex flex-col print-break-avoid">
+          <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-borderWarm/60">
+            <h2 class="font-serif text-xs font-bold text-sky-300 uppercase tracking-wide">Kouzla</h2>
+            <button type="button" onclick="addEntry('spells')" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-parchmentCard hover:bg-borderWarm/70 border border-sky-400/30 text-[11px] font-semibold text-sky-300 transition cursor-pointer no-print">
+              + Přidat
             </button>
           </div>
-          <div id="spells-list" class="space-y-3 flex-1">
-            <!-- Vykresli JS -->
-          </div>
+          <div id="spells-list" class="space-y-2 flex-1"></div>
         </div>
 
-        <!-- Zvlastni schopnosti -->
-        <div class="bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-5 shadow-md flex flex-col print-break-avoid">
-          <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-borderWarm/60">
-            <h2 class="font-serif text-sm sm:text-base font-bold text-goldBright uppercase tracking-wide flex items-center gap-2">
-              <span>Zvláštní schopnosti</span>
-            </h2>
-            <button type="button" onclick="addEntry('abilities')" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 active:scale-[0.98] border border-gold/40 text-xs font-semibold text-goldBright transition cursor-pointer no-print">
-              + Přidat schopnost
+        <div class="bg-leather border border-borderWarm rounded-xl p-3 shadow flex flex-col print-break-avoid">
+          <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-borderWarm/60">
+            <h2 class="font-serif text-xs font-bold text-goldBright uppercase tracking-wide">Zvláštní schopnosti</h2>
+            <button type="button" onclick="addEntry('abilities')" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-parchmentCard hover:bg-borderWarm/70 border border-gold/40 text-[11px] font-semibold text-goldBright transition cursor-pointer no-print">
+              + Přidat
             </button>
           </div>
-          <div id="abilities-list" class="space-y-3 flex-1">
-            <!-- Vykresli JS -->
-          </div>
+          <div id="abilities-list" class="space-y-2 flex-1"></div>
         </div>
 
-        <!-- Poznamky -->
-        <div class="bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-5 shadow-md flex flex-col print-break-avoid">
-          <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-borderWarm/60">
-            <h2 class="font-serif text-sm sm:text-base font-bold text-emerald-300 uppercase tracking-wide flex items-center gap-2">
-              <span>Poznámky</span>
-            </h2>
-            <button type="button" onclick="addEntry('notes')" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 active:scale-[0.98] border border-emerald-400/30 text-xs font-semibold text-emerald-300 transition cursor-pointer no-print">
-              + Přidat poznámku
+        <div class="bg-leather border border-borderWarm rounded-xl p-3 shadow flex flex-col print-break-avoid">
+          <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-borderWarm/60">
+            <h2 class="font-serif text-xs font-bold text-emerald-300 uppercase tracking-wide">Poznámky</h2>
+            <button type="button" onclick="addEntry('notes')" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-parchmentCard hover:bg-borderWarm/70 border border-emerald-400/30 text-[11px] font-semibold text-emerald-300 transition cursor-pointer no-print">
+              + Přidat
             </button>
           </div>
-          <div id="notes-list" class="space-y-3 flex-1">
-            <!-- Vykresli JS -->
-          </div>
+          <div id="notes-list" class="space-y-2 flex-1"></div>
         </div>
-
       </div>
     </section>
 
     <!-- ========================================================= -->
     <!-- ZALOZKA 4: REPUTACE & VZTAHY                              -->
     <!-- ========================================================= -->
-    <section id="tab-reputation" class="tab-panel print-panel hidden space-y-4 sm:space-y-6">
-      <div class="bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-5 shadow-md print-break-avoid">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-borderWarm/60">
-          <div>
-            <h2 class="font-serif text-sm sm:text-lg font-bold text-gold uppercase tracking-wide">Reputace &amp; Vztahy</h2>
-            <p class="text-xs text-inkMuted no-print">Zapiš postavu, spolek nebo město, upravuj hodnotu vztahu tlačítky <strong class="text-inkLight">-1 / +1</strong> a připisuj poznámky.</p>
-          </div>
-          <button type="button" onclick="addReputationRow()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-gold hover:bg-goldBright active:scale-[0.98] text-obsidian font-semibold text-xs sm:text-sm transition shadow cursor-pointer no-print">
+    <section id="tab-reputation" class="tab-panel print-panel hidden space-y-3">
+      <div class="bg-leather border border-borderWarm rounded-xl p-3 shadow print-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-borderWarm/60">
+          <h2 class="font-serif text-sm font-bold text-gold uppercase tracking-wide">Reputace &amp; Vztahy</h2>
+          <button type="button" onclick="addReputationRow()" class="min-h-[34px] px-3 py-1 rounded-xl bg-gold hover:bg-goldBright text-obsidian font-semibold text-xs transition shadow cursor-pointer no-print">
             + Přidat postavu / frakci
           </button>
         </div>
-
-        <div id="reputation-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-          <!-- Vykresli JS -->
-        </div>
+        <div id="reputation-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- Vlastni modalni okno pro potvrzeni resetu -->
   <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 no-print">
     <div class="bg-leather border border-borderWarm rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-crimson/20 border border-crimson/50 flex items-center justify-center text-red-300 shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-          </svg>
-        </div>
-        <div>
-          <h3 class="font-serif text-base font-bold text-inkLight">Vymazat celý deník?</h3>
-          <p class="text-xs text-inkMuted">Tato akce vymaže všechna zapsaná data do čistého prázdného stavu.</p>
-        </div>
-      </div>
-      <p class="text-sm text-inkMuted">Doporučujeme si nejprve stáhnout zálohu tlačítkem <strong class="text-inkLight">Export</strong>. Opravdu chceš pokračovat?</p>
+      <h3 class="font-serif text-base font-bold text-inkLight">Vymazat celý deník?</h3>
+      <p class="text-sm text-inkMuted">Doporučujeme nejdřív stáhnout zálohu přes <strong class="text-inkLight">Export</strong>.</p>
       <div class="flex items-center justify-end gap-2 pt-2">
-        <button type="button" onclick="closeResetModal()" class="min-h-[40px] px-4 py-2 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-sm text-inkLight transition cursor-pointer">
+        <button type="button" onclick="closeResetModal()" class="min-h-[38px] px-4 py-1.5 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-sm text-inkLight transition cursor-pointer">
           Zrušit
         </button>
-        <button type="button" onclick="confirmResetAll()" class="min-h-[40px] px-4 py-2 rounded-xl bg-crimson hover:bg-red-700 text-sm font-semibold text-white transition cursor-pointer">
-          Ano, vymazat vše
+        <button type="button" onclick="confirmResetAll()" class="min-h-[38px] px-4 py-1.5 rounded-xl bg-crimson hover:bg-red-700 text-sm font-semibold text-white transition cursor-pointer">
+          Vymazat vše
         </button>
       </div>
     </div>
@@ -941,12 +801,10 @@
       { key: 'CHAR', label: 'Charisma' }
     ];
 
-    // Pomocny generator unikatnich identifikatoru
     function uid() {
       return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
     }
 
-    // Vychozi prazdny stav bez poli initiative, meleeNote a rangedNote
     function createEmptyState() {
       return {
         activeTab: 'overview',
@@ -988,7 +846,7 @@
           { id: uid(), name: '', attr: 'SIL', attack: '', damage: '', defense: '', uc: '', oc: '' },
           { id: uid(), name: '', attr: 'OBR', attack: '', damage: '', defense: '', uc: '', oc: '' }
         ],
-        skills: Array.from({ length: 8 }, () => ({
+        skills: Array.from({ length: 10 }, () => ({
           id: uid(),
           name: '',
           rank: '',
@@ -1002,7 +860,6 @@
       };
     }
 
-    // Ocisti objekt character od pripadnych starych/nechtenych klicu z importu
     function sanitizeCharacterData(rawChar, baseChar) {
       const merged = { ...baseChar, ...(rawChar || {}) };
       delete merged.initiative;
@@ -1020,7 +877,6 @@
     let state = loadState();
     let newItemWeightManuallyEdited = false;
 
-    // Nacteni ulozeneho stavu z localStorage
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1046,7 +902,6 @@
       }
     }
 
-    // Ulozeni stavu do localStorage
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1060,16 +915,73 @@
     }
 
     // =========================================================
+    // PRAVIDLA DRACI HLIDKY: OPRAVY ATRIBUTU, ZIVOTY, UC & OC
+    // =========================================================
+    function calcAttributeModFromValue(rawVal) {
+      const cleaned = String(rawVal ?? '').trim().replace(',', '.');
+      if (!cleaned) return null;
+      const num = Number(cleaned);
+      if (!Number.isFinite(num)) return null;
+      return Math.floor((num - 10) / 2);
+    }
+
+    function getAttributeModNumeric(attrKey) {
+      const entry = state.attributes[attrKey];
+      if (!entry) return 0;
+      const fromVal = calcAttributeModFromValue(entry.value);
+      if (fromVal !== null) return fromVal;
+      const fromMod = parseSignedNumber(entry.mod);
+      return fromMod !== null ? fromMod : 0;
+    }
+
+    function applyDerivedFromAttributes(changedKey) {
+      if (changedKey === 'ODO') {
+        const odoMod = calcAttributeModFromValue(state.attributes.ODO?.value);
+        if (odoMod !== null) {
+          const maxHp = 10 + odoMod;
+          const deathTh = -maxHp;
+          state.character.hpMax = String(maxHp);
+          state.character.deathThreshold = String(deathTh);
+          if (!String(state.character.hpCurrent ?? '').trim()) {
+            state.character.hpCurrent = String(maxHp);
+          }
+          const hpMaxEl = document.querySelector('[data-char="hpMax"]');
+          const hpCurEl = document.querySelector('[data-char="hpCurrent"]');
+          const deathEl = document.querySelector('[data-char="deathThreshold"]');
+          if (hpMaxEl) hpMaxEl.value = state.character.hpMax;
+          if (hpCurEl) hpCurEl.value = state.character.hpCurrent;
+          if (deathEl) deathEl.value = state.character.deathThreshold;
+        }
+      }
+      recalculateAllWeaponsUcOc();
+    }
+
+    function recalculateAllWeaponsUcOc() {
+      state.weapons.forEach((w) => {
+        const attrMod = getAttributeModNumeric(w.attr || 'SIL');
+        const atk = parseSignedNumber(w.attack);
+        const def = parseSignedNumber(w.defense);
+
+        if (atk !== null) {
+          w.uc = String(attrMod + atk);
+        } else if (String(w.attack ?? '').trim() === '') {
+          w.uc = '';
+        }
+
+        if (def !== null) {
+          w.oc = String(attrMod + def);
+        } else if (String(w.defense ?? '').trim() === '') {
+          w.oc = '';
+        }
+      });
+    }
+
+    // =========================================================
     // ZAMEK ZOOMU & KOTVENI SPODNI LISTY NA MOBILU
     // =========================================================
     function initMobileViewportLock() {
-      document.addEventListener('gesturestart', (e) => {
-        e.preventDefault();
-      }, { passive: false });
-
-      document.addEventListener('gesturechange', (e) => {
-        e.preventDefault();
-      }, { passive: false });
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
 
       let lastTouchEnd = 0;
       document.addEventListener('touchend', (e) => {
@@ -1115,7 +1027,7 @@
     }
 
     // =========================================================
-    // KOMPLEXNI ODHAD VAHY PREDMETU (KG)
+    // ODHAD VAHY PREDMETU (KG)
     // =========================================================
     const ITEM_WEIGHT_DICTIONARY = [
       { keywords: ['zelezna zasoba', 'zasoba jidla', 'bojova zasoba', 'cestovni zasoba', 'proviant', 'dávky jidla', 'davky jidla'], weight: 1.5, label: 'zásoby jídla' },
@@ -1130,7 +1042,6 @@
       { keywords: ['pochoden', 'louc'], weight: 0.4, label: 'pochodeň' },
       { keywords: ['svicka', 'svicky'], weight: 0.08, label: 'svíčka' },
       { keywords: ['kresadlo', 'ocilka', 'pazourek'], weight: 0.15, label: 'křesadlo' },
-
       { keywords: ['prosivana zbroj', 'prosite', 'prosivka', 'gambeson'], weight: 4.5, label: 'prošívaná zbroj' },
       { keywords: ['kozena zbroj', 'kuze', 'kozeny kabat', 'vesta'], weight: 5.5, label: 'kožená zbroj' },
       { keywords: ['krouzkova zbroj', 'krouzky', 'dratenka', 'krouzkova kosile'], weight: 11.0, label: 'kroužková zbroj' },
@@ -1145,11 +1056,9 @@
       { keywords: ['kalhoty', 'nohavice', 'kilt', 'sukne'], weight: 0.8, label: 'kalhoty / oděv' },
       { keywords: ['tunika', 'kosile', 'halenka'], weight: 0.5, label: 'košile / tunika' },
       { keywords: ['opasek', 'pas'], weight: 0.3, label: 'opasek' },
-
       { keywords: ['paveza', 'velky stit', 'tezky stit'], weight: 6.5, label: 'velký štít' },
       { keywords: ['stit'], weight: 3.5, label: 'štít' },
       { keywords: ['pukler', 'maly stit', 'kruhovy stit'], weight: 1.8, label: 'pukléř / malý štít' },
-
       { keywords: ['dyka', 'nuz', 'stileto', 'bodak'], weight: 0.45, label: 'dýka / nůž' },
       { keywords: ['kratky mec', 'tesak', 'maceta'], weight: 1.0, label: 'krátký meč / tesák' },
       { keywords: ['dlouhy mec', 'mec', 'savle', 'rapir', 'kord'], weight: 1.4, label: 'meč' },
@@ -1162,7 +1071,6 @@
       { keywords: ['prak'], weight: 0.15, label: 'prak' },
       { keywords: ['toulec'], weight: 0.6, label: 'toulec' },
       { keywords: ['sip', 'sipy', 'sipka', 'sipky', 'strely', 'bolty'], weight: 0.05, label: 'šíp / střela' },
-
       { keywords: ['lano', 'provaz'], weight: 1.5, label: 'lano' },
       { keywords: ['kotvicka', 'hak'], weight: 0.7, label: 'kotvička / hák' },
       { keywords: ['paklice', 'paklic', 'zatarasove naradi'], weight: 0.2, label: 'paklíče' },
@@ -1175,14 +1083,12 @@
       { keywords: ['miska', 'lzice', 'talir', 'pohar'], weight: 0.15, label: 'jídelní nádobí' },
       { keywords: ['dalekohled', 'kukatko', 'kompas', 'busola', 'presypaci hodiny'], weight: 0.35, label: 'cestovní přístroj' },
       { keywords: ['zrcatko', 'hreben', 'mydlo', 'obvaz', 'obvazy', 'bandaz'], weight: 0.15, label: 'drobná výbava' },
-
       { keywords: ['chleba', 'chleb', 'bochnik', 'pecivo'], weight: 0.8, label: 'chléb' },
       { keywords: ['syr'], weight: 0.6, label: 'sýr' },
       { keywords: ['maso', 'klobasa', 'uzene', 'susene maso', 'slanina', 'spek'], weight: 0.5, label: 'maso / uzenina' },
       { keywords: ['jablko', 'jablka', 'ovoce', 'zelenina', 'mrkev', 'brambory', 'cibule'], weight: 0.2, label: 'ovoce / zelenina' },
       { keywords: ['mouka', 'obilí', 'obili', 'zrni', 'sul', 'sůl'], weight: 1.0, label: 'surovina / sypké zásoby' },
       { keywords: ['bylinky', 'bylina', 'houby', 'houba', 'koreni', 'koření', 'caj'], weight: 0.1, label: 'bylinky / koření' },
-
       { keywords: ['grimoar', 'encylopedie', 'velka kniha', 'kniha', 'kodex', 'kronika'], weight: 1.1, label: 'kniha' },
       { keywords: ['denik', 'zapisnik', 'blok'], weight: 0.4, label: 'deník / zápisník' },
       { keywords: ['svitek', 'pergamen', 'mapa', 'listina', 'dopis'], weight: 0.05, label: 'svitek / mapa' },
@@ -1195,32 +1101,22 @@
 
     function parseExplicitVolumeOrWeightFromName(rawName) {
       const normalized = (rawName || '').toLowerCase().replace(',', '.');
-
       const literMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*(?:l|litr|litry|litru)\b/i);
       if (literMatch) {
         const liters = parseFloat(literMatch[1]);
         if (Number.isFinite(liters) && liters > 0) {
           const isHeavyVessel = /\b(sud|barelu|barel|kanystr|demizon|džbán|dzban)\b/i.test(normalized);
           const kg = liters + (isHeavyVessel ? Math.min(2.5, liters * 0.15) : 0.15);
-          return {
-            weight: Math.round(kg * 100) / 100,
-            reason: `objem ${liters} l`
-          };
+          return { weight: Math.round(kg * 100) / 100, reason: `objem ${liters} l` };
         }
       }
-
       const mlMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*ml\b/i);
       if (mlMatch) {
         const ml = parseFloat(mlMatch[1]);
         if (Number.isFinite(ml) && ml > 0) {
-          const kg = ml / 1000 + 0.1;
-          return {
-            weight: Math.round(kg * 100) / 100,
-            reason: `objem ${ml} ml`
-          };
+          return { weight: Math.round((ml / 1000 + 0.1) * 100) / 100, reason: `objem ${ml} ml` };
         }
       }
-
       const kgMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*kg\b/i);
       if (kgMatch) {
         const kg = parseFloat(kgMatch[1]);
@@ -1228,7 +1124,6 @@
           return { weight: Math.round(kg * 100) / 100, reason: `v názvu ${kg} kg` };
         }
       }
-
       const dkgMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*dkg\b/i);
       if (dkgMatch) {
         const dkg = parseFloat(dkgMatch[1]);
@@ -1236,7 +1131,6 @@
           return { weight: Math.round((dkg / 100) * 100) / 100, reason: `v názvu ${dkg} dkg` };
         }
       }
-
       const gMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*g\b/i);
       if (gMatch) {
         const g = parseFloat(gMatch[1]);
@@ -1244,25 +1138,20 @@
           return { weight: Math.round((g / 1000) * 1000) / 1000, reason: `v názvu ${g} g` };
         }
       }
-
       return null;
     }
 
     function estimateItemWeightKg(name) {
       const trimmed = (name || '').trim();
       if (!trimmed) return { weight: null, reason: '' };
-
       const explicit = parseExplicitVolumeOrWeightFromName(trimmed);
       if (explicit) return explicit;
-
       const clean = normalizeText(trimmed);
-
       for (const entry of ITEM_WEIGHT_DICTIONARY) {
         if (matchesKeywordFuzzy(clean, entry.keywords)) {
           return { weight: entry.weight, reason: entry.label };
         }
       }
-
       return { weight: 0.5, reason: 'obecný odhad' };
     }
 
@@ -1270,19 +1159,14 @@
       const weightInput = document.getElementById('new-item-weight');
       const hintEl = document.getElementById('new-item-weight-hint');
       const est = estimateItemWeightKg(val);
-
       if (!val.trim()) {
         if (hintEl) hintEl.textContent = '';
-        if (weightInput && !newItemWeightManuallyEdited) {
-          weightInput.value = '';
-        }
+        if (weightInput && !newItemWeightManuallyEdited) weightInput.value = '';
         return;
       }
-
       if (hintEl && est.weight !== null) {
         hintEl.textContent = `~${formatWeightNumber(est.weight)} kg (${est.reason})`;
       }
-
       if (weightInput && !newItemWeightManuallyEdited && est.weight !== null) {
         weightInput.value = String(est.weight);
       }
@@ -1290,11 +1174,7 @@
 
     function handleNewItemWeightManualInput() {
       const weightInput = document.getElementById('new-item-weight');
-      if (weightInput && weightInput.value.trim() !== '') {
-        newItemWeightManuallyEdited = true;
-      } else {
-        newItemWeightManuallyEdited = false;
-      }
+      newItemWeightManuallyEdited = Boolean(weightInput && weightInput.value.trim() !== '');
     }
 
     function reestimateNewItemWeight() {
@@ -1302,14 +1182,11 @@
       const weightInput = document.getElementById('new-item-weight');
       const hintEl = document.getElementById('new-item-weight-hint');
       if (!nameInput || !weightInput) return;
-
       const est = estimateItemWeightKg(nameInput.value);
       if (est.weight !== null) {
         newItemWeightManuallyEdited = false;
         weightInput.value = String(est.weight);
-        if (hintEl) {
-          hintEl.textContent = `~${formatWeightNumber(est.weight)} kg (${est.reason})`;
-        }
+        if (hintEl) hintEl.textContent = `~${formatWeightNumber(est.weight)} kg (${est.reason})`;
         showToast(`Odhadnuto: ${formatWeightNumber(est.weight)} kg (${est.reason})`);
       }
     }
@@ -1327,26 +1204,14 @@
       }
     }
 
-    // =========================================================
-    // VYPOCET VAHY INVENTARE & SYNCHRONIZACE NALOZENEHO V KG
-    // =========================================================
     function parseItemQuantityMultiplier(qtyStr) {
       if (!qtyStr) return 1;
       const str = String(qtyStr).trim().replace(',', '.');
       const pcsMatch = str.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*(?:ks|x|×|kus[ůy]?)\b/i);
-      if (pcsMatch) {
-        const n = parseFloat(pcsMatch[1]);
-        return Number.isFinite(n) && n >= 0 ? n : 1;
-      }
+      if (pcsMatch) return Math.max(0, parseFloat(pcsMatch[1]) || 1);
       const prefixMult = str.match(/^(\d+(?:\.\d+)?)\s*[x×]/i);
-      if (prefixMult) {
-        const n = parseFloat(prefixMult[1]);
-        return Number.isFinite(n) && n >= 0 ? n : 1;
-      }
-      if (/^\d+(?:\.\d+)?$/.test(str)) {
-        const n = parseFloat(str);
-        return Number.isFinite(n) && n >= 0 ? n : 1;
-      }
+      if (prefixMult) return Math.max(0, parseFloat(prefixMult[1]) || 1);
+      if (/^\d+(?:\.\d+)?$/.test(str)) return Math.max(0, parseFloat(str) || 1);
       return 1;
     }
 
@@ -1354,15 +1219,9 @@
       if (!qtyStr) return 0;
       const str = String(qtyStr).trim().replace(',', '.');
       const kgMatch = str.match(/(\d+(?:\.\d+)?)\s*kg\b/i);
-      if (kgMatch) {
-        const w = parseFloat(kgMatch[1]);
-        return Number.isFinite(w) ? w : 0;
-      }
+      if (kgMatch) return parseFloat(kgMatch[1]) || 0;
       const gMatch = str.match(/(\d+(?:\.\d+)?)\s*g\b/i);
-      if (gMatch) {
-        const w = parseFloat(gMatch[1]);
-        return Number.isFinite(w) ? w / 1000 : 0;
-      }
+      if (gMatch) return (parseFloat(gMatch[1]) || 0) / 1000;
       return 0;
     }
 
@@ -1370,19 +1229,15 @@
       const explicitWeightRaw = item.weight !== undefined && item.weight !== null && String(item.weight).trim() !== ''
         ? parseFloat(String(item.weight).replace(',', '.'))
         : null;
-
       if (explicitWeightRaw !== null && Number.isFinite(explicitWeightRaw) && explicitWeightRaw >= 0) {
-        const count = parseItemQuantityMultiplier(item.qty);
-        return explicitWeightRaw * count;
+        return explicitWeightRaw * parseItemQuantityMultiplier(item.qty);
       }
       return parseLegacyWeightFromQty(item.qty);
     }
 
     function calculateTotalInventoryWeight() {
       let total = 0;
-      for (const item of state.inventory) {
-        total += computeItemTotalWeight(item);
-      }
+      for (const item of state.inventory) total += computeItemTotalWeight(item);
       return Math.round(total * 100) / 100;
     }
 
@@ -1404,12 +1259,8 @@
 
       const ovMaxInput = document.getElementById('overview-max-load');
       const invMaxInput = document.getElementById('inv-max-load');
-      if (ovMaxInput && ovMaxInput.value !== (state.character.maxLoad ?? '')) {
-        ovMaxInput.value = state.character.maxLoad ?? '';
-      }
-      if (invMaxInput && invMaxInput.value !== (state.character.maxLoad ?? '')) {
-        invMaxInput.value = state.character.maxLoad ?? '';
-      }
+      if (ovMaxInput && ovMaxInput.value !== (state.character.maxLoad ?? '')) ovMaxInput.value = state.character.maxLoad ?? '';
+      if (invMaxInput && invMaxInput.value !== (state.character.maxLoad ?? '')) invMaxInput.value = state.character.maxLoad ?? '';
 
       const formattedCurrent = formatWeightNumber(currentWeight);
       const ovCurEl = document.getElementById('overview-current-weight');
@@ -1425,7 +1276,6 @@
       if (hasMax) {
         const ratio = currentWeight / maxLoadRaw;
         pct = Math.min(100, Math.round(ratio * 100));
-
         if (currentWeight > maxLoadRaw) {
           statusText = 'Přetížen!';
           badgeClasses = 'bg-red-950/90 border-red-600/70 text-red-200';
@@ -1451,10 +1301,9 @@
       const ovBadge = document.getElementById('overview-enc-status');
       const invBadge = document.getElementById('inv-enc-status');
       const ovBar = document.getElementById('overview-enc-bar');
-
       if (ovBadge) {
         ovBadge.textContent = statusText;
-        ovBadge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badgeClasses}`;
+        ovBadge.className = `text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeClasses}`;
       }
       if (invBadge) {
         invBadge.textContent = statusText;
@@ -1470,15 +1319,8 @@
         : `${formattedCurrent} kg`;
     }
 
-    // =========================================================
-    // CHYTRA DETEKCE IKON & TEKUTIN (s toleranci preklepu)
-    // =========================================================
     function normalizeText(str) {
-      return (str || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .trim();
+      return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     }
 
     function levenshtein(a, b) {
@@ -1489,11 +1331,7 @@
       for (let i = 1; i <= b.length; i++) {
         for (let j = 1; j <= a.length; j++) {
           const cost = b.charAt(i - 1) === a.charAt(j - 1) ? 0 : 1;
-          matrix[i][j] = Math.min(
-            matrix[i - 1][j] + 1,
-            matrix[i][j - 1] + 1,
-            matrix[i - 1][j - 1] + cost
-          );
+          matrix[i][j] = Math.min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
         }
       }
       return matrix[b.length][a.length];
@@ -1508,9 +1346,7 @@
         if (clean.includes(kwNorm)) return true;
         if (kwNorm.length >= 4) {
           for (const w of words) {
-            if (Math.abs(w.length - kwNorm.length) <= 1 && levenshtein(w, kwNorm) <= 1) {
-              return true;
-            }
+            if (Math.abs(w.length - kwNorm.length) <= 1 && levenshtein(w, kwNorm) <= 1) return true;
           }
         }
       }
@@ -1520,49 +1356,27 @@
     function detectItemMeta(name, chosenIcon) {
       const n = normalizeText(name);
       let icon = chosenIcon && chosenIcon !== 'auto' ? chosenIcon : 'bag';
-
       if (!chosenIcon || chosenIcon === 'auto') {
-        if (matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'vina', 'lahev', 'flaska', 'mech', 'korbel', 'pivo', 'rum', 'voda', 'palenka', 'sud'])) {
-          icon = 'wine';
-        } else if (matchesKeywordFuzzy(n, ['lucerna', 'olej', 'pochoden', 'louc', 'svicka', 'kresadlo', 'lampa'])) {
-          icon = 'lantern';
-        } else if (matchesKeywordFuzzy(n, ['lektvar', 'elixir', 'odvar', 'mast', 'jed', 'protijed', 'ampule'])) {
-          icon = 'potion';
-        } else if (matchesKeywordFuzzy(n, ['sip', 'sipy', 'sipka', 'sipky', 'toulec', 'strelivo'])) {
-          icon = 'arrows';
-        } else if (matchesKeywordFuzzy(n, ['luk', 'kuse', 'prak', 'ostep'])) {
-          icon = 'bow';
-        } else if (matchesKeywordFuzzy(n, ['mec', 'dyka', 'sekera', 'palcat', 'kopi', 'hul', 'savle', 'tesak', 'kladivo', 'halapartna', 'zbran', 'nuz'])) {
-          icon = 'sword';
-        } else if (matchesKeywordFuzzy(n, ['stit', 'pukler', 'paveza'])) {
-          icon = 'shield';
-        } else if (matchesKeywordFuzzy(n, ['zbroj', 'kyrys', 'krouzkova', 'platova', 'kozena', 'prosite', 'brneni', 'vesta', 'tunika'])) {
-          icon = 'armor';
-        } else if (matchesKeywordFuzzy(n, ['kape', 'kapuce', 'prilba', 'helma', 'klobouk', 'cepec', 'koruna'])) {
-          icon = 'head';
-        } else if (matchesKeywordFuzzy(n, ['rukavice', 'pestnice', 'naramky'])) {
-          icon = 'gloves';
-        } else if (matchesKeywordFuzzy(n, ['kalhoty', 'nohavice', 'sukne', 'kilt'])) {
-          icon = 'pants';
-        } else if (matchesKeywordFuzzy(n, ['boty', 'skorne', 'sandaly', 'obuv', 'holinky'])) {
-          icon = 'boots';
-        } else if (matchesKeywordFuzzy(n, ['plast', 'pelerina', 'kaban'])) {
-          icon = 'cloak';
-        } else if (matchesKeywordFuzzy(n, ['jidlo', 'zasoby', 'chleba', 'syr', 'maso', 'susene', 'jablko', 'proviant', 'klobasa'])) {
-          icon = 'food';
-        } else if (matchesKeywordFuzzy(n, ['lano', 'provaz', 'kotvicka', 'paklic', 'pouta', 'stan', 'deka', 'spacak'])) {
-          icon = 'rope';
-        } else if (matchesKeywordFuzzy(n, ['kniha', 'svitek', 'mapa', 'denik', 'pergamen', 'grimoar', 'inkoust'])) {
-          icon = 'book';
-        } else if (matchesKeywordFuzzy(n, ['prsten', 'amulet', 'drahokam', 'krystal', 'artefakt', 'relikvie', 'unikat', 'podivnost', 'soska'])) {
-          icon = 'gem';
-        }
+        if (matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'vina', 'lahev', 'flaska', 'mech', 'korbel', 'pivo', 'rum', 'voda', 'palenka', 'sud'])) icon = 'wine';
+        else if (matchesKeywordFuzzy(n, ['lucerna', 'olej', 'pochoden', 'louc', 'svicka', 'kresadlo', 'lampa'])) icon = 'lantern';
+        else if (matchesKeywordFuzzy(n, ['lektvar', 'elixir', 'odvar', 'mast', 'balzam', 'jed', 'protijed', 'ampule'])) icon = 'potion';
+        else if (matchesKeywordFuzzy(n, ['sip', 'sipy', 'sipka', 'sipky', 'toulec', 'strelivo'])) icon = 'arrows';
+        else if (matchesKeywordFuzzy(n, ['luk', 'kuse', 'prak', 'ostep'])) icon = 'bow';
+        else if (matchesKeywordFuzzy(n, ['mec', 'dyka', 'sekera', 'palcat', 'kopi', 'hul', 'savle', 'tesak', 'kladivo', 'halapartna', 'zbran', 'nuz'])) icon = 'sword';
+        else if (matchesKeywordFuzzy(n, ['stit', 'pukler', 'paveza'])) icon = 'shield';
+        else if (matchesKeywordFuzzy(n, ['zbroj', 'kyrys', 'krouzkova', 'platova', 'kozena', 'prosite', 'brneni', 'vesta', 'tunika'])) icon = 'armor';
+        else if (matchesKeywordFuzzy(n, ['kape', 'kapuce', 'prilba', 'helma', 'klobouk', 'cepec', 'koruna'])) icon = 'head';
+        else if (matchesKeywordFuzzy(n, ['rukavice', 'pestnice', 'naramky'])) icon = 'gloves';
+        else if (matchesKeywordFuzzy(n, ['kalhoty', 'nohavice', 'sukne', 'kilt'])) icon = 'pants';
+        else if (matchesKeywordFuzzy(n, ['boty', 'skorne', 'sandaly', 'obuv', 'holinky'])) icon = 'boots';
+        else if (matchesKeywordFuzzy(n, ['plast', 'pelerina', 'kaban'])) icon = 'cloak';
+        else if (matchesKeywordFuzzy(n, ['jidlo', 'zasoby', 'chleba', 'syr', 'maso', 'susene', 'jablko', 'proviant', 'klobasa'])) icon = 'food';
+        else if (matchesKeywordFuzzy(n, ['lano', 'provaz', 'kotvicka', 'paklic', 'pouta', 'stan', 'deka', 'spacak'])) icon = 'rope';
+        else if (matchesKeywordFuzzy(n, ['kniha', 'svitek', 'mapa', 'denik', 'pergamen', 'grimoar', 'inkoust'])) icon = 'book';
+        else if (matchesKeywordFuzzy(n, ['prsten', 'amulet', 'drahokam', 'krystal', 'artefakt', 'relikvie', 'unikat', 'podivnost', 'soska'])) icon = 'gem';
       }
 
-      const isFillable =
-        icon === 'wine' ||
-        icon === 'lantern' ||
-        icon === 'potion' ||
+      const isFillable = icon === 'wine' || icon === 'lantern' || icon === 'potion' ||
         matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'lahev', 'mech', 'lucerna', 'olej', 'pochoden', 'voda', 'lektvar', 'elixir', 'sud', 'pivo']);
 
       let equipSlot = null;
@@ -1601,13 +1415,9 @@
         gem: '<polygon points="12 2 20 9 12 22 4 9 12 2"/><line x1="4" y1="9" x2="20" y2="9"/>',
         bag: '<path d="M9 6V4h6v2M5 9h14l1 11H4L5 9z"/>'
       };
-      const path = icons[iconKey] || icons.bag;
-      return `<svg class="${sizeClass} text-gold shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+      return `<svg class="${sizeClass} text-gold shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${icons[iconKey] || icons.bag}</svg>`;
     }
 
-    // =========================================================
-    // PREPINANI LISTU (DESKTOP ZALOZKY + MOBILNI SPODNI LISTA)
-    // =========================================================
     function switchTab(tabId) {
       state.activeTab = tabId;
       saveState();
@@ -1618,26 +1428,19 @@
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tabId;
-        if (isActive) {
-          btn.className = 'tab-btn px-3 py-2.5 rounded-xl font-semibold text-sm border border-gold bg-parchmentCard text-goldBright shadow-md transition flex items-center justify-center gap-2 cursor-pointer';
-        } else {
-          btn.className = 'tab-btn px-3 py-2.5 rounded-xl font-medium text-sm border border-borderWarm bg-obsidian/70 hover:bg-parchmentDark text-inkMuted hover:text-inkLight transition flex items-center justify-center gap-2 cursor-pointer';
-        }
+        btn.className = isActive
+          ? 'tab-btn px-3 py-2 rounded-xl font-semibold text-xs lg:text-sm border border-gold bg-parchmentCard text-goldBright shadow-md transition flex items-center justify-center gap-2 cursor-pointer'
+          : 'tab-btn px-3 py-2 rounded-xl font-medium text-xs lg:text-sm border border-borderWarm bg-obsidian/70 hover:bg-parchmentDark text-inkMuted hover:text-inkLight transition flex items-center justify-center gap-2 cursor-pointer';
       });
 
       document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tabId;
-        if (isActive) {
-          btn.className = 'mobile-tab-btn min-h-[46px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold border border-gold/70 bg-parchmentCard text-goldBright shadow transition cursor-pointer';
-        } else {
-          btn.className = 'mobile-tab-btn min-h-[46px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border border-transparent text-inkMuted hover:text-inkLight transition cursor-pointer';
-        }
+        btn.className = isActive
+          ? 'mobile-tab-btn min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold border border-gold/70 bg-parchmentCard text-goldBright shadow transition cursor-pointer'
+          : 'mobile-tab-btn min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border border-transparent text-inkMuted hover:text-inkLight transition cursor-pointer';
       });
     }
 
-    // =========================================================
-    // RENDEROVANI: ZAKLADNI POLE POSTAVY
-    // =========================================================
     function bindCharacterInputs() {
       document.querySelectorAll('[data-char]').forEach(el => {
         const key = el.dataset.char;
@@ -1650,107 +1453,97 @@
     }
 
     // =========================================================
-    // RENDEROVANI: ATRIBUTY
+    // RENDEROVANI: ATRIBUTY S AUTOMATICKOU OPRAVOU
     // =========================================================
     function renderAttributes() {
       const container = document.getElementById('attributes-grid');
       if (!container) return;
       container.innerHTML = ATTRIBUTE_DEFS.map(attr => {
         const data = state.attributes[attr.key] || { value: '', mod: '' };
+        const autoMod = calcAttributeModFromValue(data.value);
+        const displayMod = autoMod !== null ? formatSigned(autoMod) : (data.mod || '—');
         return `
-          <div class="bg-parchmentDark border border-borderWarm rounded-2xl p-2.5 sm:p-3 text-center flex flex-col justify-between">
-            <div>
-              <div class="font-serif text-sm font-bold text-goldBright tracking-wider">${attr.key}</div>
-              <div class="text-[11px] text-inkMuted mb-1.5 sm:mb-2">${attr.label}</div>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-1 gap-1.5 sm:gap-2">
-              <div>
-                <label class="block text-[10px] uppercase tracking-wider text-inkMuted mb-0.5">Hodnota</label>
-                <input type="text" value="${escapeAttr(data.value)}" placeholder="—"
-                  oninput="updateAttribute('${attr.key}', 'value', this.value)"
-                  class="w-full py-1 px-2 rounded-lg bg-obsidian border border-borderWarm text-center text-sm sm:text-base font-bold text-inkLight focus:border-gold focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-[10px] uppercase tracking-wider text-gold/80 mb-0.5">Oprava</label>
-                <input type="text" value="${escapeAttr(data.mod)}" placeholder="—"
-                  oninput="updateAttribute('${attr.key}', 'mod', this.value)"
-                  class="w-full py-1 px-2 rounded-lg bg-obsidian border border-gold/40 text-center text-sm font-semibold text-goldBright focus:border-gold focus:outline-none" />
-              </div>
+          <div class="bg-parchmentDark border border-borderWarm rounded-xl p-1.5 sm:p-2 text-center">
+            <div class="font-serif text-xs font-bold text-goldBright">${attr.key}</div>
+            <div class="text-[10px] text-inkMuted truncate mb-1">${attr.label}</div>
+            <input type="text" value="${escapeAttr(data.value)}" placeholder="—"
+              oninput="updateAttributeValue('${attr.key}', this.value)"
+              class="w-full py-0.5 px-1.5 rounded bg-obsidian border border-borderWarm text-center text-xs sm:text-sm font-bold text-inkLight focus:border-gold focus:outline-none mb-1" />
+            <div class="px-1 py-0.5 rounded bg-obsidian/80 border border-gold/40 text-xs font-bold text-goldBright" title="Oprava za ${attr.label} dle pravidel DH">
+              ${displayMod}
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function updateAttribute(key, field, val) {
+    function updateAttributeValue(key, val) {
       if (!state.attributes[key]) state.attributes[key] = { value: '', mod: '' };
-      state.attributes[key][field] = val;
+      state.attributes[key].value = val;
+      const calcMod = calcAttributeModFromValue(val);
+      state.attributes[key].mod = calcMod !== null ? String(calcMod) : '';
+      applyDerivedFromAttributes(key);
       saveState();
-      if (field === 'mod') {
-        renderSkills();
-      }
+      renderAttributes();
+      renderWeapons();
+      renderSkills();
     }
 
     // =========================================================
-    // RENDEROVANI: ZBRANE
+    // RENDEROVANI: ZBRANE S AUTOMATICKYM UC & OC
     // =========================================================
     function renderWeapons() {
+      recalculateAllWeaponsUcOc();
       const tbody = document.getElementById('weapons-tbody');
       const mobileList = document.getElementById('weapons-mobile-list');
 
       if (!state.weapons.length) {
-        if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-xs text-inkMuted">Žádné zbraně. Klikni na „+ Přidat zbraň“.</td></tr>`;
-        }
-        if (mobileList) {
-          mobileList.innerHTML = `<div class="py-4 text-center text-xs text-inkMuted border border-dashed border-borderWarm rounded-xl">Žádné zbraně. Klikni na „+ Přidat zbraň“.</div>`;
-        }
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="py-3 text-center text-xs text-inkMuted">Žádné zbraně.</td></tr>`;
+        if (mobileList) mobileList.innerHTML = `<div class="py-3 text-center text-xs text-inkMuted border border-dashed border-borderWarm rounded-lg">Žádné zbraně.</div>`;
         return;
       }
 
       if (tbody) {
         tbody.innerHTML = state.weapons.map((w, idx) => `
           <tr class="hover:bg-parchmentDark/60 transition">
-            <td class="py-2 px-2">
+            <td class="py-1 px-1.5">
               <input type="text" value="${escapeAttr(w.name)}" placeholder="Název zbraně..."
                 oninput="updateWeapon(${idx}, 'name', this.value)"
-                class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-inkLight focus:border-gold focus:outline-none" />
+                class="w-full px-2 py-1 rounded bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none" />
             </td>
-            <td class="py-2 px-1.5">
+            <td class="py-1 px-1">
               <select onchange="updateWeapon(${idx}, 'attr', this.value)"
-                class="w-full px-2 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none">
+                class="w-full px-1 py-1 rounded bg-obsidian border border-borderWarm text-[11px] text-center text-inkLight focus:border-gold focus:outline-none">
                 ${ATTRIBUTE_DEFS.map(a => `<option value="${a.key}" ${w.attr === a.key ? 'selected' : ''}>${a.key}</option>`).join('')}
               </select>
             </td>
-            <td class="py-2 px-1.5">
+            <td class="py-1 px-1">
               <input type="text" value="${escapeAttr(w.attack)}" placeholder="—"
                 oninput="updateWeapon(${idx}, 'attack', this.value)"
-                class="w-16 mx-auto block px-2 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center text-inkLight focus:border-gold focus:outline-none" />
+                class="w-12 mx-auto block px-1 py-1 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none" />
             </td>
-            <td class="py-2 px-1.5">
+            <td class="py-1 px-1">
               <input type="text" value="${escapeAttr(w.damage)}" placeholder="—"
                 oninput="updateWeapon(${idx}, 'damage', this.value)"
-                class="w-20 mx-auto block px-2 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center text-inkLight focus:border-gold focus:outline-none" />
+                class="w-16 mx-auto block px-1 py-1 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none" />
             </td>
-            <td class="py-2 px-1.5">
+            <td class="py-1 px-1">
               <input type="text" value="${escapeAttr(w.defense)}" placeholder="—"
                 oninput="updateWeapon(${idx}, 'defense', this.value)"
-                class="w-16 mx-auto block px-2 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center text-inkLight focus:border-gold focus:outline-none" />
+                class="w-12 mx-auto block px-1 py-1 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none" />
             </td>
-            <td class="py-2 px-1.5">
-              <input type="text" value="${escapeAttr(w.uc)}" placeholder="—"
-                oninput="updateWeapon(${idx}, 'uc', this.value)"
-                class="w-16 mx-auto block px-2 py-1.5 rounded-lg bg-obsidian border border-gold/40 text-sm text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
+            <td class="py-1 px-1">
+              <input type="text" id="weapon-uc-${idx}" value="${escapeAttr(w.uc)}" placeholder="—"
+                oninput="updateWeaponManualUcOc(${idx}, 'uc', this.value)"
+                class="w-12 mx-auto block px-1 py-1 rounded bg-obsidian border border-gold/50 text-xs text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
             </td>
-            <td class="py-2 px-1.5">
-              <input type="text" value="${escapeAttr(w.oc)}" placeholder="—"
-                oninput="updateWeapon(${idx}, 'oc', this.value)"
-                class="w-16 mx-auto block px-2 py-1.5 rounded-lg bg-obsidian border border-gold/40 text-sm text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
+            <td class="py-1 px-1">
+              <input type="text" id="weapon-oc-${idx}" value="${escapeAttr(w.oc)}" placeholder="—"
+                oninput="updateWeaponManualUcOc(${idx}, 'oc', this.value)"
+                class="w-12 mx-auto block px-1 py-1 rounded bg-obsidian border border-gold/50 text-xs text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
             </td>
-            <td class="py-2 px-1 text-right no-print">
-              <button type="button" onclick="removeWeapon(${idx})" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-inkMuted hover:text-red-400 hover:bg-obsidian transition cursor-pointer" title="Odstranit řádek">
-                &times;
-              </button>
+            <td class="py-1 px-1 text-right no-print">
+              <button type="button" onclick="removeWeapon(${idx})" class="w-6 h-6 rounded inline-flex items-center justify-center text-inkMuted hover:text-red-400 transition cursor-pointer">&times;</button>
             </td>
           </tr>
         `).join('');
@@ -1758,49 +1551,42 @@
 
       if (mobileList) {
         mobileList.innerHTML = state.weapons.map((w, idx) => `
-          <div class="bg-parchmentDark border border-borderWarm rounded-xl p-2.5 space-y-2">
-            <div class="flex items-center gap-1.5">
+          <div class="bg-parchmentDark border border-borderWarm rounded-lg p-2 space-y-1.5">
+            <div class="flex items-center gap-1">
               <input type="text" value="${escapeAttr(w.name)}" placeholder="Název zbraně..."
                 oninput="updateWeapon(${idx}, 'name', this.value)"
-                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm font-medium text-inkLight focus:border-gold focus:outline-none" />
+                class="flex-1 min-w-0 px-2 py-1 rounded bg-obsidian border border-borderWarm text-xs font-medium text-inkLight focus:border-gold focus:outline-none" />
               <select onchange="updateWeapon(${idx}, 'attr', this.value)"
-                class="min-h-[36px] px-2 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-xs font-semibold text-inkLight focus:border-gold focus:outline-none">
+                class="px-1.5 py-1 rounded bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none">
                 ${ATTRIBUTE_DEFS.map(a => `<option value="${a.key}" ${w.attr === a.key ? 'selected' : ''}>${a.key}</option>`).join('')}
               </select>
-              <button type="button" onclick="removeWeapon(${idx})" class="w-9 h-9 rounded-lg flex items-center justify-center text-inkMuted hover:text-red-400 hover:bg-obsidian transition cursor-pointer" title="Odstranit">
-                &times;
-              </button>
+              <button type="button" onclick="removeWeapon(${idx})" class="w-7 h-7 rounded flex items-center justify-center text-inkMuted hover:text-red-400 cursor-pointer">&times;</button>
             </div>
-            <div class="grid grid-cols-5 gap-1.5 text-center">
+            <div class="grid grid-cols-5 gap-1 text-center">
               <div>
-                <label class="block text-[10px] text-inkMuted mb-0.5">Útoč.</label>
-                <input type="text" value="${escapeAttr(w.attack)}" placeholder="—"
-                  oninput="updateWeapon(${idx}, 'attack', this.value)"
-                  class="w-full py-1 px-1 rounded-lg bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none" />
+                <label class="block text-[9px] text-inkMuted">Útoč.</label>
+                <input type="text" value="${escapeAttr(w.attack)}" placeholder="—" oninput="updateWeapon(${idx}, 'attack', this.value)"
+                  class="w-full py-0.5 px-1 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight" />
               </div>
               <div>
-                <label class="block text-[10px] text-inkMuted mb-0.5">Zran.</label>
-                <input type="text" value="${escapeAttr(w.damage)}" placeholder="—"
-                  oninput="updateWeapon(${idx}, 'damage', this.value)"
-                  class="w-full py-1 px-1 rounded-lg bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none" />
+                <label class="block text-[9px] text-inkMuted">Zran.</label>
+                <input type="text" value="${escapeAttr(w.damage)}" placeholder="—" oninput="updateWeapon(${idx}, 'damage', this.value)"
+                  class="w-full py-0.5 px-1 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight" />
               </div>
               <div>
-                <label class="block text-[10px] text-inkMuted mb-0.5">Obrana</label>
-                <input type="text" value="${escapeAttr(w.defense)}" placeholder="—"
-                  oninput="updateWeapon(${idx}, 'defense', this.value)"
-                  class="w-full py-1 px-1 rounded-lg bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none" />
+                <label class="block text-[9px] text-inkMuted">Obr.</label>
+                <input type="text" value="${escapeAttr(w.defense)}" placeholder="—" oninput="updateWeapon(${idx}, 'defense', this.value)"
+                  class="w-full py-0.5 px-1 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight" />
               </div>
               <div>
-                <label class="block text-[10px] font-semibold text-goldBright mb-0.5">ÚČ</label>
-                <input type="text" value="${escapeAttr(w.uc)}" placeholder="—"
-                  oninput="updateWeapon(${idx}, 'uc', this.value)"
-                  class="w-full py-1 px-1 rounded-lg bg-obsidian border border-gold/40 text-xs text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
+                <label class="block text-[9px] font-bold text-goldBright">ÚČ</label>
+                <input type="text" value="${escapeAttr(w.uc)}" placeholder="—" oninput="updateWeaponManualUcOc(${idx}, 'uc', this.value)"
+                  class="w-full py-0.5 px-1 rounded bg-obsidian border border-gold/50 text-xs text-center font-bold text-goldBright" />
               </div>
               <div>
-                <label class="block text-[10px] font-semibold text-goldBright mb-0.5">OČ</label>
-                <input type="text" value="${escapeAttr(w.oc)}" placeholder="—"
-                  oninput="updateWeapon(${idx}, 'oc', this.value)"
-                  class="w-full py-1 px-1 rounded-lg bg-obsidian border border-gold/40 text-xs text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
+                <label class="block text-[9px] font-bold text-goldBright">OČ</label>
+                <input type="text" value="${escapeAttr(w.oc)}" placeholder="—" oninput="updateWeaponManualUcOc(${idx}, 'oc', this.value)"
+                  class="w-full py-0.5 px-1 rounded bg-obsidian border border-gold/50 text-xs text-center font-bold text-goldBright" />
               </div>
             </div>
           </div>
@@ -1817,6 +1603,16 @@
     function updateWeapon(idx, field, val) {
       if (!state.weapons[idx]) return;
       state.weapons[idx][field] = val;
+      recalculateAllWeaponsUcOc();
+      saveState();
+      if (field === 'attr' || field === 'attack' || field === 'defense') {
+        renderWeapons();
+      }
+    }
+
+    function updateWeaponManualUcOc(idx, field, val) {
+      if (!state.weapons[idx]) return;
+      state.weapons[idx][field] = val;
       saveState();
     }
 
@@ -1827,7 +1623,7 @@
     }
 
     // =========================================================
-    // RENDEROVANI: DOVEDNOSTI (SOUCET + HOD K10)
+    // KOMPAKTNI DOVEDNOSTI NA JEDEN RADEK (BEZ K10)
     // =========================================================
     function parseSignedNumber(str) {
       if (str === null || str === undefined) return null;
@@ -1844,11 +1640,9 @@
 
     function computeSkillTotal(skill) {
       const rankNum = parseSignedNumber(skill.rank);
-      const attrModRaw = state.attributes[skill.attr]?.mod ?? '';
-      const attrModNum = parseSignedNumber(attrModRaw);
-
-      if (rankNum === null && attrModNum === null) return { display: '—', numeric: null };
-      const total = (rankNum || 0) + (attrModNum || 0);
+      const attrModNum = getAttributeModNumeric(skill.attr || 'SIL');
+      if (rankNum === null) return { display: '—', numeric: null };
+      const total = rankNum + attrModNum;
       return { display: formatSigned(total), numeric: total };
     }
 
@@ -1856,52 +1650,35 @@
       const container = document.getElementById('skills-grid');
       if (!container) return;
       if (!state.skills.length) {
-        container.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-inkMuted">Žádné dovednosti. Klikni na „+ Přidat dovednost“.</div>`;
+        container.innerHTML = `<div class="col-span-full py-3 text-center text-xs text-inkMuted">Žádné dovednosti.</div>`;
         return;
       }
 
       container.innerHTML = state.skills.map((sk, idx) => {
         const total = computeSkillTotal(sk);
         return `
-          <div class="bg-parchmentDark border border-borderWarm rounded-xl p-2 sm:p-2.5 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-            <div class="flex items-center gap-1.5 flex-1 min-w-0">
-              <input type="text" value="${escapeAttr(sk.name)}" placeholder="Název dovednosti..."
-                oninput="updateSkill(${idx}, 'name', this.value)"
-                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-inkLight focus:border-gold focus:outline-none" />
-              <button type="button" onclick="removeSkill(${idx})" title="Smazat řádek"
-                class="sm:hidden w-8 h-8 rounded-lg flex items-center justify-center text-inkMuted hover:text-red-400 transition cursor-pointer no-print shrink-0">
-                &times;
-              </button>
+          <div class="bg-parchmentDark border border-borderWarm/80 rounded-lg px-1.5 py-1 flex items-center gap-1">
+            <input type="text" value="${escapeAttr(sk.name)}" placeholder="Dovednost..."
+              oninput="updateSkill(${idx}, 'name', this.value)"
+              class="flex-1 min-w-0 px-2 py-0.5 rounded bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none" />
+
+            <select onchange="updateSkill(${idx}, 'attr', this.value)" title="Potřebný atribut"
+              class="px-1 py-0.5 rounded bg-obsidian border border-borderWarm text-[11px] text-inkLight focus:border-gold focus:outline-none shrink-0">
+              ${ATTRIBUTE_DEFS.map(a => `<option value="${a.key}" ${sk.attr === a.key ? 'selected' : ''}>${a.key}</option>`).join('')}
+            </select>
+
+            <input type="text" value="${escapeAttr(sk.rank)}" placeholder="Hod." title="Hodnota / stupeň dovednosti"
+              oninput="updateSkill(${idx}, 'rank', this.value)"
+              class="w-11 px-1 py-0.5 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none shrink-0" />
+
+            <div class="min-w-[38px] px-1.5 py-0.5 rounded bg-obsidian border border-gold/50 text-xs font-bold text-center text-goldBright shrink-0" title="Výsledek: hodnota + oprava atributu">
+              ${total.display}
             </div>
 
-            <div class="flex items-center justify-between sm:justify-end gap-1.5">
-              <div class="flex items-center gap-1.5">
-                <input type="text" value="${escapeAttr(sk.rank)}" placeholder="St." title="Stupeň dovednosti"
-                  oninput="updateSkill(${idx}, 'rank', this.value)"
-                  class="w-12 px-1.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none" />
-
-                <select onchange="updateSkill(${idx}, 'attr', this.value)" title="Vázaný atribut"
-                  class="min-h-[34px] px-2 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none">
-                  ${ATTRIBUTE_DEFS.map(a => `<option value="${a.key}" ${sk.attr === a.key ? 'selected' : ''}>${a.key}</option>`).join('')}
-                </select>
-              </div>
-
-              <div class="flex items-center gap-1.5">
-                <div class="min-w-[44px] px-2 py-1.5 rounded-lg bg-obsidian border border-gold/40 text-xs font-bold text-center text-goldBright" title="Součet (oprava atributu + stupeň)">
-                  ${total.display}
-                </div>
-
-                <button type="button" onclick="rollSkillCheck(${idx})" title="Hodit k10 + součet"
-                  class="min-h-[34px] px-2.5 py-1.5 rounded-lg bg-parchmentCard hover:bg-gold hover:text-obsidian active:scale-[0.98] border border-borderWarm text-xs font-semibold text-inkLight transition cursor-pointer no-print">
-                  k10
-                </button>
-
-                <button type="button" onclick="removeSkill(${idx})" title="Smazat řádek"
-                  class="hidden sm:inline-flex w-8 h-8 items-center justify-center rounded-lg text-inkMuted hover:text-red-400 transition cursor-pointer no-print">
-                  &times;
-                </button>
-              </div>
-            </div>
+            <button type="button" onclick="removeSkill(${idx})" title="Smazat"
+              class="w-6 h-6 rounded flex items-center justify-center text-inkMuted hover:text-red-400 transition cursor-pointer no-print shrink-0">
+              &times;
+            </button>
           </div>
         `;
       }).join('');
@@ -1928,20 +1705,8 @@
       renderSkills();
     }
 
-    function rollSkillCheck(idx) {
-      const sk = state.skills[idx];
-      if (!sk) return;
-      const roll = Math.floor(Math.random() * 10) + 1;
-      const total = computeSkillTotal(sk);
-      const bonus = total.numeric || 0;
-      const sum = roll + bonus;
-      const title = sk.name.trim() || 'Dovednost';
-      const critNote = roll === 10 ? ' (Kritický úspěch 10!)' : roll === 1 ? ' (Fatální neúspěch 1!)' : '';
-      showToast(`🎲 ${title}: hod ${roll}${critNote} ${bonus >= 0 ? '+' : ''}${bonus} = ${sum}`);
-    }
-
     // =========================================================
-    // RENDEROVANI: INVENTAR & PAPER-DOLL
+    // INVENTAR & PAPER-DOLL
     // =========================================================
     function toggleAddItemForm() {
       const form = document.getElementById('add-item-form');
@@ -1952,12 +1717,11 @@
         form.classList.remove('hidden');
         form.classList.add('grid');
         if (label) label.textContent = 'Skrýt formulář přidání';
-        const nameInput = document.getElementById('new-item-name');
-        if (nameInput) nameInput.focus();
+        document.getElementById('new-item-name')?.focus();
       } else {
         form.classList.add('hidden');
         form.classList.remove('grid');
-        if (label) label.textContent = 'Přidat nový předmět do báglu';
+        if (label) label.textContent = '+ Přidat nový předmět do báglu';
       }
     }
 
@@ -1968,24 +1732,17 @@
       const match = raw.match(/^(\d+(?:[.,]\d+)?)(.*)$/);
       let currentNum = 1;
       let suffix = ' ks';
-
       if (match) {
         currentNum = parseFloat(match[1].replace(',', '.')) || 0;
         suffix = match[2] || '';
-      } else if (raw === '') {
-        currentNum = 1;
-        suffix = ' ks';
-      } else {
-        const nextVal = Math.max(0, 1 + delta);
-        item.qty = `${nextVal}× ${raw}`;
+      } else if (raw !== '') {
+        item.qty = `${Math.max(0, 1 + delta)}× ${raw}`;
         syncEncumbranceUI();
         saveState();
         renderInventory();
         return;
       }
-
-      const nextNum = Math.max(0, Math.round((currentNum + delta) * 100) / 100);
-      item.qty = `${nextNum}${suffix}`;
+      item.qty = `${Math.max(0, Math.round((currentNum + delta) * 100) / 100)}${suffix}`;
       syncEncumbranceUI();
       saveState();
       renderInventory();
@@ -2008,9 +1765,7 @@
       let finalWeight = weightInput ? weightInput.value.trim() : '';
       if (finalWeight === '') {
         const est = estimateItemWeightKg(name);
-        if (est.weight !== null) {
-          finalWeight = String(est.weight);
-        }
+        if (est.weight !== null) finalWeight = String(est.weight);
       }
 
       state.inventory.unshift({
@@ -2042,12 +1797,7 @@
       const container = document.getElementById('inventory-list');
       if (!container) return;
       if (!state.inventory.length) {
-        container.innerHTML = `
-          <div class="col-span-full py-7 text-center bg-obsidian/50 border border-dashed border-borderWarm rounded-2xl">
-            <p class="text-sm text-inkMuted">Sidův bágl je zatím prázdný.</p>
-            <p class="text-xs text-inkMuted/70 mt-1 no-print">Přidej první předmět formulářem nahoře.</p>
-          </div>
-        `;
+        container.innerHTML = `<div class="col-span-full py-6 text-center bg-obsidian/50 border border-dashed border-borderWarm rounded-xl"><p class="text-xs text-inkMuted">Bágl je prázdný.</p></div>`;
         return;
       }
 
@@ -2059,79 +1809,42 @@
         const itemTotalKg = computeItemTotalWeight(item);
 
         return `
-          <div class="bg-parchmentDark border ${item.equipped ? 'border-gold/80 shadow-md' : 'border-borderWarm'} rounded-xl p-2 sm:p-2.5 flex flex-col gap-1.5 transition print-break-avoid">
-            <div class="flex items-center gap-2.5">
-              <div class="w-[52px] h-[52px] sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-parchmentCard to-obsidian border ${item.equipped ? 'border-gold/70' : 'border-borderWarm'} flex items-center justify-center shrink-0 shadow-inner no-print">
-                ${getItemIconSVG(iconKey, 'w-7 h-7 sm:w-8 sm:h-8')}
+          <div class="bg-parchmentDark border ${item.equipped ? 'border-gold/80' : 'border-borderWarm'} rounded-xl p-2 flex flex-col gap-1.5 print-break-avoid">
+            <div class="flex items-center gap-2">
+              <div class="w-11 h-11 rounded-lg bg-obsidian border ${item.equipped ? 'border-gold/70' : 'border-borderWarm'} flex items-center justify-center shrink-0 no-print">
+                ${getItemIconSVG(iconKey, 'w-6 h-6')}
               </div>
-
               <div class="flex-1 min-w-0">
-                <input type="text" value="${escapeAttr(item.name)}"
-                  oninput="updateInventoryItem(${idx}, 'name', this.value)"
-                  class="w-full bg-transparent font-semibold text-sm text-inkLight focus:outline-none focus:border-b focus:border-gold truncate leading-snug" />
-
-                <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                  <div class="inline-flex items-center bg-obsidian/90 border border-borderWarm/80 rounded-lg overflow-hidden">
-                    <button type="button" onclick="changeInventoryCount(${idx}, -1)" title="Snížit počet o 1"
-                      class="w-7 h-7 flex items-center justify-center text-xs font-bold text-inkMuted hover:text-inkLight hover:bg-parchmentCard active:bg-borderWarm transition cursor-pointer no-print">
-                      &minus;
-                    </button>
-                    <input type="text" value="${escapeAttr(item.qty)}" placeholder="1 ks"
-                      oninput="updateInventoryItem(${idx}, 'qty', this.value)"
-                      class="w-12 sm:w-14 bg-transparent text-[11px] sm:text-xs text-center text-inkLight focus:outline-none px-0.5" />
-                    <button type="button" onclick="changeInventoryCount(${idx}, 1)" title="Zvýšit počet o 1"
-                      class="w-7 h-7 flex items-center justify-center text-xs font-bold text-inkMuted hover:text-inkLight hover:bg-parchmentCard active:bg-borderWarm transition cursor-pointer no-print">
-                      +
-                    </button>
+                <input type="text" value="${escapeAttr(item.name)}" oninput="updateInventoryItem(${idx}, 'name', this.value)"
+                  class="w-full bg-transparent font-semibold text-xs sm:text-sm text-inkLight focus:outline-none truncate" />
+                <div class="flex flex-wrap items-center gap-1 mt-1">
+                  <div class="inline-flex items-center bg-obsidian border border-borderWarm/80 rounded overflow-hidden">
+                    <button type="button" onclick="changeInventoryCount(${idx}, -1)" class="w-6 h-6 text-xs font-bold text-inkMuted hover:text-inkLight cursor-pointer no-print">&minus;</button>
+                    <input type="text" value="${escapeAttr(item.qty)}" placeholder="1 ks" oninput="updateInventoryItem(${idx}, 'qty', this.value)"
+                      class="w-11 bg-transparent text-[11px] text-center text-inkLight focus:outline-none" />
+                    <button type="button" onclick="changeInventoryCount(${idx}, 1)" class="w-6 h-6 text-xs font-bold text-inkMuted hover:text-inkLight cursor-pointer no-print">+</button>
                   </div>
-
-                  <div class="inline-flex items-center gap-0.5 bg-obsidian/90 border border-borderWarm/80 rounded-lg px-1.5 h-7">
-                    <input type="number" step="0.01" min="0" value="${escapeAttr(item.weight ?? '')}" placeholder="0"
-                      oninput="updateInventoryItem(${idx}, 'weight', this.value)"
-                      title="Váha za kus v kg"
-                      class="w-11 bg-transparent text-[11px] sm:text-xs text-right font-medium text-goldBright focus:outline-none" />
+                  <div class="inline-flex items-center gap-0.5 bg-obsidian border border-borderWarm/80 rounded px-1 h-6">
+                    <input type="number" step="0.01" min="0" value="${escapeAttr(item.weight ?? '')}" placeholder="0" oninput="updateInventoryItem(${idx}, 'weight', this.value)"
+                      class="w-10 bg-transparent text-[11px] text-right font-medium text-goldBright focus:outline-none" />
                     <span class="text-[10px] text-inkMuted">kg</span>
-                    <button type="button" onclick="applyAutoWeightToInventoryItem(${idx})" title="Automaticky odhadnout váhu podle názvu"
-                      class="ml-0.5 px-1 py-0.5 rounded bg-parchmentCard hover:bg-borderWarm text-[10px] font-semibold text-goldBright transition cursor-pointer no-print">
-                      auto
-                    </button>
+                    <button type="button" onclick="applyAutoWeightToInventoryItem(${idx})" class="px-1 py-0.5 rounded bg-parchmentCard text-[10px] font-semibold text-goldBright cursor-pointer no-print">auto</button>
                   </div>
-
-                  <span class="text-[11px] font-medium text-inkMuted whitespace-nowrap" id="item-total-kg-${idx}">
-                    ${itemTotalKg > 0 ? `= ${formatWeightNumber(itemTotalKg)} kg` : ''}
-                  </span>
+                  <span class="text-[11px] text-inkMuted" id="item-total-kg-${idx}">${itemTotalKg > 0 ? `= ${formatWeightNumber(itemTotalKg)} kg` : ''}</span>
                 </div>
               </div>
-
-              <div class="flex flex-col sm:flex-row items-center gap-1 shrink-0">
-                <button type="button" onclick="toggleEquipItem(${idx})"
-                  title="${item.equipped ? 'Vybaveno (kliknutím sundat)' : 'Vybavit na postavu'}"
-                  aria-label="${item.equipped ? 'Vybaveno' : 'Vybavit'}"
-                  class="w-8 h-8 rounded-lg flex items-center justify-center border transition cursor-pointer ${
-                    item.equipped
-                      ? 'bg-gold text-obsidian border-gold shadow-sm'
-                      : 'bg-obsidian text-inkMuted hover:text-inkLight border-borderWarm'
-                  }">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${item.equipped ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2L4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/>
-                  </svg>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="toggleEquipItem(${idx})" class="w-7 h-7 rounded-lg flex items-center justify-center border cursor-pointer ${item.equipped ? 'bg-gold text-obsidian border-gold' : 'bg-obsidian text-inkMuted border-borderWarm'}">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${item.equipped ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 2L4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/></svg>
                 </button>
-                <button type="button" onclick="removeInventoryItem(${idx})" title="Odstranit předmět" aria-label="Odstranit předmět"
-                  class="w-8 h-8 rounded-lg flex items-center justify-center text-inkMuted hover:text-red-400 hover:bg-obsidian border border-transparent hover:border-borderWarm/60 transition cursor-pointer no-print">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M18 6L6 18M6 6l12 12"/>
-                  </svg>
-                </button>
+                <button type="button" onclick="removeInventoryItem(${idx})" class="w-7 h-7 rounded-lg flex items-center justify-center text-inkMuted hover:text-red-400 cursor-pointer no-print">&times;</button>
               </div>
             </div>
-
             ${fillable ? `
               <div class="flex items-center gap-2 pt-1 border-t border-borderWarm/40">
-                <span class="text-[11px] text-inkMuted shrink-0">Obsah:</span>
-                <input type="range" min="0" max="100" step="5" value="${pct}"
-                  oninput="updateInventoryFill(${idx}, this.value)"
-                  class="flex-1 fluid-slider" />
-                <span class="text-[11px] font-bold text-goldBright w-9 text-right shrink-0">${pct} %</span>
+                <span class="text-[10px] text-inkMuted">Obsah:</span>
+                <input type="range" min="0" max="100" step="5" value="${pct}" oninput="updateInventoryFill(${idx}, this.value)" class="flex-1 fluid-slider" />
+                <span class="text-[10px] font-bold text-goldBright w-8 text-right">${pct}%</span>
               </div>
             ` : ''}
           </div>
@@ -2147,19 +1860,13 @@
         const meta = detectItemMeta(val, 'auto');
         item.icon = meta.icon;
         item.isFillable = meta.isFillable;
-        if (meta.isFillable && typeof item.fillPercent !== 'number') {
-          item.fillPercent = 100;
-        }
+        if (meta.isFillable && typeof item.fillPercent !== 'number') item.fillPercent = 100;
       }
-      if (field === 'name') {
-        updatePaperDoll();
-      }
+      if (field === 'name') updatePaperDoll();
       if (field === 'qty' || field === 'weight') {
         const itemTotalKg = computeItemTotalWeight(item);
         const totalSpan = document.getElementById(`item-total-kg-${idx}`);
-        if (totalSpan) {
-          totalSpan.textContent = itemTotalKg > 0 ? `= ${formatWeightNumber(itemTotalKg)} kg` : '';
-        }
+        if (totalSpan) totalSpan.textContent = itemTotalKg > 0 ? `= ${formatWeightNumber(itemTotalKg)} kg` : '';
         syncEncumbranceUI();
       }
       saveState();
@@ -2189,19 +1896,7 @@
     }
 
     function updatePaperDoll() {
-      const slots = {
-        cloak: false,
-        armor: false,
-        head: false,
-        gloves: false,
-        pants: false,
-        boots: false,
-        quiver: false,
-        shield: false,
-        melee: false,
-        ranged: false
-      };
-
+      const slots = { cloak: false, armor: false, head: false, gloves: false, pants: false, boots: false, quiver: false, shield: false, melee: false, ranged: false };
       const equippedNames = [];
 
       state.inventory.forEach(item => {
@@ -2225,23 +1920,19 @@
 
       const badges = document.getElementById('equipped-badges');
       if (badges) {
-        if (!equippedNames.length) {
-          badges.innerHTML = `<span class="text-inkMuted italic">Zatím nic vybaveno</span>`;
-        } else {
-          badges.innerHTML = equippedNames.map(name =>
-            `<span class="px-2 py-0.5 rounded-lg bg-parchmentCard border border-gold/40 text-goldBright">${escapeHTML(name)}</span>`
-          ).join('');
-        }
+        badges.innerHTML = equippedNames.length
+          ? equippedNames.map(name => `<span class="px-1.5 py-0.5 rounded bg-parchmentCard border border-gold/40 text-goldBright">${escapeHTML(name)}</span>`).join('')
+          : `<span class="text-inkMuted italic">Zatím nic vybaveno</span>`;
       }
     }
 
     // =========================================================
-    // RENDEROVANI: KOUZLA, SCHOPNOSTI & POZNAMKY
+    // KOUZLA, SCHOPNOSTI & POZNAMKY
     // =========================================================
     function renderAllEntries() {
-      renderEntryList('spells', 'spells-list', 'Název kouzla...', 'Popis kouzla, dosah, vyvolání, cena duševní síly...');
-      renderEntryList('abilities', 'abilities-list', 'Název schopnosti...', 'Popis zvláštní schopnosti, podmínky a účinek...');
-      renderEntryList('notes', 'notes-list', 'Nadpis poznámky...', 'Volný prostor pro zápisky z dobrodružství...');
+      renderEntryList('spells', 'spells-list', 'Název kouzla...', 'Popis, dosah, cena...');
+      renderEntryList('abilities', 'abilities-list', 'Název schopnosti...', 'Popis a účinek...');
+      renderEntryList('notes', 'notes-list', 'Nadpis poznámky...', 'Zápisky...');
     }
 
     function renderEntryList(listKey, containerId, titlePlaceholder, textPlaceholder) {
@@ -2249,24 +1940,19 @@
       if (!container) return;
       const list = state[listKey] || [];
       if (!list.length) {
-        container.innerHTML = `<div class="py-8 text-center text-xs text-inkMuted border border-dashed border-borderWarm rounded-xl">Zatím prázdné.</div>`;
+        container.innerHTML = `<div class="py-5 text-center text-xs text-inkMuted border border-dashed border-borderWarm rounded-lg">Zatím prázdné.</div>`;
         return;
       }
 
       container.innerHTML = list.map((entry, idx) => `
-        <div class="bg-parchmentDark border border-borderWarm rounded-xl p-3 space-y-2 print-break-avoid">
-          <div class="flex items-center gap-2">
-            <input type="text" value="${escapeAttr(entry.title)}" placeholder="${titlePlaceholder}"
-              oninput="updateEntry('${listKey}', ${idx}, 'title', this.value)"
-              class="flex-1 bg-obsidian border border-borderWarm rounded-lg px-2.5 py-1.5 text-sm font-semibold text-inkLight focus:border-gold focus:outline-none" />
-            <button type="button" onclick="removeEntry('${listKey}', ${idx})" title="Smazat"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-inkMuted hover:text-red-400 hover:bg-obsidian transition cursor-pointer no-print">
-              &times;
-            </button>
+        <div class="bg-parchmentDark border border-borderWarm rounded-lg p-2 space-y-1.5 print-break-avoid">
+          <div class="flex items-center gap-1.5">
+            <input type="text" value="${escapeAttr(entry.title)}" placeholder="${titlePlaceholder}" oninput="updateEntry('${listKey}', ${idx}, 'title', this.value)"
+              class="flex-1 bg-obsidian border border-borderWarm rounded px-2 py-1 text-xs font-semibold text-inkLight focus:border-gold focus:outline-none" />
+            <button type="button" onclick="removeEntry('${listKey}', ${idx})" class="w-6 h-6 rounded text-inkMuted hover:text-red-400 cursor-pointer no-print">&times;</button>
           </div>
-          <textarea rows="3" placeholder="${textPlaceholder}"
-            oninput="updateEntry('${listKey}', ${idx}, 'body', this.value)"
-            class="w-full bg-obsidian border border-borderWarm rounded-lg px-2.5 py-2 text-xs sm:text-sm text-inkLight focus:border-gold focus:outline-none resize-y">${escapeHTML(entry.body)}</textarea>
+          <textarea rows="2" placeholder="${textPlaceholder}" oninput="updateEntry('${listKey}', ${idx}, 'body', this.value)"
+            class="w-full bg-obsidian border border-borderWarm rounded px-2 py-1 text-xs text-inkLight focus:border-gold focus:outline-none resize-y">${escapeHTML(entry.body)}</textarea>
         </div>
       `).join('');
     }
@@ -2292,7 +1978,7 @@
     }
 
     // =========================================================
-    // RENDEROVANI: REPUTACE & VZTAHY
+    // REPUTACE & VZTAHY
     // =========================================================
     function getReputationBadge(score) {
       if (score <= -3) return { label: 'Nepřátelský', cls: 'bg-red-950/90 text-red-300 border-red-700/60' };
@@ -2306,12 +1992,7 @@
       const container = document.getElementById('reputation-list');
       if (!container) return;
       if (!state.reputation.length) {
-        container.innerHTML = `
-          <div class="col-span-full py-10 text-center bg-obsidian/50 border border-dashed border-borderWarm rounded-2xl">
-            <p class="text-sm text-inkMuted">Zatím nemáš zapsané žádné vztahy ani reputaci.</p>
-            <p class="text-xs text-inkMuted/70 mt-1 no-print">Klikni na „+ Přidat postavu / frakci“ nahoře.</p>
-          </div>
-        `;
+        container.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-inkMuted border border-dashed border-borderWarm rounded-xl">Zatím žádné vztahy.</div>`;
         return;
       }
 
@@ -2322,40 +2003,20 @@
         const scoreColor = score > 0 ? 'text-emerald-300' : score < 0 ? 'text-red-300' : 'text-inkLight';
 
         return `
-          <div class="bg-parchmentDark border border-borderWarm rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-sm print-break-avoid">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <input type="text" value="${escapeAttr(rep.name)}" placeholder="Jméno postavy, cechu nebo města..."
-                oninput="updateReputation(${idx}, 'name', this.value)"
-                class="flex-1 min-w-[150px] px-3 py-1.5 rounded-xl bg-obsidian border border-borderWarm text-sm font-semibold text-inkLight focus:border-gold focus:outline-none" />
-
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="changeReputationScore(${idx}, -1)"
-                  class="w-9 h-9 rounded-xl bg-crimson/25 hover:bg-crimson/45 active:scale-[0.97] border border-crimson/50 text-red-200 font-bold text-sm transition cursor-pointer no-print" title="Snížit vztah o 1">
-                  -1
-                </button>
-                <div class="min-w-[52px] h-9 px-2 rounded-xl bg-obsidian border border-borderWarm flex items-center justify-center font-bold text-base ${scoreColor}">
-                  ${formattedScore}
-                </div>
-                <button type="button" onclick="changeReputationScore(${idx}, 1)"
-                  class="w-9 h-9 rounded-xl bg-emeraldDeep/30 hover:bg-emeraldDeep/55 active:scale-[0.97] border border-emerald-600/50 text-emerald-200 font-bold text-sm transition cursor-pointer no-print" title="Zvýšit vztah o 1">
-                  +1
-                </button>
-                <button type="button" onclick="removeReputation(${idx})" title="Smazat záznam"
-                  class="w-9 h-9 rounded-xl flex items-center justify-center text-inkMuted hover:text-red-400 hover:bg-obsidian transition cursor-pointer no-print">
-                  &times;
-                </button>
+          <div class="bg-parchmentDark border border-borderWarm rounded-xl p-2.5 space-y-2 print-break-avoid">
+            <div class="flex items-center justify-between gap-1.5">
+              <input type="text" value="${escapeAttr(rep.name)}" placeholder="Postava, spolek nebo město..." oninput="updateReputation(${idx}, 'name', this.value)"
+                class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-obsidian border border-borderWarm text-xs sm:text-sm font-semibold text-inkLight focus:border-gold focus:outline-none" />
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="changeReputationScore(${idx}, -1)" class="w-7 h-7 rounded-lg bg-crimson/25 hover:bg-crimson/45 border border-crimson/50 text-red-200 font-bold text-xs cursor-pointer no-print">-1</button>
+                <div class="min-w-[40px] h-7 px-1.5 rounded-lg bg-obsidian border border-borderWarm flex items-center justify-center font-bold text-xs ${scoreColor}">${formattedScore}</div>
+                <button type="button" onclick="changeReputationScore(${idx}, 1)" class="w-7 h-7 rounded-lg bg-emeraldDeep/30 hover:bg-emeraldDeep/55 border border-emerald-600/50 text-emerald-200 font-bold text-xs cursor-pointer no-print">+1</button>
+                <button type="button" onclick="removeReputation(${idx})" class="w-7 h-7 rounded-lg text-inkMuted hover:text-red-400 cursor-pointer no-print">&times;</button>
               </div>
             </div>
-
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] px-2.5 py-0.5 rounded-full border ${badge.cls}">
-                ${badge.label}
-              </span>
-            </div>
-
-            <textarea rows="2" placeholder="Poznámky ke vztahu, dluhy, sliby, historie..."
-              oninput="updateReputation(${idx}, 'note', this.value)"
-              class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm text-xs sm:text-sm text-inkLight focus:border-gold focus:outline-none resize-y">${escapeHTML(rep.note)}</textarea>
+            <span class="inline-block text-[10px] px-2 py-0.5 rounded-full border ${badge.cls}">${badge.label}</span>
+            <textarea rows="2" placeholder="Poznámky..." oninput="updateReputation(${idx}, 'note', this.value)"
+              class="w-full px-2 py-1 rounded-lg bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none resize-y">${escapeHTML(rep.note)}</textarea>
           </div>
         `;
       }).join('');
@@ -2391,6 +2052,7 @@
     // =========================================================
     function exportJSON() {
       syncEncumbranceUI();
+      recalculateAllWeaponsUcOc();
       const exportPayload = {
         ...state,
         character: sanitizeCharacterData(state.character, createEmptyState().character)
@@ -2401,9 +2063,7 @@
       const charName = (state.character.name || '').trim().toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      const filename = charName
-        ? `draci-hlidka-siduv-bagl-${charName}.json`
-        : 'draci-hlidka-siduv-bagl.json';
+      const filename = charName ? `draci-hlidka-siduv-bagl-${charName}.json` : 'draci-hlidka-siduv-bagl.json';
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;
@@ -2465,17 +2125,11 @@
       saveState();
       renderAll();
       closeResetModal();
-      showToast('Deník byl vyčištěn do prázdného stavu.');
+      showToast('Deník byl vyčištěn.');
     }
 
-    // =========================================================
-    // POMOCNE FUNKCE (ESCAPING & TOAST)
-    // =========================================================
     function escapeHTML(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     function escapeAttr(str) {
@@ -2486,13 +2140,13 @@
       const container = document.getElementById('toast-container');
       if (!container) return;
       const el = document.createElement('div');
-      el.className = 'pointer-events-auto bg-parchmentCard border border-gold/60 text-inkLight text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-xl transition-opacity duration-300';
+      el.className = 'pointer-events-auto bg-parchmentCard border border-gold/60 text-inkLight text-xs px-3.5 py-2.5 rounded-xl shadow-xl transition-opacity duration-300';
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
-      }, 3600);
+      }, 3200);
     }
 
     function renderAll() {
@@ -2509,7 +2163,6 @@
       lockBottomNavPosition();
     }
 
-    // Spusteni aplikace po nacteni DOM
     window.addEventListener('DOMContentLoaded', () => {
       initMobileViewportLock();
       renderAll();
