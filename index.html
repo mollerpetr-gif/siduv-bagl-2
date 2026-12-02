@@ -216,7 +216,6 @@
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-gold selection:text-obsidian pb-24 md:pb-6">
 
-  <!-- Horni hlavicka -->
   <header class="sticky top-0 z-30 bg-leather/95 backdrop-blur border-b border-borderWarm shadow-lg no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -271,7 +270,6 @@
       </div>
     </div>
 
-    <!-- Navigace desktop -->
     <nav class="hidden md:block max-w-7xl mx-auto px-6 pb-2 pt-0.5">
       <div class="grid grid-cols-4 gap-2">
         <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn px-3 py-2 rounded-xl font-medium text-xs lg:text-sm border transition flex items-center justify-center gap-2 cursor-pointer">
@@ -290,7 +288,6 @@
     </nav>
   </header>
 
-  <!-- Spodni navigace mobil -->
   <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-leather/95 backdrop-blur border-t border-borderWarm shadow-[0_-4px_20px_rgba(0,0,0,0.65)] no-print">
     <div class="grid grid-cols-4 gap-1 px-1.5 py-1">
       <button type="button" data-tab="overview" onclick="switchTab('overview')" class="mobile-tab-btn min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border transition cursor-pointer">
@@ -329,7 +326,6 @@
     <!-- ========================================================= -->
     <section id="tab-overview" class="tab-panel print-panel space-y-3 sm:space-y-4">
 
-      <!-- Zakladni udaje -->
       <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-3.5 shadow print-break-avoid">
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-1.5 sm:gap-2">
           <div class="col-span-2 lg:col-span-3">
@@ -366,7 +362,6 @@
           </div>
         </div>
 
-        <!-- Kompaktni pasek nalozene vahy vs max nosnost -->
         <div class="mt-2 pt-2 border-t border-borderWarm/60 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 text-xs">
             <span class="text-inkMuted">Naložení:</span>
@@ -386,7 +381,6 @@
         </div>
       </div>
 
-      <!-- Stredni blok: 8 sloupcu (Zivoty/DS, Atributy, Zbroj/Stit, Zbrane) + 4 sloupce (Paper-Doll) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
 
         <div class="lg:col-span-8 space-y-3">
@@ -432,45 +426,58 @@
             </div>
           </div>
 
-          <!-- Atributy s automatickou opravou dle tabulky DH -->
+          <!-- Atributy -->
           <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-3 shadow print-break-avoid">
             <div class="flex items-center justify-between mb-2">
               <h3 class="font-serif text-xs font-bold text-gold uppercase tracking-wide">Vlastnosti &amp; Oprava (DH)</h3>
               <span class="text-[10px] text-inkMuted">Oprava se počítá z hodnoty</span>
             </div>
-            <div id="attributes-grid" class="grid grid-cols-5 gap-1.5 sm:gap-2">
-              <!-- Vykresli JS -->
+            <div id="attributes-grid" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
+          </div>
+
+          <!-- Zbroj, Stit & Celkova ZO -->
+          <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-3 shadow print-break-avoid">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-stretch">
+              <div class="md:col-span-5 bg-parchmentDark border border-borderWarm rounded-lg p-2">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] font-bold text-goldBright uppercase tracking-wider">Zbroj</span>
+                  <span class="text-[9px] text-inkMuted">Kvalita</span>
+                </div>
+                <div class="grid grid-cols-12 gap-1.5">
+                  <input type="text" data-char="armorName" placeholder="Název zbroje" class="col-span-8 px-2 py-1 rounded bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none" />
+                  <input type="text" data-char="armorQuality" placeholder="Kval." title="Kvalita / obrana zbroje"
+                    oninput="handleArmorShieldStatChange('armorQuality', this.value)"
+                    class="col-span-4 px-1.5 py-1 rounded bg-obsidian border border-gold/40 text-xs text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="md:col-span-5 bg-parchmentDark border border-borderWarm rounded-lg p-2">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] font-bold text-goldBright uppercase tracking-wider">Štít</span>
+                  <span class="text-[9px] text-inkMuted">Kvalita</span>
+                </div>
+                <div class="grid grid-cols-12 gap-1.5">
+                  <input type="text" data-char="shieldName" placeholder="Název štítu" class="col-span-8 px-2 py-1 rounded bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none" />
+                  <input type="text" data-char="shieldQuality" placeholder="Kval." title="Kvalita / obrana štítu"
+                    oninput="handleArmorShieldStatChange('shieldQuality', this.value)"
+                    class="col-span-4 px-1.5 py-1 rounded bg-obsidian border border-gold/40 text-xs text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="md:col-span-2 bg-obsidian border border-gold/60 rounded-lg p-2 flex flex-col items-center justify-center text-center">
+                <span class="text-[10px] font-serif font-bold text-gold uppercase tracking-wider">ZO</span>
+                <div id="total-zo-display" class="text-base sm:text-lg font-bold text-goldBright leading-tight" title="Kvalita zbroje + kvalita štítu + oprava OBR">0</div>
+                <span class="text-[9px] text-inkMuted leading-none">Zbroj + Štít + OBR</span>
+              </div>
             </div>
           </div>
 
-          <!-- Zbroj & Stit -->
+          <!-- Zbrane: staty + automaticke UC a OC (vcetne ZO) -->
           <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-3 shadow print-break-avoid">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div class="bg-parchmentDark border border-borderWarm rounded-lg p-2">
-                <div class="text-[10px] font-bold text-goldBright uppercase tracking-wider mb-1">Zbroj</div>
-                <div class="grid grid-cols-12 gap-1.5">
-                  <input type="text" data-char="armorName" placeholder="Název zbroje" class="col-span-6 px-2 py-1 rounded bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none" />
-                  <input type="text" data-char="armorQuality" placeholder="Kval." title="Kvalita" class="col-span-3 px-1.5 py-1 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none" />
-                  <input type="text" data-char="armorZo" placeholder="ZO" title="Zbrojová ochrana" class="col-span-3 px-1.5 py-1 rounded bg-obsidian border border-gold/40 text-xs text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
-                </div>
-              </div>
-              <div class="bg-parchmentDark border border-borderWarm rounded-lg p-2">
-                <div class="text-[10px] font-bold text-goldBright uppercase tracking-wider mb-1">Štít</div>
-                <div class="grid grid-cols-12 gap-1.5">
-                  <input type="text" data-char="shieldName" placeholder="Název štítu" class="col-span-6 px-2 py-1 rounded bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none" />
-                  <input type="text" data-char="shieldQuality" placeholder="Kval." title="Kvalita štítu" class="col-span-3 px-1.5 py-1 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none" />
-                  <input type="text" data-char="shieldZo" placeholder="OČ/ZO" title="Obrana / ZO" class="col-span-3 px-1.5 py-1 rounded bg-obsidian border border-gold/40 text-xs text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Zbrane s automatickym propisem UC a OC -->
-          <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-3 shadow print-break-avoid">
-            <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-2">
                 <h3 class="font-serif text-xs font-bold text-gold uppercase tracking-wide">Zbraně</h3>
-                <span class="text-[10px] text-inkMuted hidden sm:inline">ÚČ = oprava atr. + Útočnost | OČ = oprava atr. + Obrana</span>
+                <span class="text-[10px] text-inkMuted hidden sm:inline">ÚČ = opr. atr. + Útoč. | OČ = opr. atr. + Obr. + ZO</span>
               </div>
               <button type="button" onclick="addWeaponRow()" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-parchmentCard hover:bg-borderWarm/70 border border-gold/40 text-[11px] font-semibold text-goldBright transition cursor-pointer no-print">
                 + Zbraň
@@ -483,13 +490,13 @@
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-borderWarm text-[10px] uppercase tracking-wider text-inkMuted">
-                    <th class="py-1 px-1.5 w-[28%]">Název</th>
+                    <th class="py-1 px-1.5 w-[26%]">Název</th>
                     <th class="py-1 px-1 text-center">Atr.</th>
                     <th class="py-1 px-1 text-center">Útoč.</th>
                     <th class="py-1 px-1 text-center">Zran.</th>
                     <th class="py-1 px-1 text-center">Obr.</th>
                     <th class="py-1 px-1 text-center text-goldBright">ÚČ</th>
-                    <th class="py-1 px-1 text-center text-goldBright">OČ</th>
+                    <th class="py-1 px-1 text-center text-goldBright">OČ (+ZO)</th>
                     <th class="py-1 px-1 w-6 no-print"></th>
                   </tr>
                 </thead>
@@ -597,9 +604,7 @@
           </div>
         </div>
 
-        <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 gap-1">
-          <!-- Vykresli JS -->
-        </div>
+        <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 gap-1"></div>
       </div>
 
     </section>
@@ -714,9 +719,7 @@
           </form>
         </div>
 
-        <div id="inventory-list" class="mt-2.5 grid grid-cols-1 md:grid-cols-2 gap-2">
-          <!-- Vykresli JS -->
-        </div>
+        <div id="inventory-list" class="mt-2.5 grid grid-cols-1 md:grid-cols-2 gap-2"></div>
       </div>
 
     </section>
@@ -826,10 +829,8 @@
           manaCurrent: '',
           armorName: '',
           armorQuality: '',
-          armorZo: '',
           shieldName: '',
           shieldQuality: '',
-          shieldZo: '',
           skillPoints: '',
           gold: '',
           silver: '',
@@ -865,6 +866,8 @@
       delete merged.initiative;
       delete merged.meleeNote;
       delete merged.rangedNote;
+      delete merged.armorZo;
+      delete merged.shieldZo;
       if (!merged.maxLoad && merged.encumbrance) {
         const parsedMax = parseFloat(String(merged.encumbrance).replace(',', '.'));
         if (Number.isFinite(parsedMax) && parsedMax > 0) {
@@ -915,7 +918,7 @@
     }
 
     // =========================================================
-    // PRAVIDLA DRACI HLIDKY: OPRAVY ATRIBUTU, ZIVOTY, UC & OC
+    // PRAVIDLA DRACI HLIDKY: OPRAVY, ZIVOTY, ZO, UC & OC
     // =========================================================
     function calcAttributeModFromValue(rawVal) {
       const cleaned = String(rawVal ?? '').trim().replace(',', '.');
@@ -932,6 +935,26 @@
       if (fromVal !== null) return fromVal;
       const fromMod = parseSignedNumber(entry.mod);
       return fromMod !== null ? fromMod : 0;
+    }
+
+    function computeTotalZO() {
+      const armorQual = parseSignedNumber(state.character.armorQuality) ?? 0;
+      const shieldQual = parseSignedNumber(state.character.shieldQuality) ?? 0;
+      const obrMod = getAttributeModNumeric('OBR');
+      return armorQual + shieldQual + obrMod;
+    }
+
+    function syncZoDisplay() {
+      const zo = computeTotalZO();
+      const el = document.getElementById('total-zo-display');
+      if (el) el.textContent = String(zo);
+    }
+
+    function handleArmorShieldStatChange(field, val) {
+      state.character[field] = val;
+      syncZoDisplay();
+      syncWeaponUcOcInputs();
+      saveState();
     }
 
     function applyDerivedFromAttributes(changedKey) {
@@ -953,10 +976,16 @@
           if (deathEl && document.activeElement !== deathEl) deathEl.value = state.character.deathThreshold;
         }
       }
+      if (changedKey === 'OBR') {
+        syncZoDisplay();
+      }
       recalculateAllWeaponsUcOc();
     }
 
+    // ÚČ = oprava vybraného atributu + útočnost zbraně
+    // OČ = oprava vybraného atributu + obrana zbraně + celková ZO (kvalita zbroje + kvalita štítu + oprava OBR)
     function recalculateAllWeaponsUcOc() {
+      const zo = computeTotalZO();
       state.weapons.forEach((w) => {
         const attrMod = getAttributeModNumeric(w.attr || 'SIL');
         const atk = parseSignedNumber(w.attack);
@@ -969,7 +998,7 @@
         }
 
         if (def !== null) {
-          w.oc = String(attrMod + def);
+          w.oc = String(attrMod + def + zo);
         } else if (String(w.defense ?? '').trim() === '') {
           w.oc = '';
         }
@@ -1474,7 +1503,7 @@
     }
 
     // =========================================================
-    // RENDEROVANI: ATRIBUTY S AUTOMATICKOU OPRAVOU
+    // RENDEROVANI: ATRIBUTY
     // =========================================================
     function renderAttributes() {
       const container = document.getElementById('attributes-grid');
@@ -1489,7 +1518,6 @@
             <div class="text-[10px] text-inkMuted truncate mb-1">${attr.label}</div>
             <input type="text" value="${escapeAttr(data.value)}" placeholder="—"
               oninput="updateAttributeValue('${attr.key}', this.value)"
-              onchange="renderAttributes(); renderWeapons(); renderSkills();"
               class="w-full py-0.5 px-1.5 rounded bg-obsidian border border-borderWarm text-center text-xs sm:text-sm font-bold text-inkLight focus:border-gold focus:outline-none mb-1" />
             <div id="attr-mod-${attr.key}" class="px-1 py-0.5 rounded bg-obsidian/80 border border-gold/40 text-xs font-bold text-goldBright" title="Oprava za ${attr.label} dle pravidel DH">
               ${displayMod}
@@ -1515,9 +1543,10 @@
     }
 
     // =========================================================
-    // RENDEROVANI: ZBRANE S AUTOMATICKYM UC & OC
+    // RENDEROVANI: ZBRANE
     // =========================================================
     function renderWeapons() {
+      syncZoDisplay();
       recalculateAllWeaponsUcOc();
       const tbody = document.getElementById('weapons-tbody');
       const mobileList = document.getElementById('weapons-mobile-list');
@@ -1609,7 +1638,7 @@
                   class="w-full py-0.5 px-1 rounded bg-obsidian border border-gold/50 text-xs text-center font-bold text-goldBright" />
               </div>
               <div>
-                <label class="block text-[9px] font-bold text-goldBright">OČ</label>
+                <label class="block text-[9px] font-bold text-goldBright">OČ (+ZO)</label>
                 <input type="text" id="weapon-oc-m-${idx}" value="${escapeAttr(w.oc)}" placeholder="—" oninput="updateWeaponManualUcOc(${idx}, 'oc', this.value)"
                   class="w-full py-0.5 px-1 rounded bg-obsidian border border-gold/50 text-xs text-center font-bold text-goldBright" />
               </div>
@@ -1647,7 +1676,7 @@
     }
 
     // =========================================================
-    // KOMPAKTNI DOVEDNOSTI NA JEDEN RADEK (BEZ K10)
+    // KOMPAKTNI DOVEDNOSTI NA JEDEN RADEK
     // =========================================================
     function parseSignedNumber(str) {
       if (str === null || str === undefined) return null;
