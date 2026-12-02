@@ -472,12 +472,12 @@
             </div>
           </div>
 
-          <!-- Zbrane: staty + automaticke UC a OC (vcetne ZO) -->
+          <!-- Zbrane: staty + automaticke UC a OC (ZO + obrana zbrane + stit) -->
           <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-3 shadow print-break-avoid">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-2">
                 <h3 class="font-serif text-xs font-bold text-gold uppercase tracking-wide">Zbraně</h3>
-                <span class="text-[10px] text-inkMuted hidden sm:inline">ÚČ = opr. atr. + Útoč. | OČ = opr. atr. + Obr. + ZO</span>
+                <span class="text-[10px] text-inkMuted hidden sm:inline">ÚČ = opr. atr. + Útoč. | OČ = ZO + Obr. zbraně + Štít</span>
               </div>
               <button type="button" onclick="addWeaponRow()" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-parchmentCard hover:bg-borderWarm/70 border border-gold/40 text-[11px] font-semibold text-goldBright transition cursor-pointer no-print">
                 + Zbraň
@@ -983,9 +983,10 @@
     }
 
     // ÚČ = oprava vybraného atributu + útočnost zbraně
-    // OČ = oprava vybraného atributu + obrana zbraně + celková ZO (kvalita zbroje + kvalita štítu + oprava OBR)
+    // OČ = ZO + obrana zbraně + kvalita štítu (dle zkrácených pravidel na kartě)
     function recalculateAllWeaponsUcOc() {
       const zo = computeTotalZO();
+      const shieldQual = parseSignedNumber(state.character.shieldQuality) ?? 0;
       state.weapons.forEach((w) => {
         const attrMod = getAttributeModNumeric(w.attr || 'SIL');
         const atk = parseSignedNumber(w.attack);
@@ -998,7 +999,7 @@
         }
 
         if (def !== null) {
-          w.oc = String(attrMod + def + zo);
+          w.oc = String(zo + def + shieldQual);
         } else if (String(w.defense ?? '').trim() === '') {
           w.oc = '';
         }
