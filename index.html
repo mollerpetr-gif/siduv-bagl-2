@@ -2,7 +2,7 @@
 <html lang="cs" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Dračí hlídka: Sidův bágl</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,12 +36,35 @@
   </script>
   <style>
     /* Tmave fantasy pozadi a zakladni typografie */
+    html, body {
+      touch-action: manipulation;
+      overscroll-behavior-y: none;
+    }
+
     body {
       background-color: #120f0d;
       background-image:
         radial-gradient(circle at 20% 0%, rgba(212, 163, 72, 0.07), transparent 45%),
         radial-gradient(circle at 80% 100%, rgba(168, 50, 50, 0.06), transparent 45%);
       color: #efe6d8;
+    }
+
+    /* Zamek zoomu pri psani na mobilu */
+    @media (max-width: 767px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Zamcena spodni navigace na mobilu */
+    #mobile-bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     /* Skryti nativnich sipcek u ciselnych poli */
@@ -276,7 +299,7 @@
   </header>
 
   <!-- Spodni navigacni lista pro mobilni zarizeni -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-leather/95 backdrop-blur border-t border-borderWarm shadow-[0_-4px_20px_rgba(0,0,0,0.65)] no-print">
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-leather/95 backdrop-blur border-t border-borderWarm shadow-[0_-4px_20px_rgba(0,0,0,0.65)] no-print">
     <div class="grid grid-cols-4 gap-1 px-1.5 py-1.5">
       <button type="button" data-tab="overview" onclick="switchTab('overview')" class="mobile-tab-btn min-h-[46px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border transition cursor-pointer">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1034,10 +1057,64 @@
     }
 
     // =========================================================
+    // ZAMEK ZOOMU & KOTVENI SPODNI LISTY NA MOBILU
+    // =========================================================
+    function initMobileViewportLock() {
+      document.addEventListener('gesturestart', (e) => {
+        e.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener('gesturechange', (e) => {
+        e.preventDefault();
+      }, { passive: false });
+
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      document.addEventListener('focusout', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
+          setTimeout(() => {
+            window.scrollTo(window.scrollX, window.scrollY);
+            lockBottomNavPosition();
+          }, 60);
+        }
+      });
+
+      window.addEventListener('scroll', lockBottomNavPosition, { passive: true });
+      window.addEventListener('resize', lockBottomNavPosition, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', lockBottomNavPosition, { passive: true });
+        window.visualViewport.addEventListener('scroll', lockBottomNavPosition, { passive: true });
+      }
+      lockBottomNavPosition();
+    }
+
+    function lockBottomNavPosition() {
+      const nav = document.getElementById('mobile-bottom-nav');
+      if (!nav) return;
+      if (window.innerWidth >= 768) {
+        nav.style.transform = '';
+        return;
+      }
+      const vv = window.visualViewport;
+      if (vv) {
+        const offsetBottom = Math.max(0, (window.innerHeight - (vv.height + vv.offsetTop)));
+        nav.style.transform = `translate3d(0, ${-offsetBottom}px, 0)`;
+      } else {
+        nav.style.transform = 'translate3d(0, 0, 0)';
+      }
+    }
+
+    // =========================================================
     // KOMPLEXNI ODHAD VAHY PREDMETU (KG)
     // =========================================================
     const ITEM_WEIGHT_DICTIONARY = [
-      // Specificke kombinace a zasoby
       { keywords: ['zelezna zasoba', 'zasoba jidla', 'bojova zasoba', 'cestovni zasoba', 'proviant', 'dávky jidla', 'davky jidla'], weight: 1.5, label: 'zásoby jídla' },
       { keywords: ['sedmicka', 'sedmicka vina', 'lahev vina', 'flaska vina', 'vino'], weight: 0.7, label: 'sedmička vína (0,7 kg)' },
       { keywords: ['sud piva', 'sud medoviny', 'sud vina', 'sud'], weight: 5.0, label: 'sud' },
@@ -1051,7 +1128,6 @@
       { keywords: ['svicka', 'svicky'], weight: 0.08, label: 'svíčka' },
       { keywords: ['kresadlo', 'ocilka', 'pazourek'], weight: 0.15, label: 'křesadlo' },
 
-      // Zbroje a odevy
       { keywords: ['prosivana zbroj', 'prosite', 'prosivka', 'gambeson'], weight: 4.5, label: 'prošívaná zbroj' },
       { keywords: ['kozena zbroj', 'kuze', 'kozeny kabat', 'vesta'], weight: 5.5, label: 'kožená zbroj' },
       { keywords: ['krouzkova zbroj', 'krouzky', 'dratenka', 'krouzkova kosile'], weight: 11.0, label: 'kroužková zbroj' },
@@ -1067,12 +1143,10 @@
       { keywords: ['tunika', 'kosile', 'halenka'], weight: 0.5, label: 'košile / tunika' },
       { keywords: ['opasek', 'pas'], weight: 0.3, label: 'opasek' },
 
-      // Stity
       { keywords: ['paveza', 'velky stit', 'tezky stit'], weight: 6.5, label: 'velký štít' },
       { keywords: ['stit'], weight: 3.5, label: 'štít' },
       { keywords: ['pukler', 'maly stit', 'kruhovy stit'], weight: 1.8, label: 'pukléř / malý štít' },
 
-      // Zbrane a strelivo
       { keywords: ['dyka', 'nuz', 'stileto', 'bodak'], weight: 0.45, label: 'dýka / nůž' },
       { keywords: ['kratky mec', 'tesak', 'maceta'], weight: 1.0, label: 'krátký meč / tesák' },
       { keywords: ['dlouhy mec', 'mec', 'savle', 'rapir', 'kord'], weight: 1.4, label: 'meč' },
@@ -1086,7 +1160,6 @@
       { keywords: ['toulec'], weight: 0.6, label: 'toulec' },
       { keywords: ['sip', 'sipy', 'sipka', 'sipky', 'strely', 'bolty'], weight: 0.05, label: 'šíp / střela' },
 
-      // Vybaveni, naradi, tabor a cestovani
       { keywords: ['lano', 'provaz'], weight: 1.5, label: 'lano' },
       { keywords: ['kotvicka', 'hak'], weight: 0.7, label: 'kotvička / hák' },
       { keywords: ['paklice', 'paklic', 'zatarasove naradi'], weight: 0.2, label: 'paklíče' },
@@ -1100,15 +1173,13 @@
       { keywords: ['dalekohled', 'kukatko', 'kompas', 'busola', 'presypaci hodiny'], weight: 0.35, label: 'cestovní přístroj' },
       { keywords: ['zrcatko', 'hreben', 'mydlo', 'obvaz', 'obvazy', 'bandaz'], weight: 0.15, label: 'drobná výbava' },
 
-      // Potraviny a suroviny
       { keywords: ['chleba', 'chleb', 'bochnik', 'pecivo'], weight: 0.8, label: 'chléb' },
       { keywords: ['syr'], weight: 0.6, label: 'sýr' },
       { keywords: ['maso', 'klobasa', 'uzene', 'susene maso', 'slanina', 'spek'], weight: 0.5, label: 'maso / uzenina' },
       { keywords: ['jablko', 'jablka', 'ovoce', 'zelenina', 'mrkev', 'brambory', 'cibule'], weight: 0.2, label: 'ovoce / zelenina' },
-      { keywords: ['mouka', 'obilí', 'obili', 'zrni', 'sul', 'sůl', 'mouka'], weight: 1.0, label: 'surovina / sypké zásoby' },
+      { keywords: ['mouka', 'obilí', 'obili', 'zrni', 'sul', 'sůl'], weight: 1.0, label: 'surovina / sypké zásoby' },
       { keywords: ['bylinky', 'bylina', 'houby', 'houba', 'koreni', 'koření', 'caj'], weight: 0.1, label: 'bylinky / koření' },
 
-      // Knihy, svitky, cennosti
       { keywords: ['grimoar', 'encylopedie', 'velka kniha', 'kniha', 'kodex', 'kronika'], weight: 1.1, label: 'kniha' },
       { keywords: ['denik', 'zapisnik', 'blok'], weight: 0.4, label: 'deník / zápisník' },
       { keywords: ['svitek', 'pergamen', 'mapa', 'listina', 'dopis'], weight: 0.05, label: 'svitek / mapa' },
@@ -1122,7 +1193,6 @@
     function parseExplicitVolumeOrWeightFromName(rawName) {
       const normalized = (rawName || '').toLowerCase().replace(',', '.');
 
-      // 1. Litry / objem tekutin (napr. "5l sud piva", "5 l vody", "0.7l vina", "2 litry")
       const literMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*(?:l|litr|litry|litru)\b/i);
       if (literMatch) {
         const liters = parseFloat(literMatch[1]);
@@ -1136,7 +1206,6 @@
         }
       }
 
-      // 2. Mililitry / centilitry (napr. "700ml", "500 ml", "330ml")
       const mlMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*ml\b/i);
       if (mlMatch) {
         const ml = parseFloat(mlMatch[1]);
@@ -1149,7 +1218,6 @@
         }
       }
 
-      // 3. Explicitni vaha v nazvu (napr. "2.5 kg", "500 g", "20 dkg")
       const kgMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*kg\b/i);
       if (kgMatch) {
         const kg = parseFloat(kgMatch[1]);
@@ -1181,20 +1249,17 @@
       const trimmed = (name || '').trim();
       if (!trimmed) return { weight: null, reason: '' };
 
-      // Nejprve zkus explicitni jednotky/objemy v nazvu (napr. 5l sud, 0.7l, 3kg, 200g)
       const explicit = parseExplicitVolumeOrWeightFromName(trimmed);
       if (explicit) return explicit;
 
       const clean = normalizeText(trimmed);
 
-      // Dale projdi slovnik od nejkonkretnjsich vyrazu
       for (const entry of ITEM_WEIGHT_DICTIONARY) {
         if (matchesKeywordFuzzy(clean, entry.keywords)) {
           return { weight: entry.weight, reason: entry.label };
         }
       }
 
-      // Zakladni fallback pro bezne neznamy predmet
       return { weight: 0.5, reason: 'obecný odhad' };
     }
 
@@ -2438,10 +2503,12 @@
       renderReputation();
       syncEncumbranceUI();
       switchTab(state.activeTab || 'overview');
+      lockBottomNavPosition();
     }
 
     // Spusteni aplikace po nacteni DOM
     window.addEventListener('DOMContentLoaded', () => {
+      initMobileViewportLock();
       renderAll();
     });
   </script>
