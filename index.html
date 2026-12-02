@@ -948,9 +948,9 @@
           const hpMaxEl = document.querySelector('[data-char="hpMax"]');
           const hpCurEl = document.querySelector('[data-char="hpCurrent"]');
           const deathEl = document.querySelector('[data-char="deathThreshold"]');
-          if (hpMaxEl) hpMaxEl.value = state.character.hpMax;
-          if (hpCurEl) hpCurEl.value = state.character.hpCurrent;
-          if (deathEl) deathEl.value = state.character.deathThreshold;
+          if (hpMaxEl && document.activeElement !== hpMaxEl) hpMaxEl.value = state.character.hpMax;
+          if (hpCurEl && document.activeElement !== hpCurEl) hpCurEl.value = state.character.hpCurrent;
+          if (deathEl && document.activeElement !== deathEl) deathEl.value = state.character.deathThreshold;
         }
       }
       recalculateAllWeaponsUcOc();
@@ -973,6 +973,27 @@
         } else if (String(w.defense ?? '').trim() === '') {
           w.oc = '';
         }
+      });
+    }
+
+    function syncWeaponUcOcInputs() {
+      recalculateAllWeaponsUcOc();
+      state.weapons.forEach((w, idx) => {
+        const ucDesktop = document.getElementById(`weapon-uc-${idx}`);
+        const ocDesktop = document.getElementById(`weapon-oc-${idx}`);
+        const ucMobile = document.getElementById(`weapon-uc-m-${idx}`);
+        const ocMobile = document.getElementById(`weapon-oc-m-${idx}`);
+        if (ucDesktop && document.activeElement !== ucDesktop) ucDesktop.value = w.uc ?? '';
+        if (ocDesktop && document.activeElement !== ocDesktop) ocDesktop.value = w.oc ?? '';
+        if (ucMobile && document.activeElement !== ucMobile) ucMobile.value = w.uc ?? '';
+        if (ocMobile && document.activeElement !== ocMobile) ocMobile.value = w.oc ?? '';
+      });
+    }
+
+    function syncSkillTotalInputs() {
+      state.skills.forEach((sk, idx) => {
+        const el = document.getElementById(`skill-total-${idx}`);
+        if (el) el.textContent = computeSkillTotal(sk).display;
       });
     }
 
@@ -1468,8 +1489,9 @@
             <div class="text-[10px] text-inkMuted truncate mb-1">${attr.label}</div>
             <input type="text" value="${escapeAttr(data.value)}" placeholder="—"
               oninput="updateAttributeValue('${attr.key}', this.value)"
+              onchange="renderAttributes(); renderWeapons(); renderSkills();"
               class="w-full py-0.5 px-1.5 rounded bg-obsidian border border-borderWarm text-center text-xs sm:text-sm font-bold text-inkLight focus:border-gold focus:outline-none mb-1" />
-            <div class="px-1 py-0.5 rounded bg-obsidian/80 border border-gold/40 text-xs font-bold text-goldBright" title="Oprava za ${attr.label} dle pravidel DH">
+            <div id="attr-mod-${attr.key}" class="px-1 py-0.5 rounded bg-obsidian/80 border border-gold/40 text-xs font-bold text-goldBright" title="Oprava za ${attr.label} dle pravidel DH">
               ${displayMod}
             </div>
           </div>
@@ -1482,11 +1504,14 @@
       state.attributes[key].value = val;
       const calcMod = calcAttributeModFromValue(val);
       state.attributes[key].mod = calcMod !== null ? String(calcMod) : '';
+
+      const modEl = document.getElementById(`attr-mod-${key}`);
+      if (modEl) modEl.textContent = calcMod !== null ? formatSigned(calcMod) : '—';
+
       applyDerivedFromAttributes(key);
+      syncWeaponUcOcInputs();
+      syncSkillTotalInputs();
       saveState();
-      renderAttributes();
-      renderWeapons();
-      renderSkills();
     }
 
     // =========================================================
@@ -1580,12 +1605,12 @@
               </div>
               <div>
                 <label class="block text-[9px] font-bold text-goldBright">ÚČ</label>
-                <input type="text" value="${escapeAttr(w.uc)}" placeholder="—" oninput="updateWeaponManualUcOc(${idx}, 'uc', this.value)"
+                <input type="text" id="weapon-uc-m-${idx}" value="${escapeAttr(w.uc)}" placeholder="—" oninput="updateWeaponManualUcOc(${idx}, 'uc', this.value)"
                   class="w-full py-0.5 px-1 rounded bg-obsidian border border-gold/50 text-xs text-center font-bold text-goldBright" />
               </div>
               <div>
                 <label class="block text-[9px] font-bold text-goldBright">OČ</label>
-                <input type="text" value="${escapeAttr(w.oc)}" placeholder="—" oninput="updateWeaponManualUcOc(${idx}, 'oc', this.value)"
+                <input type="text" id="weapon-oc-m-${idx}" value="${escapeAttr(w.oc)}" placeholder="—" oninput="updateWeaponManualUcOc(${idx}, 'oc', this.value)"
                   class="w-full py-0.5 px-1 rounded bg-obsidian border border-gold/50 text-xs text-center font-bold text-goldBright" />
               </div>
             </div>
@@ -1603,11 +1628,10 @@
     function updateWeapon(idx, field, val) {
       if (!state.weapons[idx]) return;
       state.weapons[idx][field] = val;
-      recalculateAllWeaponsUcOc();
-      saveState();
       if (field === 'attr' || field === 'attack' || field === 'defense') {
-        renderWeapons();
+        syncWeaponUcOcInputs();
       }
+      saveState();
     }
 
     function updateWeaponManualUcOc(idx, field, val) {
@@ -1671,7 +1695,7 @@
               oninput="updateSkill(${idx}, 'rank', this.value)"
               class="w-11 px-1 py-0.5 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight focus:border-gold focus:outline-none shrink-0" />
 
-            <div class="min-w-[38px] px-1.5 py-0.5 rounded bg-obsidian border border-gold/50 text-xs font-bold text-center text-goldBright shrink-0" title="Výsledek: hodnota + oprava atributu">
+            <div id="skill-total-${idx}" class="min-w-[38px] px-1.5 py-0.5 rounded bg-obsidian border border-gold/50 text-xs font-bold text-center text-goldBright shrink-0" title="Výsledek: hodnota + oprava atributu">
               ${total.display}
             </div>
 
@@ -1693,10 +1717,10 @@
     function updateSkill(idx, field, val) {
       if (!state.skills[idx]) return;
       state.skills[idx][field] = val;
-      saveState();
       if (field === 'rank' || field === 'attr') {
-        renderSkills();
+        syncSkillTotalInputs();
       }
+      saveState();
     }
 
     function removeSkill(idx) {
