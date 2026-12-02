@@ -460,7 +460,7 @@
             </div>
           </div>
 
-          <!-- Zbroj & Stit (bez odstranenych poli Iniciativa, Boj tvari v tvar, Strelecky souboj) -->
+          <!-- Zbroj & Stit -->
           <div class="bg-leather border border-borderWarm rounded-2xl p-3.5 sm:p-5 shadow-md space-y-3 print-break-avoid">
             <div class="flex items-center justify-between">
               <h3 class="font-serif text-sm sm:text-base font-bold text-gold uppercase tracking-wide">Zbroj &amp; Štít</h3>
@@ -478,11 +478,11 @@
                   </div>
                   <div class="col-span-3">
                     <label class="block text-[11px] text-inkMuted mb-1">Kvalita</label>
-                    <input type="text" data-char="armorQuality" placeholder="—" class="w-full px-2 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center text-inkLight focus:border-gold focus:outline-none" />
+                    <input type="text" data-char="armorQuality" placeholder="—" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center text-inkLight focus:border-gold focus:outline-none" />
                   </div>
                   <div class="col-span-3">
                     <label class="block text-[11px] text-inkMuted mb-1">ZO</label>
-                    <input type="text" data-char="armorZo" placeholder="—" class="w-full px-2 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
+                    <input type="text" data-char="armorZo" placeholder="—" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
                   </div>
                 </div>
               </div>
@@ -497,11 +497,11 @@
                   </div>
                   <div class="col-span-3">
                     <label class="block text-[11px] text-inkMuted mb-1">Kvalita</label>
-                    <input type="text" data-char="shieldQuality" placeholder="—" class="w-full px-2 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center text-inkLight focus:border-gold focus:outline-none" />
+                    <input type="text" data-char="shieldQuality" placeholder="—" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center text-inkLight focus:border-gold focus:outline-none" />
                   </div>
                   <div class="col-span-3">
                     <label class="block text-[11px] text-inkMuted mb-1">ZO / OČ</label>
-                    <input type="text" data-char="shieldZo" placeholder="—" class="w-full px-2 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
+                    <input type="text" data-char="shieldZo" placeholder="—" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm text-sm text-center font-bold text-goldBright focus:border-gold focus:outline-none" />
                   </div>
                 </div>
               </div>
@@ -702,7 +702,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-borderWarm/60">
           <div>
             <h2 class="font-serif text-sm sm:text-lg font-bold text-gold uppercase tracking-wide">Sidův bágl &amp; Výbava</h2>
-            <p class="hidden sm:block text-xs text-inkMuted no-print">Váha předmětů v kg se automaticky sčítá a propisuje do naložení postavy.</p>
+            <p class="hidden sm:block text-xs text-inkMuted no-print">Váha předmětů v kg se automaticky odhaduje podle názvu a sčítá do naložení postavy.</p>
           </div>
 
           <!-- Ukazatel celkove vahy a max. nosnosti v kg -->
@@ -736,19 +736,32 @@
           </div>
 
           <form id="add-item-form" onsubmit="handleAddItem(event)" class="hidden sm:grid grid-cols-12 gap-2 items-end bg-parchmentDark p-2.5 sm:p-3 rounded-xl border border-borderWarm">
-            <div class="col-span-12 sm:col-span-5">
+            <div class="col-span-12 sm:col-span-4">
               <label class="block text-[11px] text-inkMuted mb-0.5">Název předmětu</label>
-              <input type="text" id="new-item-name" placeholder="Např. Dlouhý meč, Sedmička vína..." class="w-full px-2.5 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-inkLight" required />
+              <input type="text" id="new-item-name" placeholder="Např. Dýka, 5l sud piva, Sedmička vína..."
+                oninput="handleNewItemNameInput(this.value)"
+                class="w-full px-2.5 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-inkLight" required />
             </div>
             <div class="col-span-3 sm:col-span-2">
               <label class="block text-[11px] text-inkMuted mb-0.5">Počet</label>
               <input type="text" id="new-item-qty" placeholder="1 ks" class="w-full px-2 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-inkLight" />
             </div>
-            <div class="col-span-4 sm:col-span-2">
-              <label class="block text-[11px] text-inkMuted mb-0.5">Váha (kg/ks)</label>
-              <input type="number" step="0.01" min="0" id="new-item-weight" placeholder="0.0" class="w-full px-2 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-inkLight" />
+            <div class="col-span-5 sm:col-span-3">
+              <label class="flex items-center justify-between text-[11px] text-inkMuted mb-0.5">
+                <span>Váha (kg/ks)</span>
+                <span id="new-item-weight-hint" class="text-[10px] text-gold/90 truncate ml-1"></span>
+              </label>
+              <div class="flex items-center gap-1">
+                <input type="number" step="0.01" min="0" id="new-item-weight" placeholder="Auto"
+                  oninput="handleNewItemWeightManualInput()"
+                  class="w-full px-2 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-goldBright font-medium" />
+                <button type="button" onclick="reestimateNewItemWeight()" title="Přepočítat odhad váhy podle názvu"
+                  class="min-h-[38px] px-2 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-[11px] font-semibold text-goldBright transition cursor-pointer shrink-0">
+                  Odhad
+                </button>
+              </div>
             </div>
-            <div class="col-span-5 sm:col-span-2">
+            <div class="col-span-4 sm:col-span-2">
               <label class="block text-[11px] text-inkMuted mb-0.5">Ikona</label>
               <select id="new-item-icon" class="w-full px-2 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight">
                 <option value="auto">Auto ikona</option>
@@ -979,6 +992,7 @@
     }
 
     let state = loadState();
+    let newItemWeightManuallyEdited = false;
 
     // Nacteni ulozeneho stavu z localStorage
     function loadState() {
@@ -1016,6 +1030,232 @@
         }
       } catch (e) {
         console.error('Chyba při ukládání:', e);
+      }
+    }
+
+    // =========================================================
+    // KOMPLEXNI ODHAD VAHY PREDMETU (KG)
+    // =========================================================
+    const ITEM_WEIGHT_DICTIONARY = [
+      // Specificke kombinace a zasoby
+      { keywords: ['zelezna zasoba', 'zasoba jidla', 'bojova zasoba', 'cestovni zasoba', 'proviant', 'dávky jidla', 'davky jidla'], weight: 1.5, label: 'zásoby jídla' },
+      { keywords: ['sedmicka', 'sedmicka vina', 'lahev vina', 'flaska vina', 'vino'], weight: 0.7, label: 'sedmička vína (0,7 kg)' },
+      { keywords: ['sud piva', 'sud medoviny', 'sud vina', 'sud'], weight: 5.0, label: 'sud' },
+      { keywords: ['pullitr', 'korbel', 'pivo', 'medovina', 'rum', 'palenka', 'kozal'], weight: 0.5, label: 'nápoj / nádoba' },
+      { keywords: ['tretinka', 'plechovka', 'lahvicka'], weight: 0.33, label: 'menší nápoj' },
+      { keywords: ['mech na vodu', 'cutora', 'voda'], weight: 1.0, label: 'čutora / měch vody' },
+      { keywords: ['lektvar', 'elixir', 'odvar', 'mast', 'balzam', 'jed', 'protijed', 'ampule'], weight: 0.25, label: 'lektvar / mast' },
+      { keywords: ['olej do lampy', 'lampovy olej', 'olej'], weight: 0.45, label: 'olej' },
+      { keywords: ['lucerna', 'svitilna', 'lampa'], weight: 0.8, label: 'lucerna' },
+      { keywords: ['pochoden', 'louc'], weight: 0.4, label: 'pochodeň' },
+      { keywords: ['svicka', 'svicky'], weight: 0.08, label: 'svíčka' },
+      { keywords: ['kresadlo', 'ocilka', 'pazourek'], weight: 0.15, label: 'křesadlo' },
+
+      // Zbroje a odevy
+      { keywords: ['prosivana zbroj', 'prosite', 'prosivka', 'gambeson'], weight: 4.5, label: 'prošívaná zbroj' },
+      { keywords: ['kozena zbroj', 'kuze', 'kozeny kabat', 'vesta'], weight: 5.5, label: 'kožená zbroj' },
+      { keywords: ['krouzkova zbroj', 'krouzky', 'dratenka', 'krouzkova kosile'], weight: 11.0, label: 'kroužková zbroj' },
+      { keywords: ['supinova zbroj', 'supiny'], weight: 12.5, label: 'šupinová zbroj' },
+      { keywords: ['platova zbroj', 'kyrys', 'brneni', 'zbroj'], weight: 16.0, label: 'zbroj' },
+      { keywords: ['prilba', 'helma', 'salada', 'burgunet'], weight: 1.8, label: 'přilba' },
+      { keywords: ['kape', 'kapuce', 'cepec', 'klobouk'], weight: 0.35, label: 'pokrývka hlavy' },
+      { keywords: ['plast', 'pelerina', 'kaban'], weight: 1.2, label: 'plášť' },
+      { keywords: ['rukavice', 'pestnice', 'palcaky'], weight: 0.4, label: 'rukavice' },
+      { keywords: ['boty', 'skorne', 'holinky', 'obuv'], weight: 1.1, label: 'boty' },
+      { keywords: ['sandaly', 'krpce'], weight: 0.5, label: 'sandály' },
+      { keywords: ['kalhoty', 'nohavice', 'kilt', 'sukne'], weight: 0.8, label: 'kalhoty / oděv' },
+      { keywords: ['tunika', 'kosile', 'halenka'], weight: 0.5, label: 'košile / tunika' },
+      { keywords: ['opasek', 'pas'], weight: 0.3, label: 'opasek' },
+
+      // Stity
+      { keywords: ['paveza', 'velky stit', 'tezky stit'], weight: 6.5, label: 'velký štít' },
+      { keywords: ['stit'], weight: 3.5, label: 'štít' },
+      { keywords: ['pukler', 'maly stit', 'kruhovy stit'], weight: 1.8, label: 'pukléř / malý štít' },
+
+      // Zbrane a strelivo
+      { keywords: ['dyka', 'nuz', 'stileto', 'bodak'], weight: 0.45, label: 'dýka / nůž' },
+      { keywords: ['kratky mec', 'tesak', 'maceta'], weight: 1.0, label: 'krátký meč / tesák' },
+      { keywords: ['dlouhy mec', 'mec', 'savle', 'rapir', 'kord'], weight: 1.4, label: 'meč' },
+      { keywords: ['obourucni mec', 'velky mec', 'zweihander'], weight: 2.6, label: 'obouruční meč' },
+      { keywords: ['bojove kladivo', 'kladivo', 'palcat', 'kyj', 'morgenshtern', 'hvezdice'], weight: 1.8, label: 'kladivo / palcát' },
+      { keywords: ['obourucni sekera', 'velka sekera', 'halapartna', 'kopi', 'hul'], weight: 2.5, label: 'dlouhá zbraň / sekera' },
+      { keywords: ['sekera', 'sekerka', 'tomahawk'], weight: 1.3, label: 'sekera' },
+      { keywords: ['dlouhy luk', 'luk'], weight: 0.9, label: 'luk' },
+      { keywords: ['kuse', 'samostril'], weight: 2.8, label: 'kuše' },
+      { keywords: ['prak'], weight: 0.15, label: 'prak' },
+      { keywords: ['toulec'], weight: 0.6, label: 'toulec' },
+      { keywords: ['sip', 'sipy', 'sipka', 'sipky', 'strely', 'bolty'], weight: 0.05, label: 'šíp / střela' },
+
+      // Vybaveni, naradi, tabor a cestovani
+      { keywords: ['lano', 'provaz'], weight: 1.5, label: 'lano' },
+      { keywords: ['kotvicka', 'hak'], weight: 0.7, label: 'kotvička / hák' },
+      { keywords: ['paklice', 'paklic', 'zatarasove naradi'], weight: 0.2, label: 'paklíče' },
+      { keywords: ['pouta', 'retez', 'retezy'], weight: 1.6, label: 'řetěz / pouta' },
+      { keywords: ['lopata', 'ryl', 'motyka', 'krumpac'], weight: 2.4, label: 'nářadí (lopata / krumpáč)' },
+      { keywords: ['batoh', 'bagl', 'brašna', 'brasna', 'pytel', 'vak'], weight: 1.2, label: 'batoh / vak' },
+      { keywords: ['stan', 'celtovina', 'plachta'], weight: 3.5, label: 'stan / plachta' },
+      { keywords: ['spacak', 'deka', 'prikryvka', 'kozesina'], weight: 1.6, label: 'deka / spacák' },
+      { keywords: ['hrnec', 'kotlik', 'ešus', 'esus', 'panvice', 'panev'], weight: 1.2, label: 'nádobí / kotlík' },
+      { keywords: ['miska', 'lzice', 'talir', 'pohar'], weight: 0.15, label: 'jídelní nádobí' },
+      { keywords: ['dalekohled', 'kukatko', 'kompas', 'busola', 'presypaci hodiny'], weight: 0.35, label: 'cestovní přístroj' },
+      { keywords: ['zrcatko', 'hreben', 'mydlo', 'obvaz', 'obvazy', 'bandaz'], weight: 0.15, label: 'drobná výbava' },
+
+      // Potraviny a suroviny
+      { keywords: ['chleba', 'chleb', 'bochnik', 'pecivo'], weight: 0.8, label: 'chléb' },
+      { keywords: ['syr'], weight: 0.6, label: 'sýr' },
+      { keywords: ['maso', 'klobasa', 'uzene', 'susene maso', 'slanina', 'spek'], weight: 0.5, label: 'maso / uzenina' },
+      { keywords: ['jablko', 'jablka', 'ovoce', 'zelenina', 'mrkev', 'brambory', 'cibule'], weight: 0.2, label: 'ovoce / zelenina' },
+      { keywords: ['mouka', 'obilí', 'obili', 'zrni', 'sul', 'sůl', 'mouka'], weight: 1.0, label: 'surovina / sypké zásoby' },
+      { keywords: ['bylinky', 'bylina', 'houby', 'houba', 'koreni', 'koření', 'caj'], weight: 0.1, label: 'bylinky / koření' },
+
+      // Knihy, svitky, cennosti
+      { keywords: ['grimoar', 'encylopedie', 'velka kniha', 'kniha', 'kodex', 'kronika'], weight: 1.1, label: 'kniha' },
+      { keywords: ['denik', 'zapisnik', 'blok'], weight: 0.4, label: 'deník / zápisník' },
+      { keywords: ['svitek', 'pergamen', 'mapa', 'listina', 'dopis'], weight: 0.05, label: 'svitek / mapa' },
+      { keywords: ['inkoust', 'kalamar', 'brko'], weight: 0.15, label: 'psací potřeby' },
+      { keywords: ['prsten', 'nausnice', 'mince', 'medailon'], weight: 0.05, label: 'prsten / šperk' },
+      { keywords: ['nahrdelnik', 'retezek', 'naramek', 'broz'], weight: 0.15, label: 'šperk' },
+      { keywords: ['drahokam', 'diamant', 'rubin', 'safir', 'smaragd', 'krystal', 'perla'], weight: 0.05, label: 'drahokam' },
+      { keywords: ['cihla', 'ingot', 'slitek', 'kovadlina'], weight: 2.0, label: 'kovový odlitek' }
+    ];
+
+    function parseExplicitVolumeOrWeightFromName(rawName) {
+      const normalized = (rawName || '').toLowerCase().replace(',', '.');
+
+      // 1. Litry / objem tekutin (napr. "5l sud piva", "5 l vody", "0.7l vina", "2 litry")
+      const literMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*(?:l|litr|litry|litru)\b/i);
+      if (literMatch) {
+        const liters = parseFloat(literMatch[1]);
+        if (Number.isFinite(liters) && liters > 0) {
+          const isHeavyVessel = /\b(sud|barelu|barel|kanystr|demizon|džbán|dzban)\b/i.test(normalized);
+          const kg = liters + (isHeavyVessel ? Math.min(2.5, liters * 0.15) : 0.15);
+          return {
+            weight: Math.round(kg * 100) / 100,
+            reason: `objem ${liters} l`
+          };
+        }
+      }
+
+      // 2. Mililitry / centilitry (napr. "700ml", "500 ml", "330ml")
+      const mlMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*ml\b/i);
+      if (mlMatch) {
+        const ml = parseFloat(mlMatch[1]);
+        if (Number.isFinite(ml) && ml > 0) {
+          const kg = ml / 1000 + 0.1;
+          return {
+            weight: Math.round(kg * 100) / 100,
+            reason: `objem ${ml} ml`
+          };
+        }
+      }
+
+      // 3. Explicitni vaha v nazvu (napr. "2.5 kg", "500 g", "20 dkg")
+      const kgMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*kg\b/i);
+      if (kgMatch) {
+        const kg = parseFloat(kgMatch[1]);
+        if (Number.isFinite(kg) && kg >= 0) {
+          return { weight: Math.round(kg * 100) / 100, reason: `v názvu ${kg} kg` };
+        }
+      }
+
+      const dkgMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*dkg\b/i);
+      if (dkgMatch) {
+        const dkg = parseFloat(dkgMatch[1]);
+        if (Number.isFinite(dkg) && dkg >= 0) {
+          return { weight: Math.round((dkg / 100) * 100) / 100, reason: `v názvu ${dkg} dkg` };
+        }
+      }
+
+      const gMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*g\b/i);
+      if (gMatch) {
+        const g = parseFloat(gMatch[1]);
+        if (Number.isFinite(g) && g >= 0) {
+          return { weight: Math.round((g / 1000) * 1000) / 1000, reason: `v názvu ${g} g` };
+        }
+      }
+
+      return null;
+    }
+
+    function estimateItemWeightKg(name) {
+      const trimmed = (name || '').trim();
+      if (!trimmed) return { weight: null, reason: '' };
+
+      // Nejprve zkus explicitni jednotky/objemy v nazvu (napr. 5l sud, 0.7l, 3kg, 200g)
+      const explicit = parseExplicitVolumeOrWeightFromName(trimmed);
+      if (explicit) return explicit;
+
+      const clean = normalizeText(trimmed);
+
+      // Dale projdi slovnik od nejkonkretnjsich vyrazu
+      for (const entry of ITEM_WEIGHT_DICTIONARY) {
+        if (matchesKeywordFuzzy(clean, entry.keywords)) {
+          return { weight: entry.weight, reason: entry.label };
+        }
+      }
+
+      // Zakladni fallback pro bezne neznamy predmet
+      return { weight: 0.5, reason: 'obecný odhad' };
+    }
+
+    function handleNewItemNameInput(val) {
+      const weightInput = document.getElementById('new-item-weight');
+      const hintEl = document.getElementById('new-item-weight-hint');
+      const est = estimateItemWeightKg(val);
+
+      if (!val.trim()) {
+        if (hintEl) hintEl.textContent = '';
+        if (weightInput && !newItemWeightManuallyEdited) {
+          weightInput.value = '';
+        }
+        return;
+      }
+
+      if (hintEl && est.weight !== null) {
+        hintEl.textContent = `~${formatWeightNumber(est.weight)} kg (${est.reason})`;
+      }
+
+      if (weightInput && !newItemWeightManuallyEdited && est.weight !== null) {
+        weightInput.value = String(est.weight);
+      }
+    }
+
+    function handleNewItemWeightManualInput() {
+      const weightInput = document.getElementById('new-item-weight');
+      if (weightInput && weightInput.value.trim() !== '') {
+        newItemWeightManuallyEdited = true;
+      } else {
+        newItemWeightManuallyEdited = false;
+      }
+    }
+
+    function reestimateNewItemWeight() {
+      const nameInput = document.getElementById('new-item-name');
+      const weightInput = document.getElementById('new-item-weight');
+      const hintEl = document.getElementById('new-item-weight-hint');
+      if (!nameInput || !weightInput) return;
+
+      const est = estimateItemWeightKg(nameInput.value);
+      if (est.weight !== null) {
+        newItemWeightManuallyEdited = false;
+        weightInput.value = String(est.weight);
+        if (hintEl) {
+          hintEl.textContent = `~${formatWeightNumber(est.weight)} kg (${est.reason})`;
+        }
+        showToast(`Odhadnuto: ${formatWeightNumber(est.weight)} kg (${est.reason})`);
+      }
+    }
+
+    function applyAutoWeightToInventoryItem(idx) {
+      const item = state.inventory[idx];
+      if (!item) return;
+      const est = estimateItemWeightKg(item.name);
+      if (est.weight !== null) {
+        item.weight = String(est.weight);
+        syncEncumbranceUI();
+        saveState();
+        renderInventory();
+        showToast(`${item.name || 'Předmět'}: ${formatWeightNumber(est.weight)} kg (${est.reason})`);
       }
     }
 
@@ -1196,10 +1436,11 @@
       if (!clean) return false;
       const words = clean.split(/[^a-z0-9]+/).filter(Boolean);
       for (const kw of keywords) {
-        if (clean.includes(kw)) return true;
-        if (kw.length >= 4) {
+        const kwNorm = normalizeText(kw);
+        if (clean.includes(kwNorm)) return true;
+        if (kwNorm.length >= 4) {
           for (const w of words) {
-            if (Math.abs(w.length - kw.length) <= 1 && levenshtein(w, kw) <= 1) {
+            if (Math.abs(w.length - kwNorm.length) <= 1 && levenshtein(w, kwNorm) <= 1) {
               return true;
             }
           }
@@ -1213,7 +1454,7 @@
       let icon = chosenIcon && chosenIcon !== 'auto' ? chosenIcon : 'bag';
 
       if (!chosenIcon || chosenIcon === 'auto') {
-        if (matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'vina', 'lahev', 'flaska', 'mech', 'korbel', 'pivo', 'rum', 'voda', 'palenka'])) {
+        if (matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'vina', 'lahev', 'flaska', 'mech', 'korbel', 'pivo', 'rum', 'voda', 'palenka', 'sud'])) {
           icon = 'wine';
         } else if (matchesKeywordFuzzy(n, ['lucerna', 'olej', 'pochoden', 'louc', 'svicka', 'kresadlo', 'lampa'])) {
           icon = 'lantern';
@@ -1223,7 +1464,7 @@
           icon = 'arrows';
         } else if (matchesKeywordFuzzy(n, ['luk', 'kuse', 'prak', 'ostep'])) {
           icon = 'bow';
-        } else if (matchesKeywordFuzzy(n, ['mec', 'dyka', 'sekera', 'palcat', 'kopi', 'hul', 'savle', 'tesak', 'kladivo', 'halapartna', 'zbran'])) {
+        } else if (matchesKeywordFuzzy(n, ['mec', 'dyka', 'sekera', 'palcat', 'kopi', 'hul', 'savle', 'tesak', 'kladivo', 'halapartna', 'zbran', 'nuz'])) {
           icon = 'sword';
         } else if (matchesKeywordFuzzy(n, ['stit', 'pukler', 'paveza'])) {
           icon = 'shield';
@@ -1239,7 +1480,7 @@
           icon = 'boots';
         } else if (matchesKeywordFuzzy(n, ['plast', 'pelerina', 'kaban'])) {
           icon = 'cloak';
-        } else if (matchesKeywordFuzzy(n, ['jidlo', 'zasoby', 'chleba', 'syr', 'maso', 'susene', 'jablko', 'proviant'])) {
+        } else if (matchesKeywordFuzzy(n, ['jidlo', 'zasoby', 'chleba', 'syr', 'maso', 'susene', 'jablko', 'proviant', 'klobasa'])) {
           icon = 'food';
         } else if (matchesKeywordFuzzy(n, ['lano', 'provaz', 'kotvicka', 'paklic', 'pouta', 'stan', 'deka', 'spacak'])) {
           icon = 'rope';
@@ -1254,7 +1495,7 @@
         icon === 'wine' ||
         icon === 'lantern' ||
         icon === 'potion' ||
-        matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'lahev', 'mech', 'lucerna', 'olej', 'pochoden', 'voda', 'lektvar', 'elixir']);
+        matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'lahev', 'mech', 'lucerna', 'olej', 'pochoden', 'voda', 'lektvar', 'elixir', 'sud', 'pivo']);
 
       let equipSlot = null;
       if (icon === 'sword') equipSlot = 'melee';
@@ -1688,6 +1929,7 @@
       const qtyInput = document.getElementById('new-item-qty');
       const weightInput = document.getElementById('new-item-weight');
       const iconSelect = document.getElementById('new-item-icon');
+      const hintEl = document.getElementById('new-item-weight-hint');
 
       const name = nameInput ? nameInput.value.trim() : '';
       if (!name) return;
@@ -1695,11 +1937,19 @@
       const chosenIcon = iconSelect ? iconSelect.value : 'auto';
       const meta = detectItemMeta(name, chosenIcon);
 
+      let finalWeight = weightInput ? weightInput.value.trim() : '';
+      if (finalWeight === '') {
+        const est = estimateItemWeightKg(name);
+        if (est.weight !== null) {
+          finalWeight = String(est.weight);
+        }
+      }
+
       state.inventory.unshift({
         id: uid(),
         name,
         qty: qtyInput && qtyInput.value.trim() ? qtyInput.value.trim() : '1 ks',
-        weight: weightInput ? weightInput.value.trim() : '',
+        weight: finalWeight,
         chosenIcon,
         icon: meta.icon,
         isFillable: meta.isFillable,
@@ -1711,6 +1961,8 @@
       if (qtyInput) qtyInput.value = '';
       if (weightInput) weightInput.value = '';
       if (iconSelect) iconSelect.value = 'auto';
+      if (hintEl) hintEl.textContent = '';
+      newItemWeightManuallyEdited = false;
 
       syncEncumbranceUI();
       saveState();
@@ -1769,8 +2021,12 @@
                     <input type="number" step="0.01" min="0" value="${escapeAttr(item.weight ?? '')}" placeholder="0"
                       oninput="updateInventoryItem(${idx}, 'weight', this.value)"
                       title="Váha za kus v kg"
-                      class="w-10 bg-transparent text-[11px] sm:text-xs text-right font-medium text-goldBright focus:outline-none" />
+                      class="w-11 bg-transparent text-[11px] sm:text-xs text-right font-medium text-goldBright focus:outline-none" />
                     <span class="text-[10px] text-inkMuted">kg</span>
+                    <button type="button" onclick="applyAutoWeightToInventoryItem(${idx})" title="Automaticky odhadnout váhu podle názvu"
+                      class="ml-0.5 px-1 py-0.5 rounded bg-parchmentCard hover:bg-borderWarm text-[10px] font-semibold text-goldBright transition cursor-pointer no-print">
+                      auto
+                    </button>
                   </div>
 
                   <span class="text-[11px] font-medium text-inkMuted whitespace-nowrap" id="item-total-kg-${idx}">
