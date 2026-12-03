@@ -102,6 +102,12 @@
       cursor: pointer;
     }
 
+    .auto-expand-textarea {
+      overflow-y: hidden;
+      resize: none;
+      min-height: 52px;
+    }
+
     .inv-tile {
       user-select: none;
       -webkit-user-select: none;
@@ -750,7 +756,7 @@
     <!-- ZÁLOŽKA 3: KOUZLA, SCHOPNOSTI & POZNÁMKY                  -->
     <!-- ========================================================= -->
     <section id="tab-grimoire" class="tab-panel print-panel hidden space-y-3">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
         <div class="bg-leather border border-borderWarm rounded-xl p-3 shadow flex flex-col print-break-avoid">
           <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-borderWarm/60">
             <h2 class="font-serif text-xs font-bold text-sky-300 uppercase tracking-wide">Kouzla</h2>
@@ -1002,10 +1008,6 @@
       `;
     }
 
-    // 10 detailně malovaných kontejnerů se stínováním, texturami a vrženým stínem:
-    // - 3 dřevěné bedny v odstínech hnědé (kaštan, dub, ořech) s prkny, suky, rohovými spojkami a kovovými panty/hřeby
-    // - 4 pytle v odstínech hnědé a uhlově černé se zavázaným hrdlem, provázkem a přirozenými faldy látky
-    // - 3 surovější svázané balíky v tmavších tónech (tmavě lesní zelená, tmavě vinně červená, tmavě zemitá hnědá)
     const RANDOM_CONTAINER_VARIANTS = [
       {
         key: 'cnt_crate_chestnut',
@@ -2415,7 +2417,6 @@
           `;
         }
 
-        // Surovější svázaný balík v tmavších tónech (hrubá textura, záhyby a dvojité převázání)
         return `
           <defs>
             <linearGradient id="${gradId}" x1="0.1" y1="0" x2="0.9" y2="1">
@@ -2907,214 +2908,629 @@
         `,
         veg_leafy: `
           <path d="M20 34C11 30 8 18 14 10C18 14 20 18 20 24C20 18 22 14 26 10C32 18 29 30 20 34Z" fill="#16a34a" stroke="#86efac" stroke-width="1.3"/>
+          <line x1="20" y1="15" x2="20" y2="34" stroke="#bbf7d0" stroke-width="1.2"/>
         `,
         veg_tomato: `
-          <circle cx="20" cy="22" r="11" fill="#ef4444" stroke="#fecaca" stroke-width="1.3"/>
-          <path d="M20 11L17 15L20 14L23 15Z" fill="#22c55e"/>
+          <circle cx="20" cy="22" r="11" fill="#ef4444" stroke="#fca5a5" stroke-width="1.3"/>
+          <path d="M20 11L16 8M20 11L24 8M20 11V7" stroke="#22c55e" stroke-width="1.8"/>
         `,
         veg_cucumber: `
-          <rect x="8" y="16" width="24" height="9" rx="4.5" transform="rotate(-15 20 20)" fill="#15803d" stroke="#86efac" stroke-width="1.3"/>
+          <rect x="8" y="16" width="24" height="9" rx="4.5" transform="rotate(-25 20 20.5)" fill="#15803d" stroke="#86efac" stroke-width="1.3"/>
         `,
         veg_pepper: `
-          <path d="M13 14C13 11 27 11 27 14C30 18 30 28 25 32C22 34 18 34 15 32C10 28 10 18 13 14Z" fill="#dc2626" stroke="#fca5a5" stroke-width="1.3"/>
-          <path d="M20 12V7" stroke="#22c55e" stroke-width="2"/>
+          <path d="M14 13H26C28 19 26 30 22 33C20 34 19 32 18 33C14 30 12 19 14 13Z" fill="#dc2626" stroke="#fca5a5" stroke-width="1.3"/>
+          <path d="M20 13V8" stroke="#22c55e" stroke-width="2"/>
         `,
         veg_pumpkin: `
-          <ellipse cx="20" cy="23" rx="13" ry="10" fill="#ea580c" stroke="#fed7aa" stroke-width="1.4"/>
-          <path d="M14 13.5C16 19 16 27 14 32.5M20 13V33M26 13.5C24 19 24 27 26 32.5" fill="none" stroke="#9a3412" stroke-width="1.4"/>
-          <path d="M20 13V8" stroke="#15803d" stroke-width="2.4"/>
+          <ellipse cx="20" cy="23" rx="13" ry="10" fill="#ea580c" stroke="#fed7aa" stroke-width="1.3"/>
+          <path d="M15 13C13 19 13 27 15 33M25 13C27 19 27 27 25 33M20 13V33" fill="none" stroke="#9a3412" stroke-width="1.3"/>
+          <path d="M20 13L22 8" stroke="#16a34a" stroke-width="2.2"/>
         `,
         veg_stalk: `
-          <path d="M13 33L16 11M20 33V9M27 33L24 11" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="15" y1="33" x2="15" y2="11" stroke="#65a30d" stroke-width="3"/><polygon points="13,11 15,7 17,11" fill="#3f6212"/>
+          <line x1="21" y1="33" x2="21" y2="9" stroke="#84cc16" stroke-width="3"/><polygon points="19,9 21,5 23,9" fill="#3f6212"/>
+          <line x1="26" y1="33" x2="26" y2="13" stroke="#65a30d" stroke-width="3"/><polygon points="24,13 26,9 28,13" fill="#3f6212"/>
         `,
         veg_artichoke: `
-          <path d="M11 24C11 15 20 8 20 8C20 8 29 15 29 24C29 30 25 33 20 33C15 33 11 30 11 24Z" fill="#3f6212" stroke="#bef264" stroke-width="1.3"/>
-          <path d="M14 22L20 16L26 22M15 27L20 22L25 27" fill="none" stroke="#84cc16" stroke-width="1.2"/>
+          <path d="M20 9L28 19L25 31H15L12 19L20 9Z" fill="#4d7c0f" stroke="#bef264" stroke-width="1.3"/>
+          <path d="M12 19L20 24L28 19M14 25L20 29L26 25" fill="none" stroke="#bef264" stroke-width="1.2"/>
         `,
         nut_chestnut: `
-          <path d="M20 8C27 12 31 20 27 28C25 32 20 33 20 33C20 33 15 32 13 28C9 20 13 12 20 8Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.3"/>
-          <path d="M12 24C16 26 24 26 28 24" fill="none" stroke="#d97706" stroke-width="1.5"/>
+          <path d="M20 9C27 9 31 15 31 22C31 28 26 32 20 32C14 32 9 28 9 22C9 15 13 9 20 9Z" fill="#78350f" stroke="#d97706" stroke-width="1.3"/>
+          <ellipse cx="20" cy="28" rx="7" ry="3" fill="#d6d3d1"/>
         `,
         nut_walnut: `
-          <circle cx="20" cy="21" r="11" fill="#92400e" stroke="#fde68a" stroke-width="1.3"/>
-          <path d="M20 10C17 16 23 24 20 32M10 21C16 18 24 24 31 21" fill="none" stroke="#451a03" stroke-width="1.4"/>
+          <ellipse cx="20" cy="21" rx="10" ry="12" fill="#b45309" stroke="#fde68a" stroke-width="1.3"/>
+          <line x1="20" y1="9" x2="20" y2="33" stroke="#78350f" stroke-width="1.4"/>
         `,
 
         mushroom_bolete: `
-          <rect x="17" y="21" width="6" height="12" rx="2" fill="#fef3c7" stroke="#d6d3d1" stroke-width="1.1"/>
-          <path d="M7 22C7 13 13 9 20 9C27 9 33 13 33 22Z" fill="#78350f" stroke="#d97706" stroke-width="1.4"/>
+          <path d="M16 20H24L26 34H14L16 20Z" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+          <path d="M7 20C7 11 13 7 20 7C27 7 33 11 33 20Z" fill="#78350f" stroke="#fde68a" stroke-width="1.4"/>
         `,
         mushroom_chanterelle: `
-          <path d="M18 22L16 33H22L22 22L31 13C26 10 14 10 9 13Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1.3"/>
+          <path d="M17 19H23L22 34H18L17 19Z" fill="#f59e0b"/>
+          <path d="M9 12C13 15 27 15 31 12L25 21H15L9 12Z" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"/>
         `,
         mushroom_parasol: `
-          <line x1="20" y1="18" x2="20" y2="34" stroke="#e7e5e4" stroke-width="2.2"/>
-          <path d="M6 20C10 11 16 9 20 9C24 9 30 11 34 20Z" fill="#a8a29e" stroke="#f5f5f4" stroke-width="1.3"/>
+          <line x1="20" y1="15" x2="20" y2="35" stroke="#fef3c7" stroke-width="2.6"/>
+          <ellipse cx="20" cy="23" rx="3.5" ry="1.2" fill="#d6d3d1"/>
+          <path d="M6 15C10 9 30 9 34 15Z" fill="#d6d3d1" stroke="#78716c" stroke-width="1.3"/>
         `,
         mushroom_button: `
-          <rect x="17" y="22" width="6" height="10" rx="2" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
-          <path d="M10 23C10 15 15 12 20 12C25 12 30 15 30 23Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+          <path d="M17 21H23L24 33H16L17 21Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1"/>
+          <path d="M10 21C10 13 14 10 20 10C26 10 30 13 30 21Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3"/>
         `,
         mushroom_morel: `
-          <rect x="17" y="25" width="6" height="9" rx="1.5" fill="#fef3c7"/>
-          <ellipse cx="20" cy="16" rx="8" ry="10" fill="#92400e" stroke="#fbbf24" stroke-width="1.3"/>
-          <path d="M15 12L25 16M14 18L26 21" stroke="#451a03" stroke-width="1.2"/>
+          <path d="M17 22H23L24 34H16L17 22Z" fill="#fef3c7"/>
+          <ellipse cx="20" cy="14" rx="7.5" ry="9" fill="#57534e" stroke="#d6d3d1" stroke-width="1.3"/>
+          <circle cx="18" cy="12" r="1.4" fill="#292524"/><circle cx="22" cy="15" r="1.5" fill="#292524"/><circle cx="19" cy="18" r="1.3" fill="#292524"/>
         `,
         mushroom_fly_agaric: `
-          <rect x="17" y="21" width="6" height="12" rx="2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1"/>
-          <path d="M7 22C7 12 13 8 20 8C27 8 33 12 33 22Z" fill="#dc2626" stroke="#fecaca" stroke-width="1.4"/>
-          <circle cx="15" cy="14" r="1.8" fill="#ffffff"/><circle cx="24" cy="13" r="1.6" fill="#ffffff"/><circle cx="20" cy="18" r="1.8" fill="#ffffff"/>
+          <path d="M17 20H23L25 34H15L17 20Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1"/>
+          <path d="M7 20C7 11 13 7 20 7C27 7 33 11 33 20Z" fill="#dc2626" stroke="#fca5a5" stroke-width="1.3"/>
+          <circle cx="14" cy="14" r="1.6" fill="#ffffff"/><circle cx="20" cy="11" r="1.8" fill="#ffffff"/><circle cx="26" cy="15" r="1.6" fill="#ffffff"/>
         `,
 
-        rune_fire: makeRune('#451a03', '#f97316', '#fbbf24', 'fire'),
-        rune_water: makeRune('#082f49', '#38bdf8', '#7dd3fc', 'water'),
-        rune_earth: makeRune('#14532d', '#4ade80', '#86efac', 'earth'),
-        rune_air: makeRune('#1e293b', '#e2e8f0', '#f8fafc', 'air'),
-        rune_life: makeRune('#064e3b', '#34d399', '#a7f3d0', 'life'),
-        rune_death: makeRune('#2e1065', '#c084fc', '#e9d5ff', 'death'),
-        rune_lightning: makeRune('#422006', '#facc15', '#fef08a', 'lightning'),
+        rune_fire: makeRune('#451a03', '#f97316', '#facc15', 'fire'),
+        rune_water: makeRune('#082f49', '#38bdf8', '#bae6fd', 'water'),
+        rune_earth: makeRune('#14532d', '#4ade80', '#bef264', 'earth'),
+        rune_air: makeRune('#1e293b', '#94a3b8', '#f8fafc', 'air'),
+        rune_life: makeRune('#422006', '#facc15', '#fef08a', 'life'),
+        rune_death: makeRune('#2e1065', '#a855f7', '#e9d5ff', 'death'),
+        rune_lightning: makeRune('#172554', '#60a5fa', '#fde047', 'lightning'),
         rune_generic: makeRune('#292524', '#d4a348', '#f1c46b', 'generic'),
 
         armor_leather: `
-          <path d="M12 8L17 11H23L28 8L33 13L30 19L27 17V34H13V17L10 19L7 13L12 8Z" fill="#7c4422" stroke="#d4a348" stroke-width="1.4"/>
-          <line x1="13" y1="22" x2="27" y2="22" stroke="#451a03" stroke-width="1.6"/>
-          <circle cx="20" cy="22" r="2" fill="#fbbf24"/>
+          <path d="M12 7L17 10H23L28 7L33 12L30 18L27 16L26 33H14L13 16L10 18L7 12L12 7Z" fill="#7c2d12" stroke="#d97706" stroke-width="1.4"/>
+          <path d="M16 11L20 17L24 11" fill="none" stroke="#fbbf24" stroke-width="1.4"/>
+          <line x1="14" y1="24" x2="26" y2="24" stroke="#451a03" stroke-width="2"/>
+          <rect x="18.5" y="22.5" width="3" height="3" fill="#fbbf24"/>
         `,
         armor_iron: `
-          <path d="M12 8L17 11H23L28 8L33 13L30 19L27 17V34H13V17L10 19L7 13L12 8Z" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/>
-          <path d="M16 11L20 18L24 11" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
-          <line x1="20" y1="18" x2="20" y2="34" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M11 7L16 10H24L29 7L34 12L31 19L27 17L26 34H14L13 17L9 19L6 12L11 7Z" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/>
+          <line x1="20" y1="10" x2="20" y2="34" stroke="#cbd5e1" stroke-width="1.4"/>
+          <path d="M14 16H26M14 23H26" stroke="#334155" stroke-width="1.3"/>
         `,
         armor_magic: `
-          <path d="M12 8L17 11H23L28 8L33 13L30 19L27 17V34H13V17L10 19L7 13L12 8Z" fill="#312e81" stroke="#c084fc" stroke-width="1.5"/>
-          <polygon points="20,15 24,22 20,29 16,22" fill="#a855f7" stroke="#f3e8ff" stroke-width="1.1"/>
+          <circle cx="20" cy="20" r="14" fill="#6366f1" opacity="0.22"/>
+          <path d="M11 7L16 10H24L29 7L34 12L31 19L27 17L26 34H14L13 17L9 19L6 12L11 7Z" fill="#312e81" stroke="#a5b4fc" stroke-width="1.5"/>
+          <polygon points="20,14 23,20 20,26 17,20" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/>
         `,
-        robe_fire: makeRobe('#7f1d1d', '#f97316', '#fde047'),
+
+        robe_fire: makeRobe('#7f1d1d', '#f97316', '#facc15'),
         robe_water: makeRobe('#0c4a6e', '#38bdf8', '#bae6fd'),
         robe_earth: makeRobe('#14532d', '#4ade80', '#bef264'),
-        robe_air: makeRobe('#334155', '#e2e8f0', '#f8fafc'),
-        robe_shadow: makeRobe('#18181b', '#a855f7', '#d8b4fe'),
-        robe_magic: makeRobe('#3b0764', '#d4a348', '#f1c46b'),
+        robe_air: makeRobe('#334155', '#cbd5e1', '#e0f2fe'),
+        robe_shadow: makeRobe('#1e1b4b', '#7c3aed', '#c084fc'),
+        robe_magic: makeRobe('#4c1d95', '#d4a348', '#f1c46b'),
 
-        sword_fire: makeSwordVariant('#f97316', '#dc2626', '#f59e0b', '#f97316'),
-        sword_ice: makeSwordVariant('#38bdf8', '#0284c7', '#bae6fd', '#38bdf8'),
-        sword_poison: makeSwordVariant('#4ade80', '#15803d', '#86efac', '#22c55e'),
-        sword_epic: makeSwordVariant('#facc15', '#b45309', '#fde047', '#facc15'),
-        sword: makeSwordVariant('#cbd5e1', '#64748b', '#d4a348', null),
+        sword_fire: makeSwordVariant('#fb923c', '#ea580c', '#facc15', '#f97316'),
+        sword_ice: makeSwordVariant('#7dd3fc', '#0284c7', '#e0f2fe', '#38bdf8'),
+        sword_poison: makeSwordVariant('#4ade80', '#15803d', '#bef264', '#22c55e'),
+        sword_epic: makeSwordVariant('#c084fc', '#7e22ce', '#facc15', '#a855f7'),
 
-        dagger_fire: makeDaggerVariant('#fb923c', '#dc2626', '#f59e0b', '#f97316'),
-        dagger_ice: makeDaggerVariant('#7dd3fc', '#0284c7', '#bae6fd', '#38bdf8'),
-        dagger_poison: makeDaggerVariant('#86efac', '#15803d', '#4ade80', '#22c55e'),
-        dagger_epic: makeDaggerVariant('#fde047', '#b45309', '#facc15', '#facc15'),
-        dagger: makeDaggerVariant('#e2e8f0', '#64748b', '#d4a348', null),
+        dagger_fire: makeDaggerVariant('#fb923c', '#ea580c', '#facc15', '#f97316'),
+        dagger_ice: makeDaggerVariant('#7dd3fc', '#0284c7', '#e0f2fe', '#38bdf8'),
+        dagger_poison: makeDaggerVariant('#4ade80', '#15803d', '#bef264', '#22c55e'),
+        dagger_epic: makeDaggerVariant('#c084fc', '#7e22ce', '#facc15', '#a855f7'),
+        dagger: makeDaggerVariant('#cbd5e1', '#64748b', '#d97706'),
 
-        arrow_fire: makeArrow('#ef4444', '#fca5a5', '#f97316'),
-        arrow_ice: makeArrow('#38bdf8', '#e0f2fe', '#7dd3fc'),
-        arrow_poison: makeArrow('#22c55e', '#bbf7d0', '#4ade80'),
-        arrow_magic: makeArrow('#c084fc', '#f3e8ff', '#a855f7'),
-        arrow_explosive: makeArrow('#f97316', '#fde047', '#ef4444'),
+        torch: `
+          <polygon points="17,18 23,18 21.5,36 18.5,36" fill="#78350f" stroke="#d97706" stroke-width="1.2"/>
+          <rect x="16" y="16" width="8" height="3" rx="1" fill="#451a03"/>
+          <path d="M20 4C25 9 26 13 23 16C21.5 17.5 18.5 17.5 17 16C14 13 15 9 20 4Z" fill="#f97316"/>
+          <path d="M20 8C22.5 11 23 13.5 20 15.5C17 13.5 17.5 11 20 8Z" fill="#fde047"/>
+        `,
+        candle: `
+          <ellipse cx="20" cy="34" rx="9" ry="2.5" fill="#d97706" stroke="#fde68a" stroke-width="1.1"/>
+          <rect x="16.5" y="16" width="7" height="17" rx="1.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.1"/>
+          <path d="M20 6C22.5 9.5 23 12 20 14C17 12 17.5 9.5 20 6Z" fill="#f97316"/>
+          <circle cx="20" cy="11.5" r="1.4" fill="#fef08a"/>
+        `,
+        flint: `
+          <polygon points="9,24 14,15 22,17 20,28 11,29" fill="#475569" stroke="#cbd5e1" stroke-width="1.3"/>
+          <path d="M24 14C30 14 32 18 32 21C32 24 30 28 24 28" fill="none" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M22 10L25 7M26 12L30 10M21 21L25 21" stroke="#facc15" stroke-width="1.5" stroke-linecap="round"/>
+        `,
+        arrow_fire: makeArrow('#fb923c', '#ea580c', '#facc15'),
+        arrow_ice: makeArrow('#7dd3fc', '#0284c7', '#e0f2fe'),
+        arrow_poison: makeArrow('#4ade80', '#15803d', '#bef264'),
+        arrow_magic: makeArrow('#c084fc', '#7e22ce', '#38bdf8'),
+        arrow_explosive: makeArrow('#ef4444', '#991b1b', '#f97316'),
 
-        wolf_tooth: `<path d="M13 31C13 18 19 9 27 8C25 18 22 26 17 32Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>`,
-        boar_tusk: `<path d="M10 29C10 17 18 9 30 9C26 16 21 22 15 26C18 26 22 25 25 23C21 29 15 31 10 29Z" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>`,
-        mammoth_tusk: `<path d="M8 31C8 17 17 7 33 7C29 18 22 27 12 32Z" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>`,
-        spider_fangs: `<path d="M13 9C10 18 12 27 17 32C15 25 15 18 17 10Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/><path d="M27 9C30 18 28 27 23 32C25 25 25 18 23 10Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>`,
-        cobweb: `<path d="M8 8L32 32M20 6V34M6 20H34M8 32L32 8" stroke="#cbd5e1" stroke-width="0.9" opacity="0.65"/><circle cx="20" cy="20" r="6" fill="none" stroke="#e2e8f0" stroke-width="1.1"/><circle cx="20" cy="20" r="11" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>`,
-        bat_wings: `<path d="M20 18C15 12 7 13 5 21C9 20 11 22 12 25C15 23 17 24 20 27C23 24 25 23 28 25C29 22 31 20 35 21C33 13 25 12 20 18Z" fill="#3f3f46" stroke="#a1a1aa" stroke-width="1.2"/>`,
-        antlers: `<path d="M20 34V18M20 23L11 15M11 15L8 9M11 15L15 9M20 21L29 13M29 13L32 7M29 13L25 7" fill="none" stroke="#d97706" stroke-width="2.1" stroke-linecap="round"/>`,
+        bandage: `
+          <circle cx="15" cy="21" r="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+          <circle cx="15" cy="21" r="3" fill="#cbd5e1"/>
+          <path d="M19 27H33V31H15" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+        `,
+        healer: `
+          <rect x="7" y="13" width="26" height="19" rx="3" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.4"/>
+          <path d="M15 13V10C15 8.5 25 8.5 25 10V13" fill="none" stroke="#d4a348" stroke-width="1.8"/>
+          <rect x="18.3" y="17.5" width="3.4" height="10" rx="0.8" fill="#ffffff"/>
+          <rect x="15" y="20.8" width="10" height="3.4" rx="0.8" fill="#ffffff"/>
+        `,
+        blanket: `
+          <rect x="8" y="12" width="24" height="16" rx="6" fill="#7c2d12" stroke="#fdba74" stroke-width="1.4"/>
+          <path d="M13 12V28M27 12V28" stroke="#451a03" stroke-width="1.8"/>
+          <ellipse cx="30" cy="20" rx="2.5" ry="7.5" fill="#9a3412" stroke="#fdba74" stroke-width="1.2"/>
+        `,
+        waterskin: `
+          <rect x="17" y="5" width="6" height="4" rx="1" fill="#78350f" stroke="#d97706" stroke-width="1"/>
+          <path d="M16 9H24L29 18C31 24 29 33 22 34H18C11 33 9 24 11 18L16 9Z" fill="#7c2d12" stroke="#d97706" stroke-width="1.4"/>
+          <path d="M12 22H28C28.5 27 26.5 32.5 22 33H18C13.5 32.5 11.5 27 12 22Z" fill="#0284c7" opacity="${Math.max(0.2, pct / 100)}"/>
+        `,
+        chalk: `
+          <polygon points="10,27 25,11 30,16 15,32" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+          <line x1="9" y1="33" x2="29" y2="33" stroke="#e2e8f0" stroke-width="1.6" stroke-dasharray="3 2"/>
+        `,
+        needle_thread: `
+          <rect x="13" y="10" width="12" height="20" rx="2" fill="#92400e" stroke="#fbbf24" stroke-width="1.2"/>
+          <line x1="13" y1="15" x2="25" y2="15" stroke="#ef4444" stroke-width="2.2"/>
+          <line x1="13" y1="20" x2="25" y2="20" stroke="#ef4444" stroke-width="2.2"/>
+          <line x1="13" y1="25" x2="25" y2="25" stroke="#ef4444" stroke-width="2.2"/>
+          <line x1="29" y1="8" x2="29" y2="31" stroke="#e2e8f0" stroke-width="1.5"/>
+          <path d="M25 22C33 22 35 30 29 33" fill="none" stroke="#f87171" stroke-width="1.3"/>
+        `,
+        claws: `
+          <path d="M10 30C11 19 14 12 18 7C16 14 15 21 15 30Z" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
+          <path d="M18 32C19 20 22 13 26 8C24 15 23 22 23 32Z" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+          <path d="M26 30C27 21 29 15 33 11C31 17 30 23 30 30Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+        `,
+        wolf_tooth: `
+          <path d="M14 9H24L21 23C19.5 29 17 33 15 35C14.5 30 14.2 24 14 9Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+          <path d="M14 9H24L23 14H14.2Z" fill="#cbd5e1"/>
+        `,
+        boar_tusk: `
+          <path d="M11 29C10 21 15 12 29 9C24 16 21 23 19 31Z" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+          <path d="M11 29L15 24L19 31Z" fill="#d97706"/>
+        `,
+        mammoth_tusk: `
+          <path d="M8 29C8 16 17 8 33 8C27 13 22 19 19 31C16 34 9 33 8 29Z" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+          <path d="M12 24C14 17 19 13 26 11" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="0.65"/>
+        `,
+        spider_fangs: `
+          <path d="M11 10H17L16 22C15 27 13 30 11 32C11 25 11 18 11 10Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M23 10H29C29 18 29 25 29 32C27 30 25 27 24 22L23 10Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="12" cy="34" r="1.3" fill="#4ade80"/><circle cx="28" cy="34" r="1.3" fill="#4ade80"/>
+        `,
+        cobweb: `
+          <circle cx="20" cy="20" r="13" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <circle cx="20" cy="20" r="8" fill="none" stroke="#e2e8f0" stroke-width="1.1"/>
+          <circle cx="20" cy="20" r="3.5" fill="none" stroke="#f8fafc" stroke-width="1"/>
+          <line x1="20" y1="6" x2="20" y2="34" stroke="#cbd5e1" stroke-width="1.1"/>
+          <line x1="6" y1="20" x2="34" y2="20" stroke="#cbd5e1" stroke-width="1.1"/>
+          <line x1="10" y1="10" x2="30" y2="30" stroke="#cbd5e1" stroke-width="1.1"/>
+          <line x1="30" y1="10" x2="10" y2="30" stroke="#cbd5e1" stroke-width="1.1"/>
+        `,
+        bat_wings: `
+          <path d="M20 18C15 11 8 11 5 16C8 18 9 21 8 24C12 22 15 23 17 26L20 21L23 26C25 23 28 22 32 24C31 21 32 18 35 16C32 11 25 11 20 18Z" fill="#312e81" stroke="#a5b4fc" stroke-width="1.3"/>
+        `,
+        antlers: `
+          <path d="M18 33C16 25 11 21 9 11M13 21L8 18M12 16L15 12" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M22 33C24 25 29 21 31 11M27 21L32 18M28 16L25 12" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"/>
+        `,
+        skin_wolf: `
+          <path d="M12 8H28L32 15L29 22L31 32L20 35L9 32L11 22L8 15L12 8Z" fill="#475569" stroke="#cbd5e1" stroke-width="1.4"/>
+          <path d="M15 15L20 24L25 15" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+        `,
+        skin_bear: `
+          <path d="M11 8H29L34 15L30 23L32 33L20 36L8 33L10 23L6 15L11 8Z" fill="#451a03" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M15 16H25M17 23H23" stroke="#78350f" stroke-width="1.6"/>
+        `,
+        skin_deer: `
+          <path d="M12 8H28L32 15L29 22L31 32L20 35L9 32L11 22L8 15L12 8Z" fill="#b45309" stroke="#fde68a" stroke-width="1.4"/>
+          <circle cx="16" cy="18" r="1.2" fill="#fef3c7"/><circle cx="24" cy="19" r="1.2" fill="#fef3c7"/><circle cx="20" cy="25" r="1.2" fill="#fef3c7"/>
+        `,
+        skin_boar: `
+          <path d="M12 8H28L32 15L29 22L31 32L20 35L9 32L11 22L8 15L12 8Z" fill="#57534e" stroke="#d6d3d1" stroke-width="1.4"/>
+          <path d="M14 14L17 17M23 16L26 19M16 24L19 27" stroke="#292524" stroke-width="1.5"/>
+        `,
+        skin_generic: `
+          <path d="M12 8H28L32 15L29 22L31 32L20 35L9 32L11 22L8 15L12 8Z" fill="#78350f" stroke="#d97706" stroke-width="1.4"/>
+        `,
+        flute: `
+          <line x1="8" y1="31" x2="31" y2="8" stroke="#d97706" stroke-width="4.2" stroke-linecap="round"/>
+          <circle cx="15" cy="24" r="1.1" fill="#1b1613"/><circle cx="19" cy="20" r="1.1" fill="#1b1613"/><circle cx="23" cy="16" r="1.1" fill="#1b1613"/>
+        `,
+        lute: `
+          <ellipse cx="16" cy="25" rx="8" ry="9" transform="rotate(-35 16 25)" fill="#92400e" stroke="#fbbf24" stroke-width="1.4"/>
+          <circle cx="16" cy="25" r="2.6" fill="#451a03" stroke="#fde68a" stroke-width="1"/>
+          <line x1="21" y1="20" x2="33" y2="8" stroke="#78350f" stroke-width="3.2"/>
+        `,
+        drum: `
+          <ellipse cx="20" cy="14" rx="11" ry="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+          <path d="M9 14V28C9 30.5 31 30.5 31 28V14" fill="#7c2d12" stroke="#d97706" stroke-width="1.4"/>
+          <path d="M11 16L16 29L20 17L24 29L29 16" fill="none" stroke="#fde68a" stroke-width="1.2"/>
+        `,
+        bomb: `
+          <circle cx="19" cy="23" r="10.5" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="17" y="10" width="4" height="3.5" fill="#475569"/>
+          <path d="M19 10C19 7 23 6 26 8" fill="none" stroke="#d97706" stroke-width="1.6"/>
+          <circle cx="27.5" cy="8.5" r="2" fill="#f97316"/><circle cx="27.5" cy="8.5" r="1" fill="#fef08a"/>
+        `,
+        grenade: `
+          <ellipse cx="20" cy="23" rx="8.5" ry="10.5" fill="#365314" stroke="#a3e635" stroke-width="1.4"/>
+          <line x1="12" y1="20" x2="28" y2="20" stroke="#1a2e05" stroke-width="1.3"/>
+          <line x1="12" y1="26" x2="28" y2="26" stroke="#1a2e05" stroke-width="1.3"/>
+          <line x1="20" y1="13" x2="20" y2="33" stroke="#1a2e05" stroke-width="1.3"/>
+          <rect x="17" y="9" width="6" height="4" rx="1" fill="#94a3b8"/>
+          <circle cx="26" cy="11" r="2.2" fill="none" stroke="#fbbf24" stroke-width="1.4"/>
+        `,
+        herb: `
+          <path d="M20 34C20 24 21 15 26 8" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="15" cy="23" rx="5" ry="2.6" transform="rotate(-35 15 23)" fill="#16a34a" stroke="#86efac" stroke-width="1"/>
+          <ellipse cx="25" cy="19" rx="5" ry="2.6" transform="rotate(35 25 19)" fill="#22c55e" stroke="#86efac" stroke-width="1"/>
+          <ellipse cx="17" cy="14" rx="4.5" ry="2.3" transform="rotate(-40 17 14)" fill="#4ade80" stroke="#bbf7d0" stroke-width="1"/>
+        `,
+        raspberries: `
+          <path d="M15 11L20 14L25 11M20 14V8" fill="none" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="17" cy="18" r="3.2" fill="#e11d48"/><circle cx="23" cy="18" r="3.2" fill="#be123c"/>
+          <circle cx="15" cy="23" r="3.2" fill="#be123c"/><circle cx="20" cy="23" r="3.4" fill="#f43f5e"/><circle cx="25" cy="23" r="3.2" fill="#e11d48"/>
+          <circle cx="17.5" cy="28" r="3.1" fill="#e11d48"/><circle cx="22.5" cy="28" r="3.1" fill="#be123c"/>
+          <circle cx="20" cy="32" r="2.8" fill="#9f1239"/>
+        `,
+        blueberries: `
+          <path d="M14 14C18 11 23 11 27 14" fill="none" stroke="#22c55e" stroke-width="1.8"/>
+          <circle cx="14" cy="22" r="5.5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.2"/>
+          <circle cx="25" cy="20" r="5.5" fill="#1e40af" stroke="#93c5fd" stroke-width="1.2"/>
+          <circle cx="20" cy="29" r="5.5" fill="#2563eb" stroke="#bfdbfe" stroke-width="1.2"/>
+        `,
+        strawberries: `
+          <path d="M13 12L20 14L27 12L23 9L20 12L17 9Z" fill="#22c55e"/>
+          <path d="M12 14H28C29 22 24 31 20 34C16 31 11 22 12 14Z" fill="#dc2626" stroke="#fca5a5" stroke-width="1.2"/>
+          <circle cx="17" cy="19" r="0.9" fill="#fef08a"/><circle cx="23" cy="19" r="0.9" fill="#fef08a"/>
+          <circle cx="20" cy="24" r="0.9" fill="#fef08a"/><circle cx="18" cy="28" r="0.9" fill="#fef08a"/><circle cx="22" cy="28" r="0.9" fill="#fef08a"/>
+        `,
 
-        pot: `<path d="M9 17H31V28C31 32 26 34 20 34C14 34 9 32 9 28V17Z" fill="#475569" stroke="#cbd5e1" stroke-width="1.4"/><line x1="7" y1="17" x2="33" y2="17" stroke="#e2e8f0" stroke-width="1.8"/><path d="M9 21H5V26H9M31 21H35V26H31" fill="none" stroke="#94a3b8" stroke-width="1.6"/>`,
-        pot_water: `<path d="M9 17H31V28C31 32 26 34 20 34C14 34 9 32 9 28V17Z" fill="#475569" stroke="#cbd5e1" stroke-width="1.4"/><ellipse cx="20" cy="17.5" rx="10" ry="2.8" fill="#38bdf8" opacity="${Math.max(0.3, pct / 100)}"/>`,
-        pot_food: `<path d="M9 17H31V28C31 32 26 34 20 34C14 34 9 32 9 28V17Z" fill="#475569" stroke="#cbd5e1" stroke-width="1.4"/><ellipse cx="20" cy="17.5" rx="10" ry="2.8" fill="#d97706" opacity="${Math.max(0.3, pct / 100)}"/>`,
-        pan: `<ellipse cx="16" cy="22" rx="10" ry="8" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/><ellipse cx="16" cy="22" rx="7" ry="5" fill="#1e293b"/><line x1="25" y1="18" x2="35" y2="12" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>`,
-        cauldron: `<path d="M10 16H30C33 21 32 31 25 34H15C8 31 7 21 10 16Z" fill="#27272a" stroke="#a1a1aa" stroke-width="1.5"/><path d="M13 34L11 37M27 34L29 37" stroke="#a1a1aa" stroke-width="2"/><path d="M12 16C12 10 28 10 28 16" fill="none" stroke="#71717a" stroke-width="1.5"/>`,
-        cauldron_water: `<path d="M10 16H30C33 21 32 31 25 34H15C8 31 7 21 10 16Z" fill="#27272a" stroke="#a1a1aa" stroke-width="1.5"/><ellipse cx="20" cy="16.5" rx="9.5" ry="2.6" fill="#38bdf8" opacity="${Math.max(0.3, pct / 100)}"/>`,
-        cauldron_food: `<path d="M10 16H30C33 21 32 31 25 34H15C8 31 7 21 10 16Z" fill="#27272a" stroke="#a1a1aa" stroke-width="1.5"/><ellipse cx="20" cy="16.5" rx="9.5" ry="2.6" fill="#f59e0b" opacity="${Math.max(0.3, pct / 100)}"/>`,
-        cauldron_potion: `<path d="M10 16H30C33 21 32 31 25 34H15C8 31 7 21 10 16Z" fill="#27272a" stroke="#a1a1aa" stroke-width="1.5"/><ellipse cx="20" cy="16.5" rx="9.5" ry="2.6" fill="#a855f7" opacity="${Math.max(0.3, pct / 100)}"/><circle cx="17" cy="13" r="1.5" fill="#e879f9"/><circle cx="23" cy="11" r="1.2" fill="#c084fc"/>`,
+        food_grilled: `
+          <path d="M9 21C11 14 27 13 31 20C32 25 27 30 19 30C12 30 8 26 9 21Z" fill="#7c2d12" stroke="#fdba74" stroke-width="1.4"/>
+          <line x1="14" y1="16" x2="17" y2="28" stroke="#290d06" stroke-width="2"/>
+          <line x1="20" y1="15" x2="23" y2="28" stroke="#290d06" stroke-width="2"/>
+          <line x1="26" y1="16" x2="28" y2="26" stroke="#290d06" stroke-width="2"/>
+        `,
+        food_boiled: `
+          <path d="M7 19H33C32 28 27 33 20 33C13 33 8 28 7 19Z" fill="#92400e" stroke="#fbbf24" stroke-width="1.4"/>
+          <ellipse cx="20" cy="19" rx="12" ry="3" fill="#f59e0b"/>
+          <path d="M15 14C14 11 16 9 15 6M21 13C20 10 22 8 21 5M26 14C25 11 27 9 26 6" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round"/>
+        `,
+        boiled_veggies: `
+          <path d="M7 20H33C32 29 27 33 20 33C13 33 8 29 7 20Z" fill="#78350f" stroke="#d4a348" stroke-width="1.4"/>
+          <circle cx="15" cy="18" r="3.5" fill="#f97316"/><circle cx="21" cy="17" r="3.8" fill="#22c55e"/><circle cx="26" cy="19" r="3.2" fill="#eab308"/>
+        `,
+        pot: `
+          <rect x="10" y="15" width="20" height="17" rx="3" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+          <path d="M6 18H10M30 18H34" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="9" y1="15" x2="31" y2="15" stroke="#f8fafc" stroke-width="1.6"/>
+        `,
+        pot_water: `
+          <rect x="10" y="15" width="20" height="17" rx="3" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+          <path d="M6 18H10M30 18H34" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="20" cy="15.5" rx="9.5" ry="2.6" fill="#0284c7" stroke="#bae6fd" stroke-width="1"/>
+          <path d="M15 11C15 9 17 8 16 6M24 11C24 9 26 8 25 6" fill="none" stroke="#bae6fd" stroke-width="1.2" stroke-linecap="round"/>
+        `,
+        pot_food: `
+          <rect x="10" y="15" width="20" height="17" rx="3" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+          <path d="M6 18H10M30 18H34" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="20" cy="15.5" rx="9.5" ry="2.8" fill="#d97706" stroke="#fde68a" stroke-width="1"/>
+          <circle cx="17" cy="15.2" r="1.4" fill="#dc2626"/><circle cx="22.5" cy="15.5" r="1.4" fill="#22c55e"/>
+          <path d="M16 10C15 8 17 6 16 4M23 10C22 8 24 6 23 4" fill="none" stroke="#e2e8f0" stroke-width="1.3" stroke-linecap="round"/>
+        `,
+        pan: `
+          <ellipse cx="16" cy="21" rx="10" ry="7" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
+          <ellipse cx="16" cy="21" rx="7" ry="4.5" fill="#1e293b"/>
+          <line x1="25" y1="19" x2="36" y2="14" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+        `,
+        cauldron: `
+          <path d="M10 15H30C32 22 30 30 24 32H16C10 30 8 22 10 15Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M11 15C11 9 29 9 29 15" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+          <line x1="13" y1="32" x2="11" y2="36" stroke="#94a3b8" stroke-width="2"/><line x1="27" y1="32" x2="29" y2="36" stroke="#94a3b8" stroke-width="2"/>
+        `,
+        cauldron_water: `
+          <path d="M10 15H30C32 22 30 30 24 32H16C10 30 8 22 10 15Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M11 15C11 9 29 9 29 15" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+          <ellipse cx="20" cy="15.2" rx="9.5" ry="2.5" fill="#0284c7" stroke="#bae6fd" stroke-width="1"/>
+          <line x1="13" y1="32" x2="11" y2="36" stroke="#94a3b8" stroke-width="2"/><line x1="27" y1="32" x2="29" y2="36" stroke="#94a3b8" stroke-width="2"/>
+        `,
+        cauldron_food: `
+          <path d="M10 15H30C32 22 30 30 24 32H16C10 30 8 22 10 15Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M11 15C11 9 29 9 29 15" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+          <ellipse cx="20" cy="15.2" rx="9.5" ry="2.6" fill="#d97706" stroke="#fde68a" stroke-width="1"/>
+          <circle cx="17" cy="15" r="1.3" fill="#ef4444"/><circle cx="22.5" cy="15.2" r="1.3" fill="#4ade80"/>
+          <line x1="13" y1="32" x2="11" y2="36" stroke="#94a3b8" stroke-width="2"/><line x1="27" y1="32" x2="29" y2="36" stroke="#94a3b8" stroke-width="2"/>
+        `,
+        cauldron_potion: `
+          <path d="M10 15H30C32 22 30 30 24 32H16C10 30 8 22 10 15Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M11 15C11 9 29 9 29 15" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+          <ellipse cx="20" cy="15.2" rx="9.5" ry="2.6" fill="#16a34a" stroke="#86efac" stroke-width="1"/>
+          <circle cx="16" cy="9" r="1.8" fill="#4ade80"/><circle cx="23" cy="7" r="1.4" fill="#a855f7"/><circle cx="20" cy="11" r="1.2" fill="#bef264"/>
+          <line x1="13" y1="32" x2="11" y2="36" stroke="#94a3b8" stroke-width="2"/><line x1="27" y1="32" x2="29" y2="36" stroke="#94a3b8" stroke-width="2"/>
+        `,
+        food_exquisite: `
+          <ellipse cx="20" cy="28" rx="14" ry="4" fill="#facc15" stroke="#fef08a" stroke-width="1.2"/>
+          <path d="M11 26C11 18 16 14 23 15C28 16 30 21 29 26Z" fill="#b45309" stroke="#fde68a" stroke-width="1.3"/>
+          <line x1="27" y1="19" x2="34" y2="15" stroke="#f8fafc" stroke-width="2.5"/><circle cx="34.5" cy="14.5" r="1.8" fill="#f8fafc"/>
+          <polygon points="14,7 15,10 18,11 15,12 14,15 13,12 10,11 13,10" fill="#fde047"/>
+        `,
+        hardtack: `
+          <rect x="9" y="12" width="22" height="17" rx="3" fill="#a16207" stroke="#fde68a" stroke-width="1.4"/>
+          <circle cx="15" cy="17" r="1.2" fill="#451a03"/><circle cx="20" cy="17" r="1.2" fill="#451a03"/><circle cx="25" cy="17" r="1.2" fill="#451a03"/>
+          <circle cx="15" cy="24" r="1.2" fill="#451a03"/><circle cx="20" cy="24" r="1.2" fill="#451a03"/><circle cx="25" cy="24" r="1.2" fill="#451a03"/>
+        `,
 
-        torch: `<rect x="17" y="16" width="6" height="19" rx="1.5" fill="#92400e" stroke="#fbbf24" stroke-width="1"/><path d="M20 5C25 10 27 13 27 16C27 19.5 24 22 20 22C16 22 13 19.5 13 16C13 13 15 10 20 5Z" fill="#f97316"/><path d="M20 9C22.5 12 23.5 14 23.5 16C23.5 18 22 19.5 20 19.5C18 19.5 16.5 18 16.5 16C16.5 14 17.5 12 20 9Z" fill="#fde047"/>`,
-        candle: `<rect x="15" y="16" width="10" height="18" rx="1.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/><line x1="20" y1="16" x2="20" y2="12" stroke="#1e293b" stroke-width="1.5"/><path d="M20 5C22.5 8 23.5 10 23.5 11.5C23.5 13.2 22 14.2 20 14.2C18 14.2 16.5 13.2 16.5 11.5C16.5 10 17.5 8 20 5Z" fill="#fbbf24"/>`,
-        flint: `<polygon points="8,24 18,10 24,18 14,31" fill="#475569" stroke="#cbd5e1" stroke-width="1.3"/><path d="M25 13L27 9L29 13L33 15L29 17L27 21L25 17L21 15Z" fill="#fde047"/>`,
-        arrows: makeArrow('#e2e8f0', '#94a3b8'),
-        bandage: `<rect x="8" y="14" width="24" height="12" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/><line x1="15" y1="14" x2="15" y2="26" stroke="#dc2626" stroke-width="1.5"/><path d="M24 26L33 32" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>`,
-        healer: `<rect x="8" y="11" width="24" height="20" rx="3" fill="#7c2d12" stroke="#fbbf24" stroke-width="1.4"/><line x1="20" y1="15" x2="20" y2="27" stroke="#fef08a" stroke-width="2.6"/><line x1="14" y1="21" x2="26" y2="21" stroke="#fef08a" stroke-width="2.6"/>`,
-        blanket: `<rect x="7" y="10" width="26" height="20" rx="3" fill="#3b5249" stroke="#8ab19d" stroke-width="1.4"/><path d="M7 15H33M7 25H33" stroke="#d4a348" stroke-width="1.5"/><path d="M7 30L11 34H33" fill="none" stroke="#8ab19d" stroke-width="1.4"/>`,
-        waterskin: `<path d="M16 7H24V11C30 13 32 19 30 28C29 33 11 33 10 28C8 19 10 13 16 11V7Z" fill="#78350f" stroke="#d97706" stroke-width="1.4"/><path d="M12 24C14 27 26 27 28 24V28C27 31.5 13 31.5 12 28Z" fill="#38bdf8" opacity="${Math.max(0.25, pct / 100)}"/>`,
-        rope: `<circle cx="20" cy="22" r="10" fill="none" stroke="#d97706" stroke-width="3.2"/><circle cx="20" cy="22" r="5" fill="none" stroke="#b45309" stroke-width="2"/><path d="M24 12L31 7" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>`,
-        chalk: `<polygon points="10,27 27,10 31,14 14,31" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>`,
-        needle_thread: `<line x1="9" y1="29" x2="29" y2="9" stroke="#e2e8f0" stroke-width="1.8"/><circle cx="27" cy="11" r="1.4" fill="#1b1613"/><path d="M27 11C33 15 33 25 25 29C19 32 14 28 17 24" fill="none" stroke="#ef4444" stroke-width="1.5"/>`,
-        claws: `<path d="M11 30C12 18 16 10 21 7C19 16 18 23 16 31Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/><path d="M18 32C20 20 24 12 29 9C27 18 26 25 23 33Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.2"/>`,
-        skin_wolf: `<path d="M10 11L15 15H25L30 11L32 28L20 34L8 28Z" fill="#52525b" stroke="#a1a1aa" stroke-width="1.4"/><path d="M14 20L26 20M15 26L25 26" stroke="#71717a" stroke-width="1.4"/>`,
-        skin_bear: `<path d="M9 10L16 14H24L31 10L33 29L20 35L7 29Z" fill="#451a03" stroke="#b45309" stroke-width="1.4"/><path d="M13 21L27 21M14 27L26 27" stroke="#78350f" stroke-width="1.5"/>`,
-        skin_deer: `<path d="M10 11L16 15H24L30 11L32 28L20 34L8 28Z" fill="#92400e" stroke="#fbbf24" stroke-width="1.3"/><circle cx="15" cy="22" r="1.4" fill="#fef3c7"/><circle cx="25" cy="22" r="1.4" fill="#fef3c7"/><circle cx="20" cy="27" r="1.4" fill="#fef3c7"/>`,
-        skin_boar: `<path d="M9 11L16 15H24L31 11L33 28L20 34L7 28Z" fill="#57534e" stroke="#a8a29e" stroke-width="1.4"/><path d="M12 19L28 25M28 19L12 25" stroke="#292524" stroke-width="1.4"/>`,
-        skin_generic: `<path d="M10 11L16 15H24L30 11L32 28L20 34L8 28Z" fill="#78350f" stroke="#d97706" stroke-width="1.3"/>`,
-        flute: `<line x1="7" y1="30" x2="33" y2="10" stroke="#d97706" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="23" r="1.3" fill="#1b1613"/><circle cx="21" cy="19" r="1.3" fill="#1b1613"/><circle cx="26" cy="15" r="1.3" fill="#1b1613"/>`,
-        lute: `<ellipse cx="16" cy="24" rx="9" ry="10" transform="rotate(-25 16 24)" fill="#b45309" stroke="#fbbf24" stroke-width="1.4"/><circle cx="15" cy="24" r="3" fill="#451a03"/><line x1="22" y1="17" x2="32" y2="7" stroke="#d97706" stroke-width="3"/><circle cx="33" cy="6" r="2.2" fill="#fbbf24"/>`,
-        drum: `<ellipse cx="20" cy="14" rx="12" ry="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/><path d="M8 14V27C8 30 32 30 32 27V14" fill="#92400e" stroke="#fbbf24" stroke-width="1.3"/><path d="M11 18L29 25M29 18L11 25" stroke="#fde68a" stroke-width="1.2"/>`,
-        bomb: `<circle cx="18" cy="23" r="10" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/><path d="M25 15L31 9" stroke="#d97706" stroke-width="2.2"/><polygon points="31,5 32.5,8 35.5,9.5 32.5,11 31,14 29.5,11 26.5,9.5 29.5,8" fill="#fde047"/>`,
-        grenade: `<ellipse cx="20" cy="23" rx="8" ry="10" fill="#3f6212" stroke="#bef264" stroke-width="1.4"/><rect x="17" y="10" width="6" height="4" rx="1" fill="#94a3b8"/><path d="M12 21H28M12 25H28M20 13V33" stroke="#1a2e05" stroke-width="1.2"/>`,
-        herb: `<path d="M20 34V12M20 24C14 24 10 19 12 14C16 15 19 19 20 24ZM20 20C26 20 30 15 28 10C24 11 21 15 20 20Z" fill="#22c55e" stroke="#86efac" stroke-width="1.3"/>`,
-        raspberries: `<circle cx="14" cy="23" r="5" fill="#e11d48" stroke="#fda4af" stroke-width="1.1"/><circle cx="25" cy="22" r="5" fill="#be123c" stroke="#fda4af" stroke-width="1.1"/><path d="M14 18L13 14M25 17L26 13" stroke="#22c55e" stroke-width="1.6"/>`,
-        blueberries: `<circle cx="13" cy="24" r="4.5" fill="#2563eb" stroke="#93c5fd" stroke-width="1.1"/><circle cx="21" cy="21" r="4.5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.1"/><circle cx="27" cy="26" r="4.5" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.1"/>`,
-        strawberries: `<path d="M14 15C18 15 21 19 19 25C17 30 13 33 11 31C9 29 9 22 14 15Z" fill="#ef4444" stroke="#fecaca" stroke-width="1.1"/><path d="M26 14C30 14 32 18 30 24C28 29 24 32 22 30C20 28 21 21 26 14Z" fill="#dc2626" stroke="#fecaca" stroke-width="1.1"/>`,
-        food: `<ellipse cx="20" cy="24" rx="13" ry="8" fill="#b45309" stroke="#fde68a" stroke-width="1.4"/><path d="M11 20C14 14 26 14 29 20" fill="none" stroke="#fbbf24" stroke-width="1.6"/>`,
-        food_grilled: `<ellipse cx="20" cy="22" rx="12" ry="7.5" transform="rotate(-12 20 22)" fill="#9a3412" stroke="#fdba74" stroke-width="1.4"/><path d="M13 19L25 24M15 25L27 18" stroke="#451a03" stroke-width="1.6"/><polygon points="27,25 33,28 31,31 25,27" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>`,
-        food_boiled: `<path d="M8 20H32C32 28 27 33 20 33C13 33 8 28 8 20Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.4"/><ellipse cx="20" cy="20" rx="11" ry="3" fill="#f59e0b" opacity="0.8"/><path d="M15 13C14 10 16 8 15 6M21 13C20 10 22 8 21 6" fill="none" stroke="#e2e8f0" stroke-width="1.3" stroke-linecap="round"/>`,
-        boiled_veggies: `<path d="M8 21H32C32 28.5 27 33 20 33C13 33 8 28.5 8 21Z" fill="#57534e" stroke="#cbd5e1" stroke-width="1.4"/><circle cx="15" cy="20" r="3" fill="#22c55e"/><circle cx="21" cy="20.5" r="3" fill="#f97316"/><circle cx="26" cy="20" r="2.8" fill="#84cc16"/>`,
-        food_exquisite: `<path d="M7 26H33L31 31H9L7 26Z" fill="#d97706" stroke="#fef08a" stroke-width="1.2"/><path d="M10 26C10 16 15 12 20 12C25 12 30 16 30 26Z" fill="#f59e0b" stroke="#fef9c3" stroke-width="1.3"/><circle cx="20" cy="10" r="2.2" fill="#ef4444"/><path d="M13 21L17 23M22 18L26 21" stroke="#fef3c7" stroke-width="1.3"/>`,
-        hardtack: `<rect x="9" y="12" width="22" height="16" rx="3" fill="#a16207" stroke="#fde047" stroke-width="1.3"/><circle cx="15" cy="17" r="1.2" fill="#451a03"/><circle cx="25" cy="17" r="1.2" fill="#451a03"/><circle cx="15" cy="23" r="1.2" fill="#451a03"/><circle cx="25" cy="23" r="1.2" fill="#451a03"/><circle cx="20" cy="20" r="1.2" fill="#451a03"/>`,
-        meat_raw_chicken: `<ellipse cx="18" cy="23" rx="8" ry="6.5" transform="rotate(-20 18 23)" fill="#fda4af" stroke="#ffe4e6" stroke-width="1.3"/><path d="M24 19L31 14C33 13 34 15 32 17L34 19C33 21 31 20 30 19L25 22" fill="#fff1f2" stroke="#fda4af" stroke-width="1.1"/>`,
-        meat_raw_wolf: `<path d="M9 24C9 17 16 13 25 15C30 16 32 21 30 26C27 30 16 31 11 28C9.5 27 9 25.5 9 24Z" fill="#be123c" stroke="#fda4af" stroke-width="1.4"/><ellipse cx="15" cy="22" rx="3.5" ry="2.5" fill="#fff1f2"/>`,
-        meat_raw_bear: `<path d="M8 23C8 15 16 11 26 13C31 14 33 20 31 27C28 32 15 33 10 29C8.5 27.5 8 25.5 8 23Z" fill="#9f1239" stroke="#fecdd3" stroke-width="1.5"/><ellipse cx="15" cy="21" rx="4" ry="2.8" fill="#ffe4e6"/>`,
-        meat_raw_other: `<path d="M10 24C10 17 16 14 25 15C29 16 31 21 29 26C26 30 16 30 11 27Z" fill="#e11d48" stroke="#fecdd3" stroke-width="1.3"/><circle cx="15" cy="22" r="2.5" fill="#fff1f2"/>`,
-        fish_pike: `<path d="M6 20C13 15 23 15 31 20C23 25 13 25 6 20Z" fill="#4d7c0f" stroke="#bef264" stroke-width="1.3"/><polygon points="31,20 36,15 35,20 36,25" fill="#65a30d" stroke="#bef264" stroke-width="1.1"/><circle cx="11" cy="19" r="1.3" fill="#fef08a"/>`,
-        fish_carp: `<ellipse cx="19" cy="20" rx="11" ry="7.5" fill="#d97706" stroke="#fde68a" stroke-width="1.3"/><polygon points="29,20 35,15 34,20 35,25" fill="#b45309" stroke="#fde68a" stroke-width="1.1"/><circle cx="12" cy="18.5" r="1.3" fill="#fffbeb"/>`,
-        fish_catfish: `<path d="M7 21C12 14 23 14 30 20C24 27 13 27 7 21Z" fill="#334155" stroke="#94a3b8" stroke-width="1.3"/><path d="M9 19L4 16M9 21L4 22M9 23L5 26" stroke="#cbd5e1" stroke-width="1.3"/><polygon points="30,20 36,16 35,24" fill="#475569"/>`,
-        fish_tuna: `<path d="M6 20C12 13 23 13 30 20C23 27 12 27 6 20Z" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.3"/><polygon points="30,20 36,14 35,20 36,26" fill="#1e40af"/><circle cx="11" cy="19" r="1.4" fill="#ffffff"/>`,
-        fish_generic: `<path d="M7 20C13 14 23 14 29 20C23 26 13 26 7 20Z" fill="#0284c7" stroke="#bae6fd" stroke-width="1.3"/><polygon points="29,20 35,15 35,25" fill="#0369a1"/><circle cx="12" cy="19" r="1.3" fill="#ffffff"/>`,
-        potion_green: makePotion('#4ade80', '#15803d', '#bbf7d0'),
-        potion_blue: makePotion('#38bdf8', '#1d4ed8', '#bae6fd'),
+        meat_raw_chicken: `
+          <path d="M13 13C19 10 26 14 26 21C26 25 22 27 18 26L13 31" fill="#fca5a5" stroke="#f87171" stroke-width="1.4"/>
+          <line x1="15" y1="27" x2="9" y2="33" stroke="#f8fafc" stroke-width="3"/><circle cx="8.5" cy="33.5" r="2" fill="#f8fafc"/>
+        `,
+        meat_raw_wolf: `
+          <path d="M9 17C14 11 26 11 31 18C32 24 27 29 19 29C12 29 8 23 9 17Z" fill="#b91c1c" stroke="#fca5a5" stroke-width="1.4"/>
+          <path d="M13 18C17 20 22 19 27 17" fill="none" stroke="#fecaca" stroke-width="1.6"/>
+        `,
+        meat_raw_bear: `
+          <path d="M8 15C13 9 27 9 32 16C34 24 28 31 19 31C11 31 6 23 8 15Z" fill="#7f1d1d" stroke="#f87171" stroke-width="1.5"/>
+          <circle cx="17" cy="21" r="2.8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+        `,
+        meat_raw_other: `
+          <path d="M10 16C14 11 26 11 30 17C31 23 26 29 19 29C13 29 9 22 10 16Z" fill="#dc2626" stroke="#fecaca" stroke-width="1.4"/>
+          <path d="M14 22C18 20 22 21 26 23" fill="none" stroke="#fee2e2" stroke-width="1.4"/>
+        `,
+
+        fish_pike: `
+          <path d="M7 20C13 15 24 15 32 20C24 25 13 25 7 20Z" fill="#15803d" stroke="#86efac" stroke-width="1.3"/>
+          <polygon points="7,20 3,15 3,25" fill="#166534" stroke="#86efac" stroke-width="1.1"/>
+          <circle cx="27" cy="19" r="1.2" fill="#fef08a"/>
+        `,
+        fish_carp: `
+          <path d="M9 20C14 12 24 12 31 20C24 28 14 28 9 20Z" fill="#b45309" stroke="#fde68a" stroke-width="1.4"/>
+          <polygon points="9,20 4,14 4,26" fill="#92400e" stroke="#fde68a" stroke-width="1.1"/>
+          <circle cx="26" cy="18.5" r="1.3" fill="#fef3c7"/>
+        `,
+        fish_catfish: `
+          <path d="M8 21C14 14 25 14 31 21C25 27 14 27 8 21Z" fill="#334155" stroke="#94a3b8" stroke-width="1.4"/>
+          <polygon points="8,21 3,16 3,26" fill="#1e293b"/>
+          <path d="M30 22L36 26M30 20L36 18" stroke="#cbd5e1" stroke-width="1.3"/>
+        `,
+        fish_tuna: `
+          <path d="M8 20C14 11 25 11 32 20C25 29 14 29 8 20Z" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.4"/>
+          <polygon points="8,20 3,13 5,20 3,27" fill="#1e40af" stroke="#93c5fd" stroke-width="1.1"/>
+          <polygon points="18,13 21,8 23,13" fill="#60a5fa"/>
+        `,
+        fish_generic: `
+          <path d="M9 20C14 13 24 13 31 20C24 27 14 27 9 20Z" fill="#0284c7" stroke="#bae6fd" stroke-width="1.4"/>
+          <polygon points="9,20 4,15 4,25" fill="#0369a1" stroke="#bae6fd" stroke-width="1.1"/>
+          <circle cx="26" cy="19" r="1.2" fill="#f8fafc"/>
+        `,
+
+        potion_green: makePotion('#4ade80', '#15803d', '#86efac'),
+        potion_blue: makePotion('#38bdf8', '#1d4ed8', '#93c5fd'),
         potion_purple: makePotion('#c084fc', '#6b21a8', '#e9d5ff'),
         potion_red: makePotion('#f87171', '#b91c1c', '#fecaca'),
-        potion: makePotion('#fb7185', '#9f1239', '#fecdd3'),
-        ring: `<circle cx="20" cy="22" r="9.5" fill="none" stroke="#fbbf24" stroke-width="3"/><polygon points="20,8 24,13 20,17 16,13" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.1"/>`,
-        necklace: `<path d="M10 10C10 24 30 24 30 10" fill="none" stroke="#fbbf24" stroke-width="2.2"/><polygon points="20,22 24,28 20,34 16,28" fill="#ef4444" stroke="#fde047" stroke-width="1.3"/>`,
-        entrails: `<path d="M12 14C18 12 26 14 26 18C26 21 14 20 14 24C14 28 26 26 26 30C26 33 16 34 12 31" fill="none" stroke="#f43f5e" stroke-width="3.4" stroke-linecap="round"/><path d="M12 14C18 12 26 14 26 18C26 21 14 20 14 24C14 28 26 26 26 30C26 33 16 34 12 31" fill="none" stroke="#fda4af" stroke-width="1.1" stroke-linecap="round"/>`,
-        eye: `<path d="M5 20C10 12 30 12 35 20C30 28 10 28 5 20Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/><circle cx="20" cy="20" r="5.5" fill="#0284c7"/><circle cx="20" cy="20" r="2.5" fill="#0f172a"/><circle cx="18" cy="18" r="1.2" fill="#ffffff"/>`,
-        ear: `<path d="M15 9C23 9 28 15 27 23C26 29 22 33 18 33C15 33 14 30 16 28C18 26 21 26 21 22C21 18 18 16 15 18" fill="#eab38a" stroke="#b45309" stroke-width="1.5" stroke-linecap="round"/>`,
-        hand: `<path d="M13 22V12C13 10.5 15.5 10.5 15.5 12V19M15.5 19V9.5C15.5 8 18 8 18 9.5V19M18 19V10.5C18 9 20.5 9 20.5 10.5V19M20.5 19V13C20.5 11.5 23 11.5 23 13V24C23 29.5 19.5 33 15.5 33C11.5 33 9 29.5 9 25L8 21C7.5 19.5 9.5 18.5 10.5 20L13 23" fill="#d99b6c" stroke="#78350f" stroke-width="1.4" stroke-linejoin="round"/>`,
-        leg: `<path d="M14 7H22L21 24L29 29C31 30.5 30 34 27 34H15L14 7Z" fill="#d99b6c" stroke="#78350f" stroke-width="1.5" stroke-linejoin="round"/>`,
-        brain: `<path d="M20 10C14 10 9 14 9 19C9 21 10 22 10 24C10 28 14 31 19 31V10Z" fill="#f472b6" stroke="#be185d" stroke-width="1.3"/><path d="M20 10C26 10 31 14 31 19C31 21 30 22 30 24C30 28 26 31 21 31V10Z" fill="#ec4899" stroke="#9d174d" stroke-width="1.3"/><path d="M13 17C15 16 17 17 18 19M12 24C14 23 16 24 18 26M27 17C25 16 23 17 22 19M28 24C26 23 24 24 22 26" fill="none" stroke="#831843" stroke-width="1.3" stroke-linecap="round"/>`,
-        heart: `<path d="M20 33C20 33 7 24.5 7 15.5C7 11.5 10.2 8.5 14 8.5C16.6 8.5 18.8 10 20 12.2C21.2 10 23.4 8.5 26 8.5C29.8 8.5 33 11.5 33 15.5C33 24.5 20 33 20 33Z" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>`,
-        skull_head: `<path d="M20 7C13 7 9 12 9 19C9 23 11 26 13 27.5V33H27V27.5C29 26 31 23 31 19C31 12 27 7 20 7Z" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.4"/><circle cx="15.5" cy="19.5" r="3" fill="#1c1917"/><circle cx="24.5" cy="19.5" r="3" fill="#1c1917"/><polygon points="20,22.5 18.2,26 21.8,26" fill="#44403c"/><line x1="16" y1="30" x2="16" y2="33" stroke="#57534e" stroke-width="1.4"/><line x1="20" y1="30" x2="20" y2="33" stroke="#57534e" stroke-width="1.4"/><line x1="24" y1="30" x2="24" y2="33" stroke="#57534e" stroke-width="1.4"/>`,
-        pouch_bag: makeContainerDrawing('pouch', '#8c5327', '#eab308', '#facc15'),
-        satchel: makeContainerDrawing('pouch', '#6b3e1e', '#d97706', '#fbbf24'),
-        backpack: makeContainerDrawing('pouch', '#5c3419', '#c88d55', '#d4a348'),
-        sack: renderPaintedContainerVariant(RANDOM_CONTAINER_VARIANTS[3]),
-        crate: renderPaintedContainerVariant(RANDOM_CONTAINER_VARIANTS[0]),
-        parcel: renderPaintedContainerVariant(RANDOM_CONTAINER_VARIANTS[3]),
-        chest: makeContainerDrawing('crate', '#783f1d', '#eab308', '#facc15'),
-        vase: `<path d="M15 8H25L23 13C29 16 30 25 26 33H14C10 25 11 16 17 13L15 8Z" fill="#b45309" stroke="#fde68a" stroke-width="1.4"/><path d="M13 20C17 22 23 22 27 20" fill="none" stroke="#fbbf24" stroke-width="1.5"/>`,
-        statue: `<rect x="12" y="31" width="16" height="4" rx="1" fill="#78716c" stroke="#d6d3d1" stroke-width="1.2"/><circle cx="20" cy="12" r="4" fill="#a8a29e" stroke="#e7e5e4" stroke-width="1.2"/><path d="M15 17H25L23 31H17L15 17Z" fill="#78716c" stroke="#d6d3d1" stroke-width="1.3"/>`,
-        painting: `<rect x="7" y="9" width="26" height="22" rx="1.5" fill="#78350f" stroke="#fbbf24" stroke-width="1.8"/><rect x="10.5" y="12.5" width="19" height="15" fill="#1e3a5f"/><circle cx="25" cy="17" r="2.5" fill="#fde047"/><polygon points="10.5,27.5 17,20 22,25 26,21 29.5,27.5" fill="#15803d"/>`,
-        armor: `<path d="M12 8L17 11H23L28 8L33 13L30 19L27 17V34H13V17L10 19L7 13L12 8Z" fill="#64748b" stroke="#e2e8f0" stroke-width="1.4"/><path d="M17 11L20 17L23 11" fill="none" stroke="#d4a348" stroke-width="1.5"/>`,
-        bow: `<path d="M12 7C26 13 26 27 12 33" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linecap="round"/><line x1="12" y1="7" x2="12" y2="33" stroke="#e2e8f0" stroke-width="1.1" stroke-dasharray="2 2"/><line x1="8" y1="20" x2="31" y2="20" stroke="#fbbf24" stroke-width="1.6"/><polygon points="33,20 28,17.5 28,22.5" fill="#e2e8f0"/>`,
-        shield: `<path d="M10 8H30V19C30 27.5 20 33 20 33C20 33 10 27.5 10 19V8Z" fill="#475569" stroke="#d4a348" stroke-width="1.6"/><path d="M20 11V29M13 18H27" stroke="#fbbf24" stroke-width="1.5"/>`,
-        head: `<path d="M10 21C10 12 15 8 20 8C25 8 30 12 30 21L32 26H8L10 21Z" fill="#64748b" stroke="#e2e8f0" stroke-width="1.4"/><line x1="13" y1="19" x2="27" y2="19" stroke="#1e293b" stroke-width="2.2"/>`,
-        gloves: `<path d="M10 12H18V21L21 15L24 17L20 26V32H11V23L9 19Z" fill="#854d0e" stroke="#fbbf24" stroke-width="1.3"/><path d="M25 18H32V25L29 32H23V24Z" fill="#713f12" stroke="#d97706" stroke-width="1.2"/>`,
-        pants: `<path d="M12 8H28L30 33H22L20 19L18 33H10L12 8Z" fill="#5c4028" stroke="#c88d55" stroke-width="1.4"/>`,
-        boots: `<path d="M10 8H18V24L25 27V33H9L10 8Z" fill="#6b3e1e" stroke="#d4a348" stroke-width="1.4"/><path d="M22 14H29V26L33 28V33H21L22 14Z" fill="#543017" stroke="#c88d55" stroke-width="1.3"/>`,
-        cloak: `<path d="M13 8H27L34 33H6L13 8Z" fill="#7f1d1d" stroke="#f87171" stroke-width="1.4"/><path d="M15 8C17 13 23 13 25 8" fill="none" stroke="#fbbf24" stroke-width="1.6"/>`,
-        wine: `<rect x="17" y="5" width="6" height="5" rx="1" fill="#b45309"/><path d="M17 10H23L27 16V34C27 35.5 25.5 36 24 36H16C14.5 36 13 35.5 13 34V16L17 10Z" fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.3"/><path d="M14 22H26V34C26 34.6 25.3 35 24 35H16C14.7 35 14 34.6 14 34Z" fill="#991b1b" opacity="${Math.max(0.25, pct / 100)}"/>`,
-        lantern: `<path d="M16 7H24M20 5V7M13 13H27L29 31H11L13 13Z" fill="#334155" stroke="#fbbf24" stroke-width="1.4"/><rect x="15" y="16" width="10" height="12" rx="1" fill="#fde047" opacity="${Math.max(0.25, (pct / 100) * 0.85)}"/>`,
-        book: `<path d="M8 8H18C19.5 8 20 9 20 10V32C20 31 19 30.5 18 30.5H8V8Z" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/><path d="M32 8H22C20.5 8 20 9 20 10V32C20 31 21 30.5 22 30.5H32V8Z" fill="#fde68a" stroke="#d97706" stroke-width="1.4"/>`,
-        gem: `<polygon points="20,6 32,15 27,33 13,33 8,15" fill="#06b6d4" fill-opacity="0.75" stroke="#a5f3fc" stroke-width="1.5"/><polyline points="8,15 20,21 32,15" fill="none" stroke="#cffafe" stroke-width="1.2"/><line x1="20" y1="21" x2="20" y2="33" stroke="#cffafe" stroke-width="1.2"/>`,
-        key: `<circle cx="14" cy="20" r="6.5" fill="none" stroke="#fbbf24" stroke-width="2.4"/><line x1="20.5" y1="20" x2="34" y2="20" stroke="#fbbf24" stroke-width="2.4"/><line x1="29" y1="20" x2="29" y2="26" stroke="#fbbf24" stroke-width="2.2"/><line x1="33" y1="20" x2="33" y2="25" stroke="#fbbf24" stroke-width="2.2"/>`,
-        bag: makeContainerDrawing('pouch', '#7c4422', '#d4a348', '#f1c46b')
+
+        ring: `
+          <circle cx="20" cy="23" r="9.5" fill="none" stroke="#facc15" stroke-width="3.2"/>
+          <polygon points="20,7 24.5,12 20,16 15.5,12" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.1"/>
+        `,
+        necklace: `
+          <path d="M11 10C11 21 15 27 20 27C25 27 29 21 29 10" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="2.5 1.5"/>
+          <polygon points="20,25 24,30 20,35 16,30" fill="#e11d48" stroke="#fecdd3" stroke-width="1.1"/>
+        `,
+
+        entrails: `
+          <path d="M11 15C11 11 28 11 28 16C28 20 12 19 12 24C12 29 28 28 28 32" fill="none" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M11 15C11 11 28 11 28 16C28 20 12 19 12 24C12 29 28 28 28 32" fill="none" stroke="#fecdd3" stroke-width="1.1" stroke-linecap="round"/>
+        `,
+        eye: `
+          <path d="M6 20C11 12 29 12 34 20C29 28 11 28 6 20Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+          <circle cx="20" cy="20" r="5.5" fill="#0284c7"/>
+          <circle cx="20" cy="20" r="2.4" fill="#090d16"/>
+          <circle cx="18" cy="18" r="1.1" fill="#ffffff"/>
+        `,
+        ear: `
+          <path d="M15 10C23 8 29 13 28 22C27 29 22 33 17 31C14 30 14 26 17 25" fill="none" stroke="#fdba74" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M18 15C22 15 24 18 23 22" fill="none" stroke="#fb923c" stroke-width="1.6" stroke-linecap="round"/>
+        `,
+        hand: `
+          <path d="M14 21V11M18 20V8M22 20V9M26 22V12" stroke="#fdba74" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M11 21L9 17" stroke="#fdba74" stroke-width="2.6" stroke-linecap="round"/>
+          <rect x="13" y="19" width="14" height="12" rx="4" fill="#fb923c" stroke="#fed7aa" stroke-width="1.1"/>
+        `,
+        leg: `
+          <path d="M17 8H23L22 26L29 29V33H16V26Z" fill="#fb923c" stroke="#fed7aa" stroke-width="1.3"/>
+        `,
+        brain: `
+          <path d="M19 11C13 11 9 15 10 21C9 26 13 30 19 30V11Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="1.2"/>
+          <path d="M21 11C27 11 31 15 30 21C31 26 27 30 21 30V11Z" fill="#ec4899" stroke="#fbcfe8" stroke-width="1.2"/>
+        `,
+        heart: `
+          <path d="M20 33C20 33 8 24 8 15.5C8 11.5 11 9 14.5 9C17 9 19 10.5 20 12.5C21 10.5 23 9 25.5 9C29 9 32 11.5 32 15.5C32 24 20 33 20 33Z" fill="#dc2626" stroke="#fca5a5" stroke-width="1.3"/>
+        `,
+        skull_head: `
+          <path d="M11 18C11 11 15 7 20 7C25 7 29 11 29 18C29 22 27 25 25 26V31H15V26C13 25 11 22 11 18Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+          <circle cx="16.5" cy="18.5" r="2.4" fill="#1e293b"/><circle cx="23.5" cy="18.5" r="2.4" fill="#1e293b"/>
+          <line x1="18" y1="27" x2="18" y2="31" stroke="#475569" stroke-width="1.2"/><line x1="22" y1="27" x2="22" y2="31" stroke="#475569" stroke-width="1.2"/>
+        `,
+
+        pouch_bag: `
+          <path d="M15 12C15 8 25 8 25 12" fill="none" stroke="#d4a348" stroke-width="2.2"/>
+          <path d="M9 13H31L33 32C33 34 31 35 29 35H11C9 35 7 34 7 32L9 13Z" fill="#7c2d12" stroke="#fdba74" stroke-width="1.4"/>
+          <path d="M9 18H31" stroke="#d4a348" stroke-width="1.4"/>
+        `,
+        satchel: `
+          <path d="M12 13C14 6 26 6 28 13" fill="none" stroke="#d97706" stroke-width="2"/>
+          <rect x="8" y="13" width="24" height="20" rx="3" fill="#78350f" stroke="#fbbf24" stroke-width="1.4"/>
+          <path d="M8 14L20 24L32 14" fill="none" stroke="#fbbf24" stroke-width="1.4"/>
+          <rect x="18" y="22" width="4" height="5" rx="1" fill="#facc15"/>
+        `,
+        backpack: `
+          <path d="M14 10C14 6 26 6 26 10" fill="none" stroke="#d97706" stroke-width="2.2"/>
+          <rect x="10" y="10" width="20" height="24" rx="5" fill="#7c2d12" stroke="#fdba74" stroke-width="1.4"/>
+          <rect x="13" y="21" width="14" height="10" rx="2" fill="#9a3412" stroke="#fdba74" stroke-width="1.1"/>
+          <line x1="15" y1="10" x2="15" y2="34" stroke="#d4a348" stroke-width="1.4"/>
+          <line x1="25" y1="10" x2="25" y2="34" stroke="#d4a348" stroke-width="1.4"/>
+        `,
+        sack: makeContainerDrawing('sack', '#6b4226', '#c88d55', '#f1c46b'),
+        crate: makeContainerDrawing('crate', '#783f1d', '#d4a348', '#451a03'),
+        parcel: makeContainerDrawing('parcel', '#92400e', '#fde68a', '#f59e0b'),
+        chest: `
+          <rect x="7" y="13" width="26" height="20" rx="2.5" fill="#78350f" stroke="#facc15" stroke-width="1.5"/>
+          <line x1="7" y1="20" x2="33" y2="20" stroke="#facc15" stroke-width="1.6"/>
+          <rect x="17.5" y="17.5" width="5" height="6" rx="1" fill="#fde047" stroke="#78350f" stroke-width="1"/>
+        `,
+        vase: `
+          <path d="M15 7H25L23 12C28 16 29 24 25 33H15C11 24 12 16 17 12L15 7Z" fill="#0369a1" stroke="#7dd3fc" stroke-width="1.4"/>
+          <line x1="13" y1="20" x2="27" y2="20" stroke="#fde047" stroke-width="1.4"/>
+        `,
+        statue: `
+          <rect x="11" y="30" width="18" height="5" rx="1" fill="#64748b" stroke="#cbd5e1" stroke-width="1.2"/>
+          <circle cx="20" cy="11" r="4.5" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.2"/>
+          <path d="M14 17H26L24 30H16L14 17Z" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.2"/>
+        `,
+        painting: `
+          <rect x="7" y="8" width="26" height="24" rx="2" fill="#1e3a8a" stroke="#facc15" stroke-width="2.2"/>
+          <polygon points="9,30 17,18 24,26 28,21 31,30" fill="#15803d"/>
+          <circle cx="25" cy="14" r="2.5" fill="#fde047"/>
+        `,
+        key: `
+          <circle cx="13" cy="20" r="6" fill="none" stroke="#facc15" stroke-width="2.6"/>
+          <line x1="19" y1="20" x2="34" y2="20" stroke="#facc15" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="28" y1="20" x2="28" y2="26" stroke="#facc15" stroke-width="2.4"/>
+          <line x1="33" y1="20" x2="33" y2="27" stroke="#facc15" stroke-width="2.4"/>
+        `,
+
+        sword: makeSwordVariant('#e2e8f0', '#64748b', '#d97706'),
+        bow: `
+          <path d="M13 6C28 11 28 29 13 34" fill="none" stroke="#b45309" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="13" y1="6" x2="13" y2="34" stroke="#f8fafc" stroke-width="1.2"/>
+          <line x1="9" y1="20" x2="33" y2="20" stroke="#fbbf24" stroke-width="1.8"/>
+          <polygon points="35,20 29,17 29,23" fill="#e2e8f0"/>
+        `,
+        arrows: makeArrow('#cbd5e1', '#64748b', '#f8fafc'),
+        shield: `
+          <defs><linearGradient id="${g}_sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>
+          <path d="M9 7H31V19C31 27.5 20 34 20 34C20 34 9 27.5 9 19V7Z" fill="url(#${g}_sh)" stroke="#f59e0b" stroke-width="2"/>
+          <circle cx="20" cy="19" r="4.5" fill="#fbbf24" stroke="#78350f" stroke-width="1.2"/>
+        `,
+        armor: `
+          <path d="M12 7L17 10H23L28 7L33 12L30 18L27 16L26 33H14L13 16L10 18L7 12L12 7Z" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+          <path d="M16 10L20 16L24 10" fill="none" stroke="#f59e0b" stroke-width="1.6"/>
+        `,
+        head: `
+          <path d="M9 24C9 14 14 8 20 8C26 8 31 14 31 24L33 28H7L9 24Z" fill="#7c2d12" stroke="#f59e0b" stroke-width="1.5"/>
+          <path d="M14 23H26" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>
+        `,
+        gloves: `
+          <path d="M11 15V26C11 29 14 32 18 32H24C27 32 29 29 29 26V17C29 15 26 15 26 17V21H24V13C24 11 21 11 21 13V20H19V12C19 10 16 10 16 12V20H14V15C14 13 11 13 11 15Z" fill="#9a3412" stroke="#fdba74" stroke-width="1.3"/>
+        `,
+        pants: `
+          <path d="M12 8H28L30 34H22L20 19L18 34H10L12 8Z" fill="#475569" stroke="#94a3b8" stroke-width="1.4"/>
+          <line x1="12" y1="12" x2="28" y2="12" stroke="#d97706" stroke-width="2"/>
+        `,
+        boots: `
+          <path d="M14 8H23V24L31 27V33H13V8Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.4"/>
+          <line x1="13" y1="13" x2="23" y2="13" stroke="#d97706" stroke-width="2"/>
+        `,
+        cloak: `
+          <path d="M14 7Q20 5 26 7L33 33Q20 36 7 33Z" fill="#991b1b" stroke="#fca5a5" stroke-width="1.4"/>
+          <circle cx="20" cy="11" r="2.2" fill="#facc15"/>
+        `,
+        potion: makePotion('#ef4444', '#991b1b', '#fca5a5'),
+        wine: `
+          <rect x="17" y="4" width="6" height="4" rx="1" fill="#b45309"/>
+          <path d="M17 8H23V12L27 16V34C27 35.5 25.5 36.5 24 36.5H16C14.5 36.5 13 35.5 13 34V16L17 12V8Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.3"/>
+          <path d="M14 ${35 - Math.round(pct * 0.17)}H26V34C26 35 25 35.5 24 35.5H16C15 35.5 14 35 14 34Z" fill="#be123c"/>
+          <rect x="15" y="21" width="10" height="6" rx="1" fill="#fef3c7" opacity="0.9"/>
+        `,
+        lantern: `
+          <path d="M16 8H24M20 5V8" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+          <rect x="12" y="11" width="16" height="20" rx="3" fill="#f59e0b" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.5"/>
+          <circle cx="20" cy="21" r="${3.5 + (pct / 100) * 3.5}" fill="#facc15" opacity="${Math.max(0.15, pct / 100)}"/>
+          <path d="M10 31H30L28 35H12L10 31Z" fill="#78350f" stroke="#d97706" stroke-width="1.2"/>
+        `,
+        food: `
+          <ellipse cx="20" cy="24" rx="13" ry="7.5" fill="#d97706" stroke="#fde68a" stroke-width="1.4"/>
+          <path d="M13 20C15 17 17 17 19 20M21 20C23 17 25 17 27 20" fill="none" stroke="#fef3c7" stroke-width="1.5" stroke-linecap="round"/>
+        `,
+        rope: `
+          <ellipse cx="20" cy="20" rx="11" ry="8" fill="none" stroke="#d97706" stroke-width="4.2"/>
+          <ellipse cx="20" cy="20" rx="11" ry="8" fill="none" stroke="#fde68a" stroke-width="1.2" stroke-dasharray="3 3"/>
+        `,
+        book: `
+          <rect x="9" y="7" width="22" height="26" rx="2.5" fill="#7c2d12" stroke="#fbbf24" stroke-width="1.5"/>
+          <line x1="13" y1="7" x2="13" y2="33" stroke="#451a03" stroke-width="2.2"/>
+          <polygon points="22,14 24,18 28,20 24,22 22,26 20,22 16,20 20,18" fill="#facc15"/>
+        `,
+        gem: `
+          <polygon points="13,10 27,10 34,18 20,33 6,18" fill="#06b6d4" stroke="#cffafe" stroke-width="1.5"/>
+          <polyline points="6,18 34,18" fill="none" stroke="#ecfeff" stroke-width="1.1"/>
+          <polyline points="13,10 20,18 27,10" fill="none" stroke="#ecfeff" stroke-width="1.1"/>
+          <line x1="20" y1="18" x2="20" y2="33" stroke="#ecfeff" stroke-width="1.1"/>
+        `,
+        bag: `
+          <path d="M15 10H25L32 22C33.5 26 32 34 26 35H14C8 34 6.5 26 8 22L15 10Z" fill="#92400e" stroke="#fbbf24" stroke-width="1.5"/>
+          <path d="M14 12L20 15L26 12" fill="none" stroke="#fde047" stroke-width="2"/>
+          <circle cx="20" cy="24" r="3.5" fill="#facc15"/>
+        `
       };
 
       const inner = illustrations[iconKey] || illustrations.bag;
-      return `<svg class="${sizeClass} shrink-0 select-none" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+      return `<svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">${inner}</svg>`;
+    }
+
+    function autoResizeTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.max(52, el.scrollHeight) + 'px';
+    }
+
+    function autoResizeAllGrimoireTextareas() {
+      document.querySelectorAll('#tab-grimoire textarea.auto-expand-textarea').forEach(el => {
+        autoResizeTextarea(el);
+      });
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `tab-${tabId}`);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'tab-btn px-3 py-2 rounded-xl font-semibold text-xs lg:text-sm border border-gold bg-parchmentCard text-goldBright shadow transition flex items-center justify-center gap-2 cursor-pointer'
+          : 'tab-btn px-3 py-2 rounded-xl font-medium text-xs lg:text-sm border border-borderWarm bg-obsidian/70 hover:bg-parchmentDark text-inkMuted hover:text-inkLight transition flex items-center justify-center gap-2 cursor-pointer';
+      });
+
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'mobile-tab-btn min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold border border-gold bg-parchmentCard text-goldBright transition cursor-pointer'
+          : 'mobile-tab-btn min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border border-transparent text-inkMuted hover:text-inkLight transition cursor-pointer';
+      });
+
+      if (tabId === 'grimoire') {
+        requestAnimationFrame(() => autoResizeAllGrimoireTextareas());
+      }
+
+      saveState();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        info: 'bg-parchmentCard border-gold/60 text-inkLight',
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
+        warn: 'bg-red-950/95 border-red-500/60 text-red-100'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
     }
 
     function escapeHTML(str) {
@@ -3122,129 +3538,79 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const el = document.createElement('div');
-      const borderColor = type === 'error' ? 'border-red-500/70 text-red-200' : 'border-gold/60 text-inkLight';
-      el.className = `pointer-events-auto bg-leather/95 border ${borderColor} rounded-xl px-3.5 py-2.5 text-xs sm:text-sm shadow-xl flex items-center justify-between gap-2 transition-all`;
-      el.innerHTML = `<span>${escapeHTML(msg)}</span><button type="button" onclick="this.parentElement.remove()" class="text-inkMuted hover:text-inkLight font-bold px-1 cursor-pointer">&times;</button>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        if (el.parentElement) el.remove();
-      }, 3200);
-    }
-
-    function switchTab(tabName) {
-      const validTabs = ['overview', 'inventory', 'grimoire', 'reputation'];
-      if (!validTabs.includes(tabName)) tabName = 'overview';
-      state.activeTab = tabName;
-      saveState();
-
-      document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
-      });
-
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = `tab-btn px-3 py-2 rounded-xl font-medium text-xs lg:text-sm border transition flex items-center justify-center gap-2 cursor-pointer ${
-          active
-            ? 'bg-gold text-obsidian border-goldBright font-bold shadow'
-            : 'bg-parchmentDark/80 text-inkMuted hover:text-inkLight hover:bg-parchmentCard border-borderWarm'
-        }`;
-      });
-
-      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = `mobile-tab-btn min-h-[44px] py-1 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium border transition cursor-pointer ${
-          active
-            ? 'bg-gold text-obsidian border-goldBright font-bold shadow'
-            : 'bg-parchmentDark/70 text-inkMuted hover:text-inkLight border-borderWarm/70'
-        }`;
-      });
-
-      lockBottomNavPosition();
+        .replace(/"/g, '&quot;');
     }
 
     function bindCharacterInputs() {
-      document.querySelectorAll('[data-char]').forEach(input => {
-        const field = input.dataset.char;
-        input.value = state.character[field] ?? '';
-        input.oninput = () => {
-          state.character[field] = input.value;
-          if (field === 'armorQuality' || field === 'shieldQuality') {
-            syncZoDisplay();
-            syncWeaponUcOcInputs();
-          }
+      document.querySelectorAll('[data-char]').forEach(el => {
+        const key = el.dataset.char;
+        el.value = state.character[key] ?? '';
+        el.oninput = () => {
+          state.character[key] = el.value;
           saveState();
         };
       });
-      syncZoDisplay();
-      syncEncumbranceUI();
     }
 
-    function formatModifierDisplay(modNum) {
-      if (modNum === null || modNum === undefined || Number.isNaN(modNum)) return '—';
-      if (modNum > 0) return `+${modNum}`;
-      return String(modNum);
-    }
-
-    function parseSignedNumber(str) {
-      if (str === null || str === undefined) return null;
-      const cleaned = String(str).trim().replace(',', '.');
-      if (!cleaned) return null;
-      const n = Number(cleaned);
-      return Number.isFinite(n) ? n : null;
-    }
-
-    function computeAttrModText(attrEntry) {
-      const fromVal = calcAttributeModFromValue(attrEntry?.value);
-      if (fromVal !== null) return formatModifierDisplay(fromVal);
-      const manual = String(attrEntry?.mod ?? '').trim();
-      return manual ? manual : '—';
+    function formatSignedNumber(num) {
+      if (num > 0) return `+${num}`;
+      return String(num);
     }
 
     function renderAttributes() {
       const grid = document.getElementById('attributes-grid');
-      if (!grid) return;
-      grid.innerHTML = ATTRIBUTE_DEFS.map(def => {
-        const attr = state.attributes[def.key] || { value: '', mod: '' };
-        const modText = computeAttrModText(attr);
+      grid.innerHTML = ATTRIBUTE_DEFS.map(attr => {
+        const data = state.attributes[attr.key] || { value: '', mod: '' };
+        const autoMod = calcAttributeModFromValue(data.value);
+        if (autoMod !== null) {
+          data.mod = formatSignedNumber(autoMod);
+        }
         return `
-          <div class="bg-parchmentDark border border-borderWarm rounded-lg p-1.5 sm:p-2 flex flex-col items-center text-center">
-            <span class="font-serif font-bold text-xs text-goldBright leading-tight">${def.key}</span>
-            <span class="text-[9px] text-inkMuted truncate max-w-full mb-1">${def.label}</span>
-            <input type="text" value="${escapeHTML(attr.value)}" placeholder="—" aria-label="${def.label} hodnota"
-              oninput="handleAttrValueInput('${def.key}', this.value)"
-              class="w-full px-1 py-0.5 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm font-bold text-center text-inkLight mb-1" />
-            <div class="w-full py-0.5 px-1 rounded bg-obsidian/80 border border-gold/30 text-[10px] text-inkMuted flex items-center justify-center gap-1" title="Oprava vlastnosti podle pravidel DH">
-              <span>Opr:</span>
-              <span id="attr-mod-${def.key}" class="font-bold text-goldBright">${escapeHTML(modText)}</span>
+          <div class="bg-parchmentDark border border-borderWarm rounded-lg p-1.5 text-center flex flex-col justify-between">
+            <div>
+              <div class="font-serif font-bold text-xs text-goldBright leading-tight">${attr.key}</div>
+              <div class="text-[9px] text-inkMuted mb-1 truncate">${attr.label}</div>
+            </div>
+            <div class="space-y-1">
+              <div class="bg-obsidian border border-borderWarm rounded p-0.5">
+                <input type="text" placeholder="Hodn." value="${escapeHTML(data.value)}"
+                  oninput="updateAttribute('${attr.key}', 'value', this.value)"
+                  class="w-full bg-transparent text-center text-sm font-bold text-inkLight focus:outline-none" />
+              </div>
+              <div class="bg-obsidian/80 border border-gold/30 rounded p-0.5">
+                <span class="block text-[8px] uppercase text-inkMuted leading-none">Oprava</span>
+                <input type="text" id="attr-mod-${attr.key}" placeholder="—" value="${escapeHTML(data.mod)}"
+                  oninput="updateAttribute('${attr.key}', 'mod', this.value)"
+                  class="w-full bg-transparent text-center text-xs font-semibold text-goldBright focus:outline-none" />
+              </div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function handleAttrValueInput(key, val) {
+    function updateAttribute(key, field, val) {
       if (!state.attributes[key]) state.attributes[key] = { value: '', mod: '' };
-      state.attributes[key].value = val;
-      const calculated = calcAttributeModFromValue(val);
-      if (calculated !== null) {
-        state.attributes[key].mod = formatModifierDisplay(calculated);
-      } else {
-        state.attributes[key].mod = '';
+      state.attributes[key][field] = val;
+
+      if (field === 'value') {
+        const autoMod = calcAttributeModFromValue(val);
+        const modStr = autoMod !== null ? formatSignedNumber(autoMod) : '';
+        state.attributes[key].mod = modStr;
+        const modInput = document.getElementById(`attr-mod-${key}`);
+        if (modInput) modInput.value = modStr;
       }
-      const modEl = document.getElementById(`attr-mod-${key}`);
-      if (modEl) modEl.textContent = computeAttrModText(state.attributes[key]);
+
       applyDerivedFromAttributes(key);
       syncWeaponUcOcInputs();
       syncSkillTotalInputs();
       saveState();
+    }
+
+    function attrOptionsHTML(selected) {
+      return ATTRIBUTE_DEFS.map(a =>
+        `<option value="${a.key}" ${selected === a.key ? 'selected' : ''}>${a.key}</option>`
+      ).join('');
     }
 
     function renderWeapons() {
@@ -3252,102 +3618,92 @@
       const tbody = document.getElementById('weapons-tbody');
       const mobileList = document.getElementById('weapons-mobile-list');
 
-      if (tbody) {
-        tbody.innerHTML = state.weapons.map((w, idx) => {
-          const attrOpts = ATTRIBUTE_DEFS.map(a => `<option value="${a.key}" ${(w.attr || 'SIL') === a.key ? 'selected' : ''}>${a.key}</option>`).join('');
-          return `
-            <tr class="hover:bg-parchmentDark/40">
-              <td class="py-1 px-1">
-                <input type="text" value="${escapeHTML(w.name)}" placeholder="Název zbraně"
-                  oninput="updateWeapon(${idx}, 'name', this.value)"
-                  class="w-full px-2 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight" />
-              </td>
-              <td class="py-1 px-1 text-center">
-                <select aria-label="Atribut zbraně" onchange="updateWeapon(${idx}, 'attr', this.value)"
-                  class="px-1 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-[11px] font-semibold text-goldBright">
-                  ${attrOpts}
-                </select>
-              </td>
-              <td class="py-1 px-1 text-center">
-                <input type="text" value="${escapeHTML(w.attack)}" placeholder="—"
-                  oninput="updateWeapon(${idx}, 'attack', this.value)"
-                  class="w-12 px-1 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-center text-inkLight" />
-              </td>
-              <td class="py-1 px-1 text-center">
-                <input type="text" value="${escapeHTML(w.damage)}" placeholder="—"
-                  oninput="updateWeapon(${idx}, 'damage', this.value)"
-                  class="w-14 px-1 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-center text-inkLight" />
-              </td>
-              <td class="py-1 px-1 text-center">
-                <input type="text" value="${escapeHTML(w.defense)}" placeholder="—"
-                  oninput="updateWeapon(${idx}, 'defense', this.value)"
-                  class="w-12 px-1 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-center text-inkLight" />
-              </td>
-              <td class="py-1 px-1 text-center">
-                <input id="weapon-uc-${idx}" type="text" value="${escapeHTML(w.uc)}" placeholder="—"
-                  oninput="updateWeapon(${idx}, 'uc', this.value)"
-                  class="w-12 px-1 py-1 rounded bg-obsidian border border-gold/40 focus:border-gold focus:outline-none text-xs font-bold text-center text-goldBright" />
-              </td>
-              <td class="py-1 px-1 text-center">
-                <input id="weapon-oc-${idx}" type="text" value="${escapeHTML(w.oc)}" placeholder="—"
-                  oninput="updateWeapon(${idx}, 'oc', this.value)"
-                  class="w-12 px-1 py-1 rounded bg-obsidian border border-gold/40 focus:border-gold focus:outline-none text-xs font-bold text-center text-goldBright" />
-              </td>
-              <td class="py-1 px-1 text-center no-print">
-                <button type="button" onclick="removeWeaponRow(${idx})" title="Smazat zbraň" class="text-inkMuted hover:text-red-400 font-bold px-1 cursor-pointer">&times;</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
+      if (!state.weapons.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-2 text-center text-xs text-inkMuted italic">Žádné zbraně.</td></tr>`;
+        mobileList.innerHTML = `<p class="text-xs text-inkMuted italic text-center py-2">Žádné zbraně.</p>`;
+        return;
       }
 
-      if (mobileList) {
-        mobileList.innerHTML = state.weapons.map((w, idx) => {
-          const attrOpts = ATTRIBUTE_DEFS.map(a => `<option value="${a.key}" ${(w.attr || 'SIL') === a.key ? 'selected' : ''}>${a.key}</option>`).join('');
-          return `
-            <div class="bg-parchmentDark border border-borderWarm rounded-lg p-2 space-y-1.5">
-              <div class="flex items-center gap-1.5">
-                <input type="text" value="${escapeHTML(w.name)}" placeholder="Název zbraně"
-                  oninput="updateWeapon(${idx}, 'name', this.value)"
-                  class="flex-1 min-w-0 px-2 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight" />
-                <select aria-label="Atribut zbraně" onchange="updateWeapon(${idx}, 'attr', this.value)"
-                  class="px-1.5 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs font-semibold text-goldBright">
-                  ${attrOpts}
-                </select>
-                <button type="button" onclick="removeWeaponRow(${idx})" class="px-2 py-1 rounded bg-obsidian border border-borderWarm text-inkMuted hover:text-red-400 text-xs font-bold cursor-pointer">&times;</button>
-              </div>
-              <div class="grid grid-cols-5 gap-1 text-center">
-                <div>
-                  <span class="block text-[9px] text-inkMuted">Útoč.</span>
-                  <input type="text" value="${escapeHTML(w.attack)}" placeholder="—" oninput="updateWeapon(${idx}, 'attack', this.value)" class="w-full px-1 py-0.5 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight" />
-                </div>
-                <div>
-                  <span class="block text-[9px] text-inkMuted">Zran.</span>
-                  <input type="text" value="${escapeHTML(w.damage)}" placeholder="—" oninput="updateWeapon(${idx}, 'damage', this.value)" class="w-full px-1 py-0.5 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight" />
-                </div>
-                <div>
-                  <span class="block text-[9px] text-inkMuted">Obr.</span>
-                  <input type="text" value="${escapeHTML(w.defense)}" placeholder="—" oninput="updateWeapon(${idx}, 'defense', this.value)" class="w-full px-1 py-0.5 rounded bg-obsidian border border-borderWarm text-xs text-center text-inkLight" />
-                </div>
-                <div>
-                  <span class="block text-[9px] text-gold">ÚČ</span>
-                  <input id="weapon-uc-m-${idx}" type="text" value="${escapeHTML(w.uc)}" placeholder="—" oninput="updateWeapon(${idx}, 'uc', this.value)" class="w-full px-1 py-0.5 rounded bg-obsidian border border-gold/40 text-xs font-bold text-center text-goldBright" />
-                </div>
-                <div>
-                  <span class="block text-[9px] text-gold">OČ</span>
-                  <input id="weapon-oc-m-${idx}" type="text" value="${escapeHTML(w.oc)}" placeholder="—" oninput="updateWeapon(${idx}, 'oc', this.value)" class="w-full px-1 py-0.5 rounded bg-obsidian border border-gold/40 text-xs font-bold text-center text-goldBright" />
-                </div>
-              </div>
+      tbody.innerHTML = state.weapons.map((w, idx) => `
+        <tr class="hover:bg-parchmentDark/60">
+          <td class="py-1 px-1">
+            <input type="text" placeholder="Název zbraně" value="${escapeHTML(w.name)}"
+              oninput="updateWeapon(${idx}, 'name', this.value)"
+              class="w-full px-1.5 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight" />
+          </td>
+          <td class="py-1 px-1">
+            <select onchange="updateWeapon(${idx}, 'attr', this.value)"
+              class="w-full px-1 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-center text-inkLight">
+              ${attrOptionsHTML(w.attr)}
+            </select>
+          </td>
+          <td class="py-1 px-1">
+            <input type="text" placeholder="—" value="${escapeHTML(w.attack)}"
+              oninput="updateWeapon(${idx}, 'attack', this.value)"
+              class="w-12 mx-auto block px-1 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-center text-inkLight" />
+          </td>
+          <td class="py-1 px-1">
+            <input type="text" placeholder="—" value="${escapeHTML(w.damage)}"
+              oninput="updateWeapon(${idx}, 'damage', this.value)"
+              class="w-12 mx-auto block px-1 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-center text-inkLight" />
+          </td>
+          <td class="py-1 px-1">
+            <input type="text" placeholder="—" value="${escapeHTML(w.defense)}"
+              oninput="updateWeapon(${idx}, 'defense', this.value)"
+              class="w-12 mx-auto block px-1 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-center text-inkLight" />
+          </td>
+          <td class="py-1 px-1">
+            <input type="text" id="weapon-uc-${idx}" placeholder="—" value="${escapeHTML(w.uc)}"
+              oninput="updateWeapon(${idx}, 'uc', this.value)"
+              class="w-12 mx-auto block px-1 py-1 rounded bg-obsidian border border-gold/40 focus:border-gold focus:outline-none text-xs text-center font-bold text-goldBright" />
+          </td>
+          <td class="py-1 px-1">
+            <input type="text" id="weapon-oc-${idx}" placeholder="—" value="${escapeHTML(w.oc)}"
+              oninput="updateWeapon(${idx}, 'oc', this.value)"
+              class="w-12 mx-auto block px-1 py-1 rounded bg-obsidian border border-gold/40 focus:border-gold focus:outline-none text-xs text-center font-bold text-goldBright" />
+          </td>
+          <td class="py-1 px-0.5 text-center no-print">
+            <button type="button" onclick="removeWeaponRow(${idx})" class="w-6 h-6 rounded bg-crimson/20 hover:bg-crimson/40 text-red-300 text-xs cursor-pointer">&times;</button>
+          </td>
+        </tr>
+      `).join('');
+
+      mobileList.innerHTML = state.weapons.map((w, idx) => `
+        <div class="bg-parchmentDark border border-borderWarm rounded-lg p-2 space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <input type="text" placeholder="Název zbraně" value="${escapeHTML(w.name)}"
+              oninput="updateWeapon(${idx}, 'name', this.value)"
+              class="flex-1 px-2 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs font-medium text-inkLight" />
+            <select onchange="updateWeapon(${idx}, 'attr', this.value)"
+              class="px-1.5 py-1 rounded bg-obsidian border border-borderWarm text-xs text-inkLight">
+              ${attrOptionsHTML(w.attr)}
+            </select>
+            <button type="button" onclick="removeWeaponRow(${idx})" class="w-7 h-7 rounded bg-crimson/25 text-red-300 text-sm cursor-pointer">&times;</button>
+          </div>
+          <div class="grid grid-cols-5 gap-1 text-center">
+            <div class="bg-obsidian border border-borderWarm rounded p-0.5">
+              <span class="block text-[9px] text-inkMuted">Útoč.</span>
+              <input type="text" placeholder="—" value="${escapeHTML(w.attack)}" oninput="updateWeapon(${idx}, 'attack', this.value)" class="w-full bg-transparent text-center text-xs text-inkLight focus:outline-none" />
             </div>
-          `;
-        }).join('');
-      }
-    }
-
-    function addWeaponRow() {
-      state.weapons.push({ id: uid(), name: '', attr: 'SIL', attack: '', damage: '', defense: '', uc: '', oc: '' });
-      renderWeapons();
-      saveState();
+            <div class="bg-obsidian border border-borderWarm rounded p-0.5">
+              <span class="block text-[9px] text-inkMuted">Zran.</span>
+              <input type="text" placeholder="—" value="${escapeHTML(w.damage)}" oninput="updateWeapon(${idx}, 'damage', this.value)" class="w-full bg-transparent text-center text-xs text-inkLight focus:outline-none" />
+            </div>
+            <div class="bg-obsidian border border-borderWarm rounded p-0.5">
+              <span class="block text-[9px] text-inkMuted">Obr.</span>
+              <input type="text" placeholder="—" value="${escapeHTML(w.defense)}" oninput="updateWeapon(${idx}, 'defense', this.value)" class="w-full bg-transparent text-center text-xs text-inkLight focus:outline-none" />
+            </div>
+            <div class="bg-obsidian border border-gold/40 rounded p-0.5">
+              <span class="block text-[9px] text-goldBright">ÚČ</span>
+              <input type="text" id="weapon-uc-m-${idx}" placeholder="—" value="${escapeHTML(w.uc)}" oninput="updateWeapon(${idx}, 'uc', this.value)" class="w-full bg-transparent text-center text-xs font-bold text-goldBright focus:outline-none" />
+            </div>
+            <div class="bg-obsidian border border-gold/40 rounded p-0.5">
+              <span class="block text-[9px] text-goldBright">OČ</span>
+              <input type="text" id="weapon-oc-m-${idx}" placeholder="—" value="${escapeHTML(w.oc)}" oninput="updateWeapon(${idx}, 'oc', this.value)" class="w-full bg-transparent text-center text-xs font-bold text-goldBright focus:outline-none" />
+            </div>
+          </div>
+        </div>
+      `).join('');
     }
 
     function updateWeapon(idx, field, val) {
@@ -3359,61 +3715,76 @@
       saveState();
     }
 
+    function addWeaponRow() {
+      state.weapons.push({ id: uid(), name: '', attr: 'SIL', attack: '', damage: '', defense: '', uc: '', oc: '' });
+      renderWeapons();
+      saveState();
+    }
+
     function removeWeaponRow(idx) {
       state.weapons.splice(idx, 1);
       renderWeapons();
       saveState();
     }
 
-    function computeSkillTotal(sk) {
-      const rankNum = parseSignedNumber(sk.rank);
-      const attrMod = getAttributeModNumeric(sk.attr || 'SIL');
-      if (rankNum === null) {
-        return { display: '—', numeric: attrMod };
+    function parseSignedNumber(val) {
+      const cleaned = String(val ?? '').trim().replace(',', '.').replace(/^\+/, '');
+      if (!cleaned) return null;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function computeSkillTotal(skill) {
+      const rankNum = parseSignedNumber(skill.rank);
+      const attrObj = state.attributes[skill.attr] || { value: '', mod: '' };
+      let modNum = calcAttributeModFromValue(attrObj.value);
+      if (modNum === null) {
+        modNum = parseSignedNumber(attrObj.mod);
       }
-      const total = rankNum + attrMod;
-      return { display: String(total), numeric: total };
+
+      if (rankNum === null && modNum === null) return { display: '—', numeric: null };
+      const sum = (rankNum || 0) + (modNum || 0);
+      return { display: String(sum), numeric: sum };
     }
 
     function renderSkills() {
       const grid = document.getElementById('skills-grid');
-      if (!grid) return;
       grid.innerHTML = state.skills.map((sk, idx) => {
-        const attrOpts = ATTRIBUTE_DEFS.map(a => `<option value="${a.key}" ${(sk.attr || 'SIL') === a.key ? 'selected' : ''}>${a.key}</option>`).join('');
-        const totalInfo = computeSkillTotal(sk);
+        const total = computeSkillTotal(sk);
         return `
-          <div class="flex items-center gap-1 bg-parchmentDark/90 border border-borderWarm/80 rounded-lg px-1.5 py-1">
-            <input type="text" value="${escapeHTML(sk.name)}" placeholder="Dovednost..."
+          <div class="flex items-center gap-1 bg-parchmentDark border border-borderWarm rounded-lg px-1.5 py-1">
+            <input type="text" placeholder="Dovednost ${idx + 1}" value="${escapeHTML(sk.name)}"
               oninput="updateSkill(${idx}, 'name', this.value)"
-              class="flex-1 min-w-0 px-1.5 py-0.5 rounded bg-obsidian border border-borderWarm/70 focus:border-gold focus:outline-none text-xs text-inkLight" />
-            <select aria-label="Atribut dovednosti" onchange="updateSkill(${idx}, 'attr', this.value)"
-              class="px-1 py-0.5 rounded bg-obsidian border border-borderWarm/70 focus:border-gold focus:outline-none text-[10px] font-semibold text-goldBright">
-              ${attrOpts}
+              class="flex-1 min-w-0 px-1.5 py-0.5 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight" />
+            <select onchange="updateSkill(${idx}, 'attr', this.value)"
+              class="px-1 py-0.5 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-[11px] text-inkLight shrink-0">
+              ${attrOptionsHTML(sk.attr)}
             </select>
-            <input type="text" value="${escapeHTML(sk.rank)}" placeholder="—" aria-label="Hodnota dovednosti"
+            <input type="text" placeholder="0" value="${escapeHTML(sk.rank)}" title="Stupeň / hodnota dovednosti"
               oninput="updateSkill(${idx}, 'rank', this.value)"
-              class="w-10 px-1 py-0.5 rounded bg-obsidian border border-borderWarm/70 focus:border-gold focus:outline-none text-xs font-bold text-center text-inkLight" />
-            <span class="text-[10px] text-inkMuted">=</span>
-            <span id="skill-total-${idx}" title="Výsledek (hodnota dovednosti + oprava atributu)" class="w-9 px-1 py-0.5 rounded bg-obsidian border border-gold/40 text-xs font-bold text-center text-goldBright">${escapeHTML(totalInfo.display)}</span>
-            <button type="button" onclick="removeSkillRow(${idx})" title="Smazat" class="text-inkMuted hover:text-red-400 text-xs font-bold px-0.5 cursor-pointer no-print">&times;</button>
+              class="w-10 px-1 py-0.5 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-center font-semibold text-inkLight shrink-0" />
+            <div class="w-11 px-1 py-0.5 rounded bg-obsidian/90 border border-gold/40 text-center shrink-0" title="Celkový bonus = hodnota dovednosti + oprava atributu">
+              <span id="skill-total-${idx}" class="text-xs font-bold text-goldBright">${escapeHTML(total.display)}</span>
+            </div>
+            <button type="button" onclick="removeSkillRow(${idx})" class="w-6 h-6 rounded bg-crimson/20 hover:bg-crimson/40 text-red-300 text-xs shrink-0 cursor-pointer no-print">&times;</button>
           </div>
         `;
       }).join('');
-    }
-
-    function addSkillRow() {
-      state.skills.push({ id: uid(), name: '', rank: '', attr: 'SIL' });
-      renderSkills();
-      saveState();
     }
 
     function updateSkill(idx, field, val) {
       if (!state.skills[idx]) return;
       state.skills[idx][field] = val;
       if (field === 'rank' || field === 'attr') {
-        const el = document.getElementById(`skill-total-${idx}`);
-        if (el) el.textContent = computeSkillTotal(state.skills[idx]).display;
+        const totalEl = document.getElementById(`skill-total-${idx}`);
+        if (totalEl) totalEl.textContent = computeSkillTotal(state.skills[idx]).display;
       }
+      saveState();
+    }
+
+    function addSkillRow() {
+      state.skills.push({ id: uid(), name: '', rank: '', attr: 'SIL' });
+      renderSkills();
       saveState();
     }
 
@@ -3428,9 +3799,15 @@
       const label = document.getElementById('toggle-add-form-label');
       if (!form) return;
       const isHidden = form.classList.contains('hidden');
-      form.classList.toggle('hidden', !isHidden);
-      if (label) {
-        label.textContent = isHidden ? '− Skrýt formulář přidání' : '+ Přidat nový předmět do báglu';
+      if (isHidden) {
+        form.classList.remove('hidden');
+        form.classList.add('grid');
+        if (label) label.textContent = 'Skrýt formulář přidání';
+        document.getElementById('new-item-name')?.focus();
+      } else {
+        form.classList.add('hidden');
+        form.classList.remove('grid');
+        if (label) label.textContent = '+ Přidat nový předmět do báglu';
       }
     }
 
@@ -3438,19 +3815,17 @@
       inventoryFilter = filterKey;
       document.querySelectorAll('.inv-filter-btn').forEach(btn => {
         const active = btn.dataset.filter === filterKey;
-        btn.className = `inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] border transition shrink-0 cursor-pointer ${
-          active
-            ? 'bg-gold text-obsidian border-goldBright font-bold shadow'
-            : 'bg-parchmentDark text-inkMuted hover:text-inkLight border-borderWarm font-medium'
-        }`;
+        btn.className = active
+          ? 'inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-gold bg-parchmentCard text-goldBright transition shrink-0 cursor-pointer'
+          : 'inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border border-borderWarm bg-obsidian/70 hover:bg-parchmentDark text-inkMuted hover:text-inkLight transition shrink-0 cursor-pointer';
       });
       renderInventory();
     }
 
     function setInventorySearch(val) {
-      inventorySearch = val || '';
+      inventorySearch = val;
       const clearBtn = document.getElementById('inv-search-clear');
-      if (clearBtn) clearBtn.classList.toggle('hidden', !inventorySearch.trim());
+      if (clearBtn) clearBtn.classList.toggle('hidden', !val);
       renderInventory();
     }
 
@@ -3468,91 +3843,139 @@
       const iconSelect = document.getElementById('new-item-icon');
       const hintEl = document.getElementById('new-item-weight-hint');
 
-      const name = (nameInput?.value || '').trim();
+      const name = nameInput.value.trim();
       if (!name) return;
 
-      const qty = (qtyInput?.value || '').trim() || '1 ks';
-      const chosenIcon = iconSelect?.value || 'auto';
-      const meta = detectItemMeta(name, chosenIcon);
-
-      let weightVal = '';
-      const rawWeight = (weightInput?.value || '').trim().replace(',', '.');
-      if (rawWeight !== '' && Number.isFinite(parseFloat(rawWeight)) && parseFloat(rawWeight) >= 0) {
-        weightVal = String(parseFloat(rawWeight));
-      } else {
+      const meta = detectItemMeta(name, iconSelect.value);
+      let finalWeight = weightInput.value.trim();
+      if (finalWeight === '') {
         const est = estimateItemWeightKg(name);
-        weightVal = est.weight !== null ? String(est.weight) : '0.5';
+        if (est.weight !== null) finalWeight = String(est.weight);
       }
 
       state.inventory.push({
         id: uid(),
         name,
-        qty,
-        weight: weightVal,
+        qty: qtyInput.value.trim() || '1 ks',
+        weight: finalWeight,
+        note: '',
         icon: meta.icon,
-        equipped: false,
         fill: meta.isFillable ? 100 : null,
-        note: ''
+        equipped: false
       });
 
-      if (nameInput) nameInput.value = '';
-      if (qtyInput) qtyInput.value = '';
-      if (weightInput) weightInput.value = '';
-      if (hintEl) hintEl.textContent = '';
-      if (iconSelect) iconSelect.value = 'auto';
+      nameInput.value = '';
+      qtyInput.value = '';
+      weightInput.value = '';
+      iconSelect.value = 'auto';
       newItemWeightManuallyEdited = false;
+      if (hintEl) hintEl.textContent = '';
 
       renderInventory();
+      renderPaperDoll();
       saveState();
-      showToast(`Přidáno do báglu: ${name} (${formatWeightNumber(parseFloat(weightVal) || 0)} kg/ks)`);
+      showToast(`Přidáno do báglu: ${name}`, 'success');
     }
 
-    function openEquipAssignModal(itemIndex) {
-      const item = state.inventory[itemIndex];
-      if (!item) return;
-      pendingEquipItemIndex = itemIndex;
-      const modal = document.getElementById('equip-assign-modal');
-      const titleEl = document.getElementById('equip-assign-title');
-      if (titleEl) titleEl.textContent = item.name || 'Předmět';
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+    function updateInventoryItem(idx, field, val) {
+      if (!state.inventory[idx]) return;
+      state.inventory[idx][field] = val;
+      if (field === 'name') {
+        const meta = detectItemMeta(val, 'auto', state.inventory[idx].icon);
+        state.inventory[idx].icon = meta.icon;
+        if (meta.isFillable && typeof state.inventory[idx].fill !== 'number') {
+          state.inventory[idx].fill = 100;
+        }
       }
+      renderInventory();
+      renderPaperDoll();
+      saveState();
+    }
+
+    function removeInventoryItem(idx) {
+      if (!state.inventory[idx]) return;
+      const removed = state.inventory.splice(idx, 1)[0];
+      if (activeModalItemIndex === idx) closeItemModal();
+      renderInventory();
+      renderPaperDoll();
+      saveState();
+      showToast(`Vyhozeno z báglu: ${removed.name}`, 'info');
+    }
+
+    function toggleEquipItem(idx) {
+      const item = state.inventory[idx];
+      if (!item) return;
+
+      if (item.equipped) {
+        item.equipped = false;
+        renderInventory();
+        renderPaperDoll();
+        if (activeModalItemIndex === idx) syncModalContent(idx);
+        saveState();
+        return;
+      }
+
+      const meta = detectItemMeta(item.name, item.icon);
+      if (meta.equipSlot) {
+        state.inventory.forEach((other, i) => {
+          if (i !== idx && other.equipped) {
+            const otherMeta = detectItemMeta(other.name, other.icon);
+            if (otherMeta.equipSlot === meta.equipSlot) other.equipped = false;
+          }
+        });
+      }
+      item.equipped = true;
+
+      renderInventory();
+      renderPaperDoll();
+      if (activeModalItemIndex === idx) syncModalContent(idx);
+      saveState();
+
+      openEquipAssignModal(idx);
+    }
+
+    function openEquipAssignModal(idx) {
+      const item = state.inventory[idx];
+      if (!item) return;
+      pendingEquipItemIndex = idx;
+      const titleEl = document.getElementById('equip-assign-title');
+      if (titleEl) titleEl.textContent = item.name;
+      const modal = document.getElementById('equip-assign-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function closeEquipAssignModal() {
       pendingEquipItemIndex = null;
       const modal = document.getElementById('equip-assign-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function applyEquippedAssignment(targetType) {
-      const idx = pendingEquipItemIndex;
-      closeEquipAssignModal();
-      if (idx === null || !state.inventory[idx]) return;
-      const item = state.inventory[idx];
-      const itemName = item.name || 'Předmět';
+      const item = state.inventory[pendingEquipItemIndex];
+      if (!item) {
+        closeEquipAssignModal();
+        return;
+      }
 
       if (targetType === 'armor') {
-        state.character.armorName = itemName;
-        const el = document.querySelector('[data-char="armorName"]');
-        if (el) el.value = itemName;
-        showToast(`Přiřazeno jako Zbroj: ${itemName}`);
+        state.character.armorName = item.name;
+        const input = document.querySelector('[data-char="armorName"]');
+        if (input) input.value = item.name;
+        showToast(`Nasazeno jako Zbroj: ${item.name}`, 'success');
       } else if (targetType === 'shield') {
-        state.character.shieldName = itemName;
-        const el = document.querySelector('[data-char="shieldName"]');
-        if (el) el.value = itemName;
-        showToast(`Přiřazeno jako Štít: ${itemName}`);
+        state.character.shieldName = item.name;
+        const input = document.querySelector('[data-char="shieldName"]');
+        if (input) input.value = item.name;
+        showToast(`Nasazeno jako Štít: ${item.name}`, 'success');
       } else if (targetType === 'weapon') {
-        const lower = normalizeText(itemName);
-        const defaultAttr = matchesKeywordFuzzy(lower, ['luk', 'kuse', 'prak', 'ostep', 'dyka', 'rapir', 'harpuna']) ? 'OBR' : 'SIL';
+        const meta = detectItemMeta(item.name, item.icon);
+        const attr = meta.equipSlot === 'ranged' ? 'OBR' : 'SIL';
         state.weapons.push({
           id: uid(),
-          name: itemName,
-          attr: defaultAttr,
+          name: item.name,
+          attr,
           attack: '',
           damage: '',
           defense: '',
@@ -3560,121 +3983,95 @@
           oc: ''
         });
         renderWeapons();
-        showToast(`Přidáno do Zbraní: ${itemName}`);
+        showToast(`Přidáno do Zbraní: ${item.name}`, 'success');
       }
+
       saveState();
+      closeEquipAssignModal();
     }
 
-    function openItemModal(index) {
-      const item = state.inventory[index];
+    function openItemModal(idx) {
+      const item = state.inventory[idx];
       if (!item) return;
-      activeModalItemIndex = index;
-
-      const meta = detectItemMeta(item.name, item.icon, item.icon);
-      item.icon = meta.icon;
-
+      activeModalItemIndex = idx;
+      syncModalContent(idx);
       const modal = document.getElementById('item-detail-modal');
-      const heading = document.getElementById('modal-item-heading');
-      const nameInput = document.getElementById('modal-item-name');
-      const qtyInput = document.getElementById('modal-item-qty');
-      const weightInput = document.getElementById('modal-item-weight');
-      const iconSelect = document.getElementById('modal-item-icon');
-      const noteInput = document.getElementById('modal-item-note');
-      const fillSection = document.getElementById('modal-fill-section');
-      const fillSlider = document.getElementById('modal-item-fill');
-      const equipBtn = document.getElementById('modal-equip-btn');
-
-      if (heading) heading.textContent = item.name || 'Předmět';
-      if (nameInput) nameInput.value = item.name || '';
-      if (qtyInput) qtyInput.value = item.qty || '';
-      if (weightInput) {
-        const wNum = computeItemTotalWeight(item) / Math.max(0.0001, parseItemQuantityMultiplier(item.qty) || 1);
-        weightInput.value = item.weight !== undefined && String(item.weight).trim() !== ''
-          ? item.weight
-          : String(Math.round(wNum * 100) / 100);
-      }
-      if (iconSelect) iconSelect.value = item.icon;
-      if (noteInput) noteInput.value = item.note || '';
-
-      if (meta.isFillable) {
-        if (typeof item.fill !== 'number') item.fill = 100;
-        fillSection?.classList.remove('hidden');
-        if (fillSlider) fillSlider.value = String(item.fill);
-        updateModalFillLabel(item.fill);
-      } else {
-        fillSection?.classList.add('hidden');
-      }
-
-      if (equipBtn) {
-        equipBtn.textContent = item.equipped ? 'Sundat z postavy' : 'Nasadit na postavu';
-      }
-
-      refreshModalIconPreview(item);
-      refreshModalTotalWeight(item);
-
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function closeItemModal() {
       activeModalItemIndex = null;
       const modal = document.getElementById('item-detail-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-      renderInventory();
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
-    function refreshModalIconPreview(item) {
-      const preview = document.getElementById('modal-item-icon-preview');
-      if (preview) {
-        preview.innerHTML = getItemIconSVG(item.icon, 'w-9 h-9', item.fill);
-      }
-    }
+    function syncModalContent(idx) {
+      const item = state.inventory[idx];
+      if (!item) return;
+      const meta = detectItemMeta(item.name, item.icon);
+      const fillVal = typeof item.fill === 'number' ? item.fill : 100;
 
-    function refreshModalTotalWeight(item) {
-      const el = document.getElementById('modal-item-total-weight');
-      if (el) {
-        el.textContent = `${formatWeightNumber(computeItemTotalWeight(item))} kg`;
-      }
-    }
+      document.getElementById('modal-item-icon-preview').innerHTML = getItemIconSVG(meta.icon, 'w-8 h-8', meta.isFillable ? fillVal : null);
+      document.getElementById('modal-item-heading').textContent = item.name || 'Bez názvu';
+      document.getElementById('modal-item-name').value = item.name || '';
+      document.getElementById('modal-item-qty').value = item.qty || '1 ks';
+      document.getElementById('modal-item-weight').value = item.weight ?? '';
+      document.getElementById('modal-item-icon').value = item.icon || 'bag';
+      document.getElementById('modal-item-note').value = item.note || '';
 
-    function updateModalFillLabel(val) {
-      const lbl = document.getElementById('modal-item-fill-label');
-      if (lbl) lbl.textContent = `${val}%`;
+      const totalW = computeItemTotalWeight(item);
+      document.getElementById('modal-item-total-weight').textContent = `${formatWeightNumber(totalW)} kg`;
+
+      const fillSection = document.getElementById('modal-fill-section');
+      if (meta.isFillable) {
+        fillSection.classList.remove('hidden');
+        document.getElementById('modal-item-fill').value = fillVal;
+        document.getElementById('modal-item-fill-label').textContent = `${fillVal}%`;
+      } else {
+        fillSection.classList.add('hidden');
+      }
+
+      const equipBtn = document.getElementById('modal-equip-btn');
+      if (item.equipped) {
+        equipBtn.textContent = 'Sundat z postavy';
+        equipBtn.className = 'min-h-[40px] px-3 py-2 rounded-xl bg-gold text-obsidian font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer';
+      } else {
+        equipBtn.textContent = 'Nasadit na postavu';
+        equipBtn.className = 'min-h-[40px] px-3 py-2 rounded-xl bg-parchmentCard hover:bg-borderWarm/80 border border-gold/50 text-xs font-semibold text-goldBright flex items-center justify-center gap-1.5 transition cursor-pointer';
+      }
     }
 
     function handleModalItemFieldChange(field, val) {
       if (activeModalItemIndex === null) return;
       const item = state.inventory[activeModalItemIndex];
       if (!item) return;
-
+      item[field] = val;
       if (field === 'name') {
-        item.name = val;
-        const heading = document.getElementById('modal-item-heading');
-        if (heading) heading.textContent = val || 'Předmět';
-        const iconSelect = document.getElementById('modal-item-icon');
-        if (!iconSelect || iconSelect.value === 'auto') {
-          const detected = detectItemMeta(val, 'auto', item.icon);
-          item.icon = detected.icon;
-          if (detected.isFillable && typeof item.fill !== 'number') item.fill = 100;
-          const fillSection = document.getElementById('modal-fill-section');
-          if (fillSection) fillSection.classList.toggle('hidden', !detected.isFillable);
-          refreshModalIconPreview(item);
-        }
-      } else if (field === 'qty') {
-        item.qty = val;
-      } else if (field === 'weight') {
-        item.weight = val;
-      } else if (field === 'note') {
-        item.note = val;
+        document.getElementById('modal-item-heading').textContent = val || 'Bez názvu';
       }
+      const totalW = computeItemTotalWeight(item);
+      document.getElementById('modal-item-total-weight').textContent = `${formatWeightNumber(totalW)} kg`;
+      renderInventory();
+      renderPaperDoll();
+      saveState();
+    }
 
-      refreshModalTotalWeight(item);
-      syncEncumbranceUI();
+    function changeModalItemCount(delta) {
+      if (activeModalItemIndex === null) return;
+      const item = state.inventory[activeModalItemIndex];
+      if (!item) return;
+      const currentCount = Math.max(0, Math.round(parseItemQuantityMultiplier(item.qty)));
+      const nextCount = Math.max(0, currentCount + delta);
+      const currentStr = String(item.qty || '').trim();
+      const unitMatch = currentStr.match(/^\d+(?:[.,]\d+)?\s*(.*)$/);
+      const suffix = unitMatch && unitMatch[1] ? ` ${unitMatch[1].trim()}` : ' ks';
+      item.qty = `${nextCount}${suffix}`;
+      document.getElementById('modal-item-qty').value = item.qty;
+      const totalW = computeItemTotalWeight(item);
+      document.getElementById('modal-item-total-weight').textContent = `${formatWeightNumber(totalW)} kg`;
+      renderInventory();
       saveState();
     }
 
@@ -3685,34 +4082,27 @@
       const est = estimateItemWeightKg(item.name);
       if (est.weight !== null) {
         item.weight = String(est.weight);
-        const weightInput = document.getElementById('modal-item-weight');
-        if (weightInput) weightInput.value = item.weight;
-        refreshModalTotalWeight(item);
-        syncEncumbranceUI();
+        document.getElementById('modal-item-weight').value = item.weight;
+        const totalW = computeItemTotalWeight(item);
+        document.getElementById('modal-item-total-weight').textContent = `${formatWeightNumber(totalW)} kg`;
+        renderInventory();
         saveState();
-        showToast(`Odhadnuto: ${formatWeightNumber(est.weight)} kg/ks (${est.reason})`);
+        showToast(`Odhadnuto: ${formatWeightNumber(est.weight)} kg (${est.reason})`);
       }
     }
 
-    function handleModalItemIconChange(newIcon) {
+    function handleModalItemIconChange(iconVal) {
       if (activeModalItemIndex === null) return;
       const item = state.inventory[activeModalItemIndex];
       if (!item) return;
-
-      const meta = detectItemMeta(item.name, newIcon, item.icon);
+      const meta = detectItemMeta(item.name, iconVal);
       item.icon = meta.icon;
       if (meta.isFillable && typeof item.fill !== 'number') {
         item.fill = 100;
       }
-      const fillSection = document.getElementById('modal-fill-section');
-      const fillSlider = document.getElementById('modal-item-fill');
-      if (fillSection) fillSection.classList.toggle('hidden', !meta.isFillable);
-      if (meta.isFillable && fillSlider) {
-        fillSlider.value = String(item.fill ?? 100);
-        updateModalFillLabel(item.fill ?? 100);
-      }
-
-      refreshModalIconPreview(item);
+      syncModalContent(activeModalItemIndex);
+      renderInventory();
+      renderPaperDoll();
       saveState();
     }
 
@@ -3722,447 +4112,447 @@
       if (!item) return;
       const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
       item.fill = num;
-      updateModalFillLabel(num);
-      refreshModalIconPreview(item);
-      saveState();
-    }
-
-    function changeModalItemCount(delta) {
-      if (activeModalItemIndex === null) return;
-      const item = state.inventory[activeModalItemIndex];
-      if (!item) return;
-      const raw = String(item.qty || '').trim();
-      const match = raw.match(/^(\d+)(.*)$/);
-      if (match) {
-        const nextNum = Math.max(0, parseInt(match[1], 10) + delta);
-        const suffix = match[2] || ' ks';
-        item.qty = `${nextNum}${suffix}`;
-      } else {
-        const nextNum = Math.max(0, 1 + delta);
-        item.qty = `${nextNum} ks`;
-      }
-      const qtyInput = document.getElementById('modal-item-qty');
-      if (qtyInput) qtyInput.value = item.qty;
-      refreshModalTotalWeight(item);
-      syncEncumbranceUI();
+      document.getElementById('modal-item-fill-label').textContent = `${num}%`;
+      const meta = detectItemMeta(item.name, item.icon);
+      document.getElementById('modal-item-icon-preview').innerHTML = getItemIconSVG(meta.icon, 'w-8 h-8', num);
+      renderInventory();
       saveState();
     }
 
     function toggleEquipInModal() {
       if (activeModalItemIndex === null) return;
-      const idx = activeModalItemIndex;
-      const item = state.inventory[idx];
-      if (!item) return;
-      const willEquip = !item.equipped;
-      item.equipped = willEquip;
-      const equipBtn = document.getElementById('modal-equip-btn');
-      if (equipBtn) {
-        equipBtn.textContent = item.equipped ? 'Sundat z postavy' : 'Nasadit na postavu';
-      }
-      renderPaperDoll();
-      saveState();
-      if (willEquip) {
-        closeItemModal();
-        openEquipAssignModal(idx);
-      }
+      toggleEquipItem(activeModalItemIndex);
     }
 
     function removeItemInModal() {
       if (activeModalItemIndex === null) return;
-      const idx = activeModalItemIndex;
-      const removed = state.inventory[idx];
-      state.inventory.splice(idx, 1);
-      closeItemModal();
-      saveState();
-      if (removed) showToast(`Vyhozeno z báglu: ${removed.name}`);
+      removeInventoryItem(activeModalItemIndex);
     }
 
-    function moveInventoryItem(fromIndex, toIndex) {
-      if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0 || fromIndex >= state.inventory.length || toIndex >= state.inventory.length) return;
-      const [moved] = state.inventory.splice(fromIndex, 1);
-      state.inventory.splice(toIndex, 0, moved);
+    function reorderInventoryItems(fromIdx, toIdx) {
+      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return;
+      if (fromIdx >= state.inventory.length || toIdx >= state.inventory.length) return;
+      const [moved] = state.inventory.splice(fromIdx, 1);
+      state.inventory.splice(toIdx, 0, moved);
       renderInventory();
       saveState();
     }
 
+    function canDragReorderInventory() {
+      return inventoryFilter === 'all' && !inventorySearch.trim();
+    }
+
     let dragState = {
       active: false,
-      pointerType: null,
       fromIndex: null,
       overIndex: null,
+      ghostEl: null,
+      holdTimer: null,
       startX: 0,
       startY: 0,
-      moved: false,
-      longPressTimer: null,
-      ghostEl: null
+      suppressNextClick: false
     };
 
-    function createDragGhost(item, x, y) {
-      removeDragGhost();
-      const ghost = document.createElement('div');
+    function bindInventoryDragEvents() {
+      const tiles = document.querySelectorAll('#inventory-list .inv-tile');
+      tiles.forEach(tile => {
+        tile.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          if (e.target.closest('button, input, select, textarea')) return;
+
+          const idx = parseInt(tile.dataset.invIdx, 10);
+          if (Number.isNaN(idx)) return;
+
+          dragState.startX = e.clientX;
+          dragState.startY = e.clientY;
+          dragState.fromIndex = idx;
+
+          if (!canDragReorderInventory()) return;
+
+          clearTimeout(dragState.holdTimer);
+          dragState.holdTimer = setTimeout(() => {
+            startTileDrag(tile, idx, e.clientX, e.clientY);
+          }, 260);
+        });
+
+        tile.addEventListener('click', (e) => {
+          if (dragState.suppressNextClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragState.suppressNextClick = false;
+            return;
+          }
+          if (e.target.closest('button')) return;
+          const idx = parseInt(tile.dataset.invIdx, 10);
+          if (!Number.isNaN(idx)) openItemModal(idx);
+        });
+      });
+    }
+
+    function startTileDrag(tile, idx, clientX, clientY) {
+      dragState.active = true;
+      dragState.suppressNextClick = true;
+      tile.classList.add('is-dragging');
+
+      const ghost = tile.cloneNode(true);
       ghost.id = 'drag-ghost';
-      ghost.className = 'w-24 rounded-xl bg-parchmentCard border-2 border-goldBright p-2 flex flex-col items-center text-center text-inkLight';
-      ghost.style.left = `${x}px`;
-      ghost.style.top = `${y}px`;
-      ghost.innerHTML = `
-        ${getItemIconSVG(item.icon, 'w-9 h-9', item.fill)}
-        <span class="text-[11px] font-semibold truncate w-full mt-1">${escapeHTML(item.name)}</span>
-        <span class="text-[10px] text-goldBright">${escapeHTML(item.qty || '')}</span>
-      `;
+      ghost.style.width = `${tile.offsetWidth}px`;
+      ghost.style.height = `${tile.offsetHeight}px`;
+      ghost.style.left = `${clientX}px`;
+      ghost.style.top = `${clientY}px`;
       document.body.appendChild(ghost);
       dragState.ghostEl = ghost;
     }
 
-    function moveDragGhost(x, y) {
-      if (dragState.ghostEl) {
-        dragState.ghostEl.style.left = `${x}px`;
-        dragState.ghostEl.style.top = `${y}px`;
+    window.addEventListener('pointermove', (e) => {
+      if (dragState.holdTimer && !dragState.active) {
+        const dx = Math.abs(e.clientX - dragState.startX);
+        const dy = Math.abs(e.clientY - dragState.startY);
+        if (dx > 8 || dy > 8) {
+          clearTimeout(dragState.holdTimer);
+          dragState.holdTimer = null;
+        }
       }
-    }
 
-    function removeDragGhost() {
+      if (!dragState.active) return;
+      e.preventDefault();
+
+      if (dragState.ghostEl) {
+        dragState.ghostEl.style.left = `${e.clientX}px`;
+        dragState.ghostEl.style.top = `${e.clientY}px`;
+      }
+
+      const elUnder = document.elementFromPoint(e.clientX, e.clientY);
+      const targetTile = elUnder ? elUnder.closest('.inv-tile') : null;
+      document.querySelectorAll('#inventory-list .inv-tile').forEach(t => t.classList.remove('drag-over'));
+
+      if (targetTile) {
+        const targetIdx = parseInt(targetTile.dataset.invIdx, 10);
+        if (!Number.isNaN(targetIdx) && targetIdx !== dragState.fromIndex) {
+          targetTile.classList.add('drag-over');
+          dragState.overIndex = targetIdx;
+        } else {
+          dragState.overIndex = null;
+        }
+      } else {
+        dragState.overIndex = null;
+      }
+    }, { passive: false });
+
+    function finishTileDrag() {
+      clearTimeout(dragState.holdTimer);
+      dragState.holdTimer = null;
+
+      if (!dragState.active) return;
+
+      const fromIdx = dragState.fromIndex;
+      const toIdx = dragState.overIndex;
+
       if (dragState.ghostEl) {
         dragState.ghostEl.remove();
         dragState.ghostEl = null;
       }
-      document.querySelectorAll('.inv-tile.drag-over').forEach(el => el.classList.remove('drag-over'));
-      document.querySelectorAll('.inv-tile.is-dragging').forEach(el => el.classList.remove('is-dragging'));
-    }
 
-    function startVisualDrag(index, clientX, clientY) {
-      const item = state.inventory[index];
-      if (!item) return;
-      dragState.active = true;
-      dragState.fromIndex = index;
-      dragState.overIndex = index;
-      const tile = document.querySelector(`.inv-tile[data-inv-index="${index}"]`);
-      if (tile) tile.classList.add('is-dragging');
-      createDragGhost(item, clientX, clientY);
-    }
+      document.querySelectorAll('#inventory-list .inv-tile').forEach(t => {
+        t.classList.remove('is-dragging', 'drag-over');
+      });
 
-    function updateDragOverTile(clientX, clientY) {
-      const target = document.elementFromPoint(clientX, clientY);
-      const tile = target ? target.closest('.inv-tile[data-inv-index]') : null;
-      document.querySelectorAll('.inv-tile.drag-over').forEach(el => el.classList.remove('drag-over'));
-      if (tile) {
-        const idx = parseInt(tile.dataset.invIndex, 10);
-        if (!Number.isNaN(idx)) {
-          dragState.overIndex = idx;
-          if (idx !== dragState.fromIndex) tile.classList.add('drag-over');
-        }
-      }
-    }
-
-    function finishDragAndDrop() {
-      clearTimeout(dragState.longPressTimer);
-      const wasActive = dragState.active;
-      const wasMoved = dragState.moved;
-      const fromIdx = dragState.fromIndex;
-      const toIdx = dragState.overIndex;
-
-      removeDragGhost();
       dragState.active = false;
-      dragState.pointerType = null;
       dragState.fromIndex = null;
       dragState.overIndex = null;
-      dragState.longPressTimer = null;
 
-      if (wasActive && fromIdx !== null && toIdx !== null && fromIdx !== toIdx) {
-        moveInventoryItem(fromIdx, toIdx);
+      if (fromIdx !== null && toIdx !== null && fromIdx !== toIdx) {
+        reorderInventoryItems(fromIdx, toIdx);
       }
-      setTimeout(() => { dragState.moved = false; }, 50);
-      return wasMoved;
+
+      setTimeout(() => {
+        dragState.suppressNextClick = false;
+      }, 60);
     }
 
-    function bindTilePointerEvents(tile, index) {
-      tile.addEventListener('pointerdown', (e) => {
-        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-        dragState.pointerType = e.pointerType;
-        dragState.startX = e.clientX;
-        dragState.startY = e.clientY;
-        dragState.moved = false;
-        dragState.fromIndex = index;
-
-        if (e.pointerType === 'touch') {
-          dragState.longPressTimer = setTimeout(() => {
-            dragState.moved = true;
-            startVisualDrag(index, dragState.startX, dragState.startY);
-            if (navigator.vibrate) navigator.vibrate(25);
-          }, 260);
-        } else {
-          dragState.longPressTimer = setTimeout(() => {
-            if (!dragState.active && dragState.fromIndex === index) {
-              dragState.moved = true;
-              startVisualDrag(index, dragState.startX, dragState.startY);
-            }
-          }, 130);
-        }
-      });
-
-      tile.addEventListener('click', () => {
-        if (dragState.moved) return;
-        openItemModal(index);
-      });
-    }
-
-    document.addEventListener('pointermove', (e) => {
-      if (!dragState.active && dragState.fromIndex !== null) {
-        const dx = Math.abs(e.clientX - dragState.startX);
-        const dy = Math.abs(e.clientY - dragState.startY);
-        if (dragState.pointerType === 'touch') {
-          if (dx > 12 || dy > 12) clearTimeout(dragState.longPressTimer);
-        } else if (dx > 5 || dy > 5) {
-          clearTimeout(dragState.longPressTimer);
-          dragState.moved = true;
-          startVisualDrag(dragState.fromIndex, e.clientX, e.clientY);
-        }
-      }
-      if (dragState.active) {
-        if (dragState.pointerType === 'touch') e.preventDefault();
-        moveDragGhost(e.clientX, e.clientY);
-        updateDragOverTile(e.clientX, e.clientY);
-      }
-    }, { passive: false });
-
-    document.addEventListener('pointerup', () => {
-      if (dragState.active || dragState.longPressTimer) {
-        finishDragAndDrop();
-      }
-    });
-
-    document.addEventListener('pointercancel', () => {
-      if (dragState.active || dragState.longPressTimer) {
-        finishDragAndDrop();
-      }
-    });
+    window.addEventListener('pointerup', finishTileDrag);
+    window.addEventListener('pointercancel', finishTileDrag);
 
     function renderInventory() {
       const list = document.getElementById('inventory-list');
-      const countBadge = document.getElementById('inv-count-badge');
-      if (!list) return;
-
-      const totalItems = state.inventory.length;
-      if (countBadge) countBadge.textContent = `${totalItems} ks`;
-
       syncEncumbranceUI();
 
-      if (!totalItems) {
-        list.innerHTML = `
-          <div class="col-span-full text-center py-8 px-4 rounded-xl bg-obsidian/50 border border-dashed border-borderWarm text-inkMuted text-xs sm:text-sm">
-            Sidův bágl je zatím prázdný. Přidejte první předmět výše.
-          </div>
-        `;
-        renderPaperDoll();
+      const countBadge = document.getElementById('inv-count-badge');
+      if (countBadge) countBadge.textContent = `${state.inventory.length} ks`;
+
+      const dragHint = document.getElementById('inv-drag-hint');
+      if (dragHint) {
+        dragHint.textContent = canDragReorderInventory()
+          ? 'Klepnutím na kartičku upravíte položku. Podržením prstu (nebo myší) ji přesunete na jiné místo.'
+          : 'Řazení přetažením je dostupné při zobrazení „Vše“ bez aktivního vyhledávání.';
+      }
+
+      const searchNorm = normalizeText(inventorySearch);
+      const filteredEntries = state.inventory
+        .map((item, idx) => ({ item, idx, meta: detectItemMeta(item.name, item.icon) }))
+        .filter(({ item, meta }) => {
+          if (inventoryFilter === 'equipped' && !item.equipped) return false;
+          if (inventoryFilter === 'combat' && meta.category !== 'combat') return false;
+          if (inventoryFilter === 'consumable' && meta.category !== 'consumable') return false;
+          if (inventoryFilter === 'gear' && meta.category !== 'gear') return false;
+          if (searchNorm) {
+            const hay = normalizeText(`${item.name} ${item.note || ''}`);
+            if (!hay.includes(searchNorm)) return false;
+          }
+          return true;
+        });
+
+      if (!state.inventory.length) {
+        list.className = 'block';
+        list.innerHTML = `<p class="text-xs sm:text-sm text-inkMuted italic text-center py-6 bg-obsidian/40 rounded-xl border border-dashed border-borderWarm">Bágl je prázdný. Přidej první položku výše.</p>`;
         return;
       }
 
-      const q = normalizeText(inventorySearch);
-      const filteredIndices = [];
-      state.inventory.forEach((item, idx) => {
-        const meta = detectItemMeta(item.name, item.icon, item.icon);
-        if (inventoryFilter === 'equipped' && !item.equipped) return;
-        if (inventoryFilter === 'combat' && meta.category !== 'combat') return;
-        if (inventoryFilter === 'consumable' && meta.category !== 'consumable') return;
-        if (inventoryFilter === 'gear' && meta.category !== 'gear') return;
-
-        if (q) {
-          const hay = normalizeText(`${item.name} ${item.qty} ${item.note || ''}`);
-          if (!hay.includes(q)) return;
-        }
-        filteredIndices.push(idx);
-      });
-
-      if (!filteredIndices.length) {
-        list.innerHTML = `
-          <div class="col-span-full text-center py-6 px-4 rounded-xl bg-obsidian/50 border border-dashed border-borderWarm text-inkMuted text-xs sm:text-sm">
-            Žádný předmět neodpovídá zvolenému filtru nebo hledání.
-          </div>
-        `;
-        renderPaperDoll();
+      if (!filteredEntries.length) {
+        list.className = 'block';
+        list.innerHTML = `<p class="text-xs sm:text-sm text-inkMuted italic text-center py-6 bg-obsidian/40 rounded-xl border border-dashed border-borderWarm">Žádný předmět neodpovídá zvolenému filtru.</p>`;
         return;
       }
 
-      list.innerHTML = filteredIndices.map((idx) => {
-        const item = state.inventory[idx];
-        const meta = detectItemMeta(item.name, item.icon, item.icon);
-        item.icon = meta.icon;
-
-        const itemWeight = computeItemTotalWeight(item);
-        const weightLabel = itemWeight > 0 ? `${formatWeightNumber(itemWeight)} kg` : '';
+      list.className = 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5 sm:gap-2.5';
+      list.innerHTML = filteredEntries.map(({ item, idx, meta }) => {
+        const fillVal = typeof item.fill === 'number' ? item.fill : 100;
+        const totalItemKg = computeItemTotalWeight(item);
+        const weightLabel = totalItemKg > 0 ? `${formatWeightNumber(totalItemKg)} kg` : '';
 
         return `
-          <div data-inv-index="${idx}"
-            class="inv-tile group relative rounded-xl p-2 sm:p-2.5 border flex flex-col items-center text-center cursor-pointer shadow-sm ${
-              item.equipped
-                ? 'bg-parchmentCard border-gold/80 ring-1 ring-gold/30'
-                : 'bg-parchmentDark/90 hover:bg-parchmentCard border-borderWarm hover:border-gold/50'
-            }">
-            ${item.equipped ? '<span class="w-1.5 h-1.5 rounded-full bg-goldBright absolute top-1.5 right-1.5" title="Nasazeno"></span>' : ''}
-            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-obsidian/90 border border-borderWarm/80 flex items-center justify-center mb-1">
-              ${getItemIconSVG(item.icon, 'w-8 h-8 sm:w-9 sm:h-9', item.fill)}
+          <div data-inv-idx="${idx}"
+            class="inv-tile relative group rounded-xl border ${item.equipped ? 'border-gold bg-parchmentCard shadow-[0_0_12px_rgba(212,163,72,0.18)]' : 'border-borderWarm bg-parchmentDark hover:border-gold/50'} p-2 flex flex-col items-center text-center cursor-pointer min-h-[108px] sm:min-h-[118px] justify-between">
+
+            <button type="button" onclick="event.stopPropagation(); toggleEquipItem(${idx})" title="${item.equipped ? 'Sundat' : 'Nasadit'}"
+              class="no-print absolute top-1 left-1 w-6 h-6 rounded-lg border text-[10px] font-bold flex items-center justify-center transition cursor-pointer ${item.equipped ? 'bg-gold text-obsidian border-gold shadow-sm' : 'bg-obsidian/80 text-inkMuted hover:text-goldBright border-borderWarm/80'}">
+              ${item.equipped ? '&#9733;' : '&#9734;'}
+            </button>
+
+            ${weightLabel ? `
+              <span class="absolute top-1 right-1 px-1.5 py-0.5 rounded-md bg-obsidian/85 border border-borderWarm/80 text-[9px] font-semibold text-inkMuted leading-none">
+                ${weightLabel}
+              </span>
+            ` : ''}
+
+            <div class="mt-3 mb-1 w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-obsidian/90 border border-borderWarm/80 flex items-center justify-center shrink-0">
+              ${getItemIconSVG(meta.icon, 'w-8 h-8 sm:w-9 sm:h-9', meta.isFillable ? fillVal : null)}
             </div>
-            <div class="font-semibold text-[11px] sm:text-xs text-inkLight leading-tight line-clamp-2 w-full">${escapeHTML(item.name)}</div>
-            <div class="text-[10px] text-inkMuted truncate w-full mt-0.5">${escapeHTML(item.qty || '')}</div>
-            ${weightLabel ? `<div class="text-[9px] text-gold/90 font-medium mt-0.5">${escapeHTML(weightLabel)}</div>` : ''}
-            ${meta.isFillable && typeof item.fill === 'number' ? `
+
+            <div class="w-full min-w-0">
+              <div class="text-[11px] sm:text-xs font-semibold text-inkLight leading-tight line-clamp-2 break-words" title="${escapeHTML(item.name)}">
+                ${escapeHTML(item.name)}
+              </div>
+              <div class="mt-0.5 flex items-center justify-center gap-1 text-[10px] text-inkMuted">
+                <span>${escapeHTML(item.qty)}</span>
+                ${meta.isFillable ? `<span class="text-sky-300 font-semibold">&bull; ${fillVal}%</span>` : ''}
+              </div>
+            </div>
+
+            ${meta.isFillable ? `
               <div class="w-full h-1 bg-obsidian rounded-full overflow-hidden mt-1 border border-borderWarm/50">
-                <div class="h-full bg-sky-400" style="width:${item.fill}%"></div>
+                <div class="h-full bg-sky-400" style="width: ${fillVal}%"></div>
               </div>
             ` : ''}
           </div>
         `;
       }).join('');
 
-      list.querySelectorAll('.inv-tile[data-inv-index]').forEach(tile => {
-        const idx = parseInt(tile.dataset.invIndex, 10);
-        if (!Number.isNaN(idx)) bindTilePointerEvents(tile, idx);
-      });
-
-      renderPaperDoll();
+      bindInventoryDragEvents();
     }
 
     function renderPaperDoll() {
-      const slotMap = {
-        head: 'doll-head',
-        cloak: 'doll-cloak',
-        armor: 'doll-armor',
-        gloves: 'doll-gloves',
-        pants: 'doll-pants',
-        boots: 'doll-boots',
-        melee: 'doll-melee',
-        ranged: 'doll-ranged',
-        shield: 'doll-shield',
-        quiver: 'doll-quiver'
-      };
-
+      const slots = ['head', 'cloak', 'armor', 'gloves', 'pants', 'boots', 'shield', 'melee', 'ranged', 'quiver'];
       const activeSlots = new Set();
-      const equippedItems = [];
+      const equippedNames = [];
 
       state.inventory.forEach(item => {
         if (!item.equipped) return;
-        equippedItems.push(item.name);
-        const meta = detectItemMeta(item.name, item.icon, item.icon);
+        equippedNames.push(item.name);
+        const meta = detectItemMeta(item.name, item.icon);
         if (meta.equipSlot) activeSlots.add(meta.equipSlot);
       });
 
-      Object.entries(slotMap).forEach(([slot, elId]) => {
-        const g = document.getElementById(elId);
-        if (g) g.classList.toggle('hidden', !activeSlots.has(slot));
+      slots.forEach(slot => {
+        const el = document.getElementById(`doll-${slot}`);
+        if (el) el.classList.toggle('hidden', !activeSlots.has(slot));
       });
 
-      const badgesEl = document.getElementById('equipped-badges');
-      if (badgesEl) {
-        if (!equippedItems.length) {
-          badgesEl.innerHTML = '<span class="text-inkMuted italic">Zatím nic vybaveno</span>';
-        } else {
-          badgesEl.innerHTML = equippedItems.map(name => `
-            <span class="px-2 py-0.5 rounded-full bg-parchmentCard border border-gold/50 text-goldBright font-medium">${escapeHTML(name)}</span>
-          `).join('');
-        }
+      const badges = document.getElementById('equipped-badges');
+      if (!equippedNames.length) {
+        badges.innerHTML = `<span class="text-inkMuted italic">Zatím nic vybaveno</span>`;
+      } else {
+        badges.innerHTML = equippedNames.map(n =>
+          `<span class="px-1.5 py-0.5 rounded-full bg-parchmentCard border border-gold/40 text-goldBright font-medium truncate max-w-[140px]">${escapeHTML(n)}</span>`
+        ).join('');
       }
     }
 
-    function renderGrimoireSection(listKey, containerId) {
-      const container = document.getElementById(containerId);
-      if (!container) return;
-      const items = state[listKey] || [];
-      if (!items.length) {
-        container.innerHTML = `<div class="text-center py-6 px-3 rounded-xl bg-obsidian/40 border border-dashed border-borderWarm text-inkMuted text-xs">Zatím žádné záznamy.</div>`;
+    function spendManaFromEntry(listKey, idx) {
+      const entry = state[listKey] && state[listKey][idx];
+      if (!entry) return;
+
+      const label = listKey === 'spells' ? 'seslání kouzla' : 'použití schopnosti';
+      const entryTitle = (entry.name || '').trim() || (listKey === 'spells' ? 'Kouzlo' : 'Schopnost');
+
+      const costRaw = String(entry.cost ?? '').trim().replace(',', '.');
+      if (!costRaw) {
+        showToast(`Zadej cenu v DS pro ${label} (${entryTitle}).`, 'warn');
         return;
       }
+
+      const cost = Number(costRaw);
+      if (!Number.isFinite(cost) || cost <= 0) {
+        showToast('Cena v DS musí být kladné číslo.', 'warn');
+        return;
+      }
+
+      const currentManaRaw = String(state.character.manaCurrent ?? '').trim().replace(',', '.');
+      if (!currentManaRaw) {
+        showToast('Nejdříve vyplň aktuální Duševní sílu v Přehledu postavy.', 'warn');
+        return;
+      }
+
+      const currentMana = Number(currentManaRaw);
+      if (!Number.isFinite(currentMana)) {
+        showToast('Aktuální Duševní síla nemá platnou číselnou hodnotu.', 'warn');
+        return;
+      }
+
+      if (cost > currentMana) {
+        showToast(`Nedostatek DS! Potřebuješ ${cost} DS, ale máš jen ${currentMana} DS.`, 'warn');
+        return;
+      }
+
+      const remaining = Math.round((currentMana - cost) * 100) / 100;
+      state.character.manaCurrent = String(remaining);
+
+      const manaInput = document.querySelector('[data-char="manaCurrent"]');
+      if (manaInput) manaInput.value = state.character.manaCurrent;
+
+      saveState();
+      showToast(`${entryTitle}: odečteno ${cost} DS (zbývá ${remaining} DS).`, 'success');
+    }
+
+    function renderEntries(listKey, containerId, accentClass) {
+      const container = document.getElementById(containerId);
+      const items = state[listKey] || [];
+      const hasManaCost = listKey === 'spells' || listKey === 'abilities';
+
+      if (!items.length) {
+        container.innerHTML = `<p class="text-xs text-inkMuted italic text-center py-4 bg-obsidian/40 rounded-lg border border-dashed border-borderWarm">Zatím prázdné.</p>`;
+        return;
+      }
+
       container.innerHTML = items.map((entry, idx) => `
-        <div class="bg-parchmentDark border border-borderWarm rounded-xl p-2.5 space-y-1.5 print-break-avoid">
-          <div class="flex items-center gap-1.5">
-            <input type="text" value="${escapeHTML(entry.title)}" placeholder="Název..."
-              oninput="updateEntry('${listKey}', ${idx}, 'title', this.value)"
-              class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm font-semibold text-inkLight" />
-            ${listKey !== 'notes' ? `<label class="flex items-center gap-1 text-[10px] text-sky-300 whitespace-nowrap" title="Spotřeba many / duševní síly"><span>Mana/DS</span><input type="number" min="0" step="1" value="${escapeHTML(entry.manaCost ?? '')}" placeholder="0" oninput="updateEntry('${listKey}', ${idx}, 'manaCost', this.value)" class="w-12 px-1 py-1 rounded bg-obsidian border border-sky-900/70 text-center text-xs text-sky-200" /></label>` : ''}
-            <button type="button" onclick="removeEntry('${listKey}', ${idx})" title="Smazat" class="min-w-[30px] min-h-[30px] rounded-lg bg-obsidian hover:bg-crimson/40 border border-borderWarm text-inkMuted hover:text-red-200 flex items-center justify-center text-sm font-bold cursor-pointer no-print">&times;</button>
+        <div class="bg-parchmentDark border border-borderWarm rounded-lg p-2 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input type="text" placeholder="Název..." value="${escapeHTML(entry.name)}"
+              oninput="updateEntry('${listKey}', ${idx}, 'name', this.value)"
+              class="flex-1 min-w-[120px] px-2 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs font-semibold ${accentClass}" />
+            ${hasManaCost ? `
+              <div class="flex items-center gap-1 bg-obsidian border border-sky-500/40 rounded px-1.5 py-0.5 shrink-0" title="Cena v Duševní síle (DS)">
+                <span class="text-[10px] font-bold text-sky-300 uppercase">DS</span>
+                <input type="number" min="0" step="1" placeholder="0" value="${escapeHTML(entry.cost ?? '')}"
+                  oninput="updateEntry('${listKey}', ${idx}, 'cost', this.value)"
+                  class="w-11 bg-transparent text-center text-xs font-bold text-sky-200 focus:outline-none" />
+              </div>
+              <button type="button" onclick="spendManaFromEntry('${listKey}', ${idx})"
+                title="Odečíst zadanou cenu z aktuální Duševní síly"
+                class="min-h-[28px] px-2 py-1 rounded bg-sky-950/90 hover:bg-sky-800/80 border border-sky-400/50 text-[11px] font-semibold text-sky-200 transition cursor-pointer shrink-0 no-print">
+                Odečíst
+              </button>
+            ` : ''}
+            <button type="button" onclick="removeEntry('${listKey}', ${idx})" class="w-7 h-7 rounded bg-crimson/20 hover:bg-crimson/40 text-red-300 text-xs shrink-0 cursor-pointer no-print">&times;</button>
           </div>
-          <textarea rows="2" placeholder="Popis, seslání, dosah nebo poznámka..."
-            oninput="updateEntry('${listKey}', ${idx}, 'desc', this.value)"
-            class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight resize-y">${escapeHTML(entry.desc)}</textarea>
-          ${listKey !== 'notes' ? `<div class="flex items-center justify-between gap-2"><span class="text-[10px] text-inkMuted">Aktuální mana / DS: <b class="text-sky-300">${escapeHTML(state.character.manaCurrent || '—')}</b></span><button type="button" onclick="spendMana('${listKey}', ${idx})" class="px-2.5 py-1 rounded-lg bg-sky-950/70 hover:bg-sky-900 border border-sky-700/70 text-[10px] font-semibold text-sky-200 no-print">Odečíst ${escapeHTML(entry.manaCost || '0')}</button></div>` : ''}
+          <textarea rows="2" placeholder="Popis / poznámky..."
+            oninput="updateEntry('${listKey}', ${idx}, 'desc', this.value); autoResizeTextarea(this)"
+            class="auto-expand-textarea w-full px-2 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight leading-relaxed">${escapeHTML(entry.desc)}</textarea>
         </div>
       `).join('');
+
+      container.querySelectorAll('textarea.auto-expand-textarea').forEach(el => autoResizeTextarea(el));
     }
 
     function addEntry(listKey) {
-      if (!Array.isArray(state[listKey])) state[listKey] = [];
-      state[listKey].push({ id: uid(), title: '', desc: '', manaCost: '' });
-      const map = { spells: 'spells-list', abilities: 'abilities-list', notes: 'notes-list' };
-      renderGrimoireSection(listKey, map[listKey]);
+      const entry = (listKey === 'spells' || listKey === 'abilities')
+        ? { id: uid(), name: '', cost: '', desc: '' }
+        : { id: uid(), name: '', desc: '' };
+      state[listKey].push(entry);
+      renderAllEntries();
       saveState();
     }
 
     function updateEntry(listKey, idx, field, val) {
-      if (!state[listKey]?.[idx]) return;
+      if (!state[listKey][idx]) return;
       state[listKey][idx][field] = val;
       saveState();
     }
 
-    function spendMana(listKey, idx) {
-      const entry = state[listKey]?.[idx];
-      if (!entry) return;
-      const current = parseSignedNumber(state.character.manaCurrent);
-      const cost = parseSignedNumber(entry.manaCost);
-      if (current === null) {
-        showToast('Nejdřív vyplň aktuální manu / duševní sílu v přehledu postavy.', 'error');
-        return;
-      }
-      if (cost === null || cost <= 0) {
-        showToast('U této položky nejdřív nastav spotřebu many / DS.', 'error');
-        return;
-      }
-      if (cost > current) {
-        showToast('Nedostatek many / duševní síly. Kouzlo nebylo odečteno.', 'error');
-        return;
-      }
-      state.character.manaCurrent = String(Math.max(0, current - cost));
-      const manaInput = document.querySelector('[data-char="manaCurrent"]');
-      if (manaInput) manaInput.value = state.character.manaCurrent;
-      renderGrimoireSection(listKey, listKey === 'spells' ? 'spells-list' : 'abilities-list');
+    function removeEntry(listKey, idx) {
+      state[listKey].splice(idx, 1);
+      renderAllEntries();
       saveState();
-      showToast(`Odečteno ${cost} many / DS. Zbývá ${state.character.manaCurrent}.`);
     }
 
-    function removeEntry(listKey, idx) {
-      if (!state[listKey]) return;
-      state[listKey].splice(idx, 1);
-      const map = { spells: 'spells-list', abilities: 'abilities-list', notes: 'notes-list' };
-      renderGrimoireSection(listKey, map[listKey]);
-      saveState();
+    function renderAllEntries() {
+      renderEntries('spells', 'spells-list', 'text-sky-300');
+      renderEntries('abilities', 'abilities-list', 'text-goldBright');
+      renderEntries('notes', 'notes-list', 'text-emerald-300');
+    }
+
+    function getReputationLabel(val) {
+      const v = Number(val);
+      if (v <= -60) return { text: 'Úhlavní nepřítel', color: 'text-red-400' };
+      if (v <= -20) return { text: 'Nepřátelský', color: 'text-orange-400' };
+      if (v < 20) return { text: 'Neutrální', color: 'text-inkMuted' };
+      if (v < 60) return { text: 'Přátelský', color: 'text-emerald-400' };
+      return { text: 'Oddaný spojenec', color: 'text-goldBright' };
     }
 
     function renderReputation() {
       const container = document.getElementById('reputation-list');
-      if (!container) return;
-      const items = state.reputation || [];
-      if (!items.length) {
-        container.innerHTML = `<div class="col-span-full text-center py-6 px-4 rounded-xl bg-obsidian/40 border border-dashed border-borderWarm text-inkMuted text-xs sm:text-sm">Zatím žádné záznamy o reputaci či vztazích.</div>`;
+      if (!state.reputation.length) {
+        container.className = 'block';
+        container.innerHTML = `<p class="text-xs text-inkMuted italic text-center py-6 bg-obsidian/40 rounded-lg border border-dashed border-borderWarm">Zatím žádné vztahy ani frakce.</p>`;
         return;
       }
-
-      container.innerHTML = items.map((rel, idx) => `
-        <div class="bg-parchmentDark border border-borderWarm rounded-xl p-2.5 space-y-2 print-break-avoid">
-          <div class="flex items-center gap-2">
-            <input type="text" value="${escapeHTML(rel.name)}" placeholder="Jméno postavy, cechu nebo města..."
-              oninput="updateReputation(${idx}, 'name', this.value)"
-              class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm font-semibold text-inkLight" />
-            <input type="text" value="${escapeHTML(rel.standing)}" placeholder="Vztah / stav"
-              oninput="updateReputation(${idx}, 'standing', this.value)"
-              class="w-28 sm:w-32 px-2 py-1 rounded-lg bg-obsidian border border-gold/40 focus:border-gold focus:outline-none text-xs font-bold text-center text-goldBright" />
-            <button type="button" onclick="removeReputationRow(${idx})" title="Smazat" class="min-w-[30px] min-h-[30px] rounded-lg bg-obsidian hover:bg-crimson/40 border border-borderWarm text-inkMuted hover:text-red-200 flex items-center justify-center text-sm font-bold cursor-pointer no-print">&times;</button>
+      container.className = 'grid grid-cols-1 md:grid-cols-2 gap-2.5';
+      container.innerHTML = state.reputation.map((rep, idx) => {
+        const val = typeof rep.value === 'number' ? rep.value : 0;
+        const status = getReputationLabel(val);
+        return `
+          <div class="bg-parchmentDark border border-borderWarm rounded-lg p-2.5 space-y-2">
+            <div class="flex items-center gap-1.5">
+              <input type="text" placeholder="Jméno postavy / frakce / města" value="${escapeHTML(rep.name)}"
+                oninput="updateReputation(${idx}, 'name', this.value)"
+                class="flex-1 px-2 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs font-semibold text-inkLight" />
+              <button type="button" onclick="removeReputationRow(${idx})" class="w-7 h-7 rounded bg-crimson/20 hover:bg-crimson/40 text-red-300 text-xs shrink-0 cursor-pointer no-print">&times;</button>
+            </div>
+            <div class="bg-obsidian border border-borderWarm rounded-lg p-2 space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-semibold ${status.color}" id="rep-label-${idx}">${status.text}</span>
+                <span class="font-bold text-inkLight" id="rep-val-${idx}">${val > 0 ? '+' + val : val}</span>
+              </div>
+              <input type="range" min="-100" max="100" step="5" value="${val}"
+                oninput="updateReputation(${idx}, 'value', Number(this.value))"
+                class="w-full fluid-slider" />
+              <div class="flex justify-between text-[9px] text-inkMuted">
+                <span>-100</span>
+                <span>0</span>
+                <span>+100</span>
+              </div>
+            </div>
+            <input type="text" placeholder="Poznámka ke vztahu..." value="${escapeHTML(rep.note)}"
+              oninput="updateReputation(${idx}, 'note', this.value)"
+              class="w-full px-2 py-1 rounded bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight" />
           </div>
-          <textarea rows="2" placeholder="Historie setkání, dluhy, závazky..."
-            oninput="updateReputation(${idx}, 'note', this.value)"
-            class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight resize-y">${escapeHTML(rel.note)}</textarea>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function addReputationRow() {
-      state.reputation.push({ id: uid(), name: '', standing: '', note: '' });
+      state.reputation.push({ id: uid(), name: '', value: 0, note: '' });
       renderReputation();
       saveState();
     }
@@ -4170,6 +4560,16 @@
     function updateReputation(idx, field, val) {
       if (!state.reputation[idx]) return;
       state.reputation[idx][field] = val;
+      if (field === 'value') {
+        const status = getReputationLabel(val);
+        const lbl = document.getElementById(`rep-label-${idx}`);
+        const num = document.getElementById(`rep-val-${idx}`);
+        if (lbl) {
+          lbl.textContent = status.text;
+          lbl.className = `font-semibold ${status.color}`;
+        }
+        if (num) num.textContent = val > 0 ? `+${val}` : `${val}`;
+      }
       saveState();
     }
 
@@ -4180,33 +4580,27 @@
     }
 
     function exportJSON() {
-      try {
-        const safeName = (state.character.name || 'postava').trim().toLowerCase().replace(/[^a-z0-9áčďéěíňóřšťúůýž_-]+/gi, '_');
-        const dataStr = JSON.stringify(state, null, 2);
-        const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `draci-hlidka-${safeName || 'siduv-bagl'}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Export JSON byl úspěšně stažen.');
-      } catch (err) {
-        console.error(err);
-        showToast('Nepodařilo se exportovat JSON.', 'error');
-      }
+      const charName = (state.character.name || 'postava').trim().replace(/\s+/g, '_').toLowerCase();
+      const filename = `draci_hlidka_${charName || 'denik'}.json`;
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Exportováno jako ${filename}`, 'success');
     }
 
     function importJSON(event) {
-      const file = event.target.files?.[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (!parsed || typeof parsed !== 'object') throw new Error('Neplatný formát JSON');
           const base = createEmptyState();
           state = {
             ...base,
@@ -4223,60 +4617,56 @@
           };
           saveState();
           renderAll();
-          showToast('Postava a inventář byly úspěšně nahrány.');
+          showToast('Postava byla úspěšně nahrána!', 'success');
         } catch (err) {
           console.error(err);
-          showToast('Soubor JSON není platný nebo je poškozený.', 'error');
-        } finally {
-          event.target.value = '';
+          showToast('Neplatný soubor JSON.', 'warn');
         }
+        event.target.value = '';
       };
-      reader.readAsText(file, 'utf-8');
+      reader.readAsText(file);
     }
 
     function openResetModal() {
       const modal = document.getElementById('reset-modal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function closeResetModal() {
       const modal = document.getElementById('reset-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function confirmResetAll() {
-      state = createEmptyState();
       localStorage.removeItem(STORAGE_KEY);
+      state = createEmptyState();
       saveState();
-      closeResetModal();
       renderAll();
-      showToast('Všechna data byla vymazána do prázdného stavu.');
+      closeResetModal();
+      showToast('Všechna data byla vymazána do prázdného stavu.', 'info');
     }
 
     function renderAll() {
       populateIconSelects();
       bindCharacterInputs();
       renderAttributes();
+      syncZoDisplay();
       renderWeapons();
       renderSkills();
-      setInventoryFilter(inventoryFilter);
-      renderGrimoireSection('spells', 'spells-list');
-      renderGrimoireSection('abilities', 'abilities-list');
-      renderGrimoireSection('notes', 'notes-list');
+      renderInventory();
+      renderPaperDoll();
+      renderAllEntries();
       renderReputation();
+      setInventoryFilter(inventoryFilter);
       switchTab(state.activeTab || 'overview');
+      requestAnimationFrame(() => autoResizeAllGrimoireTextareas());
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       initMobileViewportLock();
       renderAll();
-      saveState();
     });
   </script>
 </body>
