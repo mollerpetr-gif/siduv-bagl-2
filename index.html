@@ -683,7 +683,7 @@
           <form id="add-item-form" onsubmit="handleAddItem(event)" class="hidden sm:grid grid-cols-12 gap-2 items-end bg-parchmentDark p-2.5 rounded-xl border border-borderWarm">
             <div class="col-span-12 sm:col-span-4">
               <label class="block text-[11px] text-inkMuted mb-0.5">Název předmětu</label>
-              <input type="text" id="new-item-name" placeholder="Např. Ohnivý meč, Runa ohně, Batoh..."
+              <input type="text" id="new-item-name" placeholder="Např. sedmička vína, léčivý lektvar, borůvky..."
                 oninput="handleNewItemNameInput(this.value)"
                 class="w-full px-2.5 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-inkLight" required />
             </div>
@@ -720,11 +720,11 @@
 
         <div class="no-print space-y-2 mb-2.5">
           <div class="flex flex-col sm:flex-row gap-1.5">
-            <div class="relative flex-1">
-              <input type="text" id="inv-search-input" placeholder="Hledat v báglu..."
+            <div class="relative flex-1 rounded-xl border border-dashed border-borderWarm/60 bg-leather/70 focus-within:bg-parchmentCard/60 focus-within:border-gold/50 transition">
+              <input type="text" id="inv-search-input" placeholder="Filtrovat obsah báglu (sedmička vína, léčivý lektvar, borůvky)..."
                 oninput="setInventorySearch(this.value)"
-                class="w-full pl-8 pr-7 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight" />
-              <svg class="w-4 h-4 text-inkMuted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                class="w-full pl-8 pr-7 py-1.5 rounded-xl bg-transparent focus:outline-none text-xs sm:text-sm text-inkLight placeholder:text-inkMuted/70" />
+              <svg class="w-3.5 h-3.5 text-inkMuted/75 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
               </svg>
               <button type="button" id="inv-search-clear" onclick="clearInventorySearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-inkMuted hover:text-inkLight text-sm px-1 cursor-pointer">&times;</button>
@@ -962,7 +962,6 @@
     const ICON_OPTIONS = [
       { value: 'auto', label: 'Auto ikona' },
       ...RANDOM_POUCH_VARIANTS.map(v => ({ value: v.key, label: v.label })),
-      // Nádoby & přeprava
       { value: 'pouch_bag', label: 'Taška' },
       { value: 'satchel', label: 'Brašna' },
       { value: 'backpack', label: 'Batoh' },
@@ -973,7 +972,6 @@
       { value: 'statue', label: 'Socha' },
       { value: 'painting', label: 'Obraz' },
       { value: 'key', label: 'Klíč' },
-      // Magické runy podle živlů
       { value: 'rune_fire', label: 'Runa – oheň' },
       { value: 'rune_water', label: 'Runa – voda / led' },
       { value: 'rune_earth', label: 'Runa – země' },
@@ -982,19 +980,16 @@
       { value: 'rune_death', label: 'Runa – smrt / stín' },
       { value: 'rune_lightning', label: 'Runa – blesk' },
       { value: 'rune_generic', label: 'Runa – obecná' },
-      // Zbroje
       { value: 'armor_leather', label: 'Zbroj – kožená' },
       { value: 'armor_iron', label: 'Zbroj – železná / plátová' },
       { value: 'armor_magic', label: 'Zbroj – magická' },
       { value: 'armor', label: 'Zbroj (obecná)' },
-      // Magická roucha podle živlů
       { value: 'robe_fire', label: 'Roucho – oheň' },
       { value: 'robe_water', label: 'Roucho – voda / led' },
       { value: 'robe_earth', label: 'Roucho – země' },
       { value: 'robe_air', label: 'Roucho – vzduch' },
       { value: 'robe_shadow', label: 'Roucho – temné / stín' },
       { value: 'robe_magic', label: 'Roucho – magické' },
-      // Meče a dýky
       { value: 'sword_fire', label: 'Meč – ohnivý' },
       { value: 'sword_ice', label: 'Meč – ledový' },
       { value: 'sword_poison', label: 'Meč – jedovatý' },
@@ -1005,7 +1000,6 @@
       { value: 'dagger_poison', label: 'Dýka – jedovatá' },
       { value: 'dagger_epic', label: 'Dýka – epická' },
       { value: 'dagger', label: 'Dýka (obecná)' },
-      // Ostatní výbava & předměty
       { value: 'torch', label: 'Pochodeň' },
       { value: 'candle', label: 'Svíčka' },
       { value: 'flint', label: 'Křesadlo' },
@@ -1222,9 +1216,6 @@
       }
     }
 
-    // =========================================================
-    // PRAVIDLA DRACI HLIDKY: OPRAVY, ZIVOTY, ZO, UC & OC
-    // =========================================================
     function calcAttributeModFromValue(rawVal) {
       const cleaned = String(rawVal ?? '').trim().replace(',', '.');
       if (!cleaned) return null;
@@ -1329,9 +1320,6 @@
       });
     }
 
-    // =========================================================
-    // ZAMEK ZOOMU & KOTVENI SPODNI LISTY NA MOBILU
-    // =========================================================
     function initMobileViewportLock() {
       document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
       document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
@@ -1379,9 +1367,6 @@
       }
     }
 
-    // =========================================================
-    // ODHAD VAHY PREDMETU (KG)
-    // =========================================================
     const ITEM_WEIGHT_DICTIONARY = [
       { keywords: ['zelezna zasoba', 'zasoba jidla', 'bojova zasoba', 'cestovni zasoba', 'proviant', 'davky jidla'], weight: 0.4, label: 'železná zásoba / suchar' },
       { keywords: ['suchar'], weight: 0.1, label: 'suchar' },
@@ -1445,37 +1430,37 @@
 
     function parseExplicitVolumeOrWeightFromName(rawName) {
       const normalized = (rawName || '').toLowerCase().replace(',', '.');
-      const literMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*(?:l|litr|litry|litru)\b/i);
+      const literMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*(?:l|litr|litry|litru)/i);
       if (literMatch) {
         const liters = parseFloat(literMatch[1]);
         if (Number.isFinite(liters) && liters > 0) {
-          const isHeavyVessel = /\b(sud|barelu|barel|kanystr|demizon|džbán|dzban|kotlik|kotlík|hrnec)\b/i.test(normalized);
+          const isHeavyVessel = /(sud|barelu|barel|kanystr|demizon|džbán|dzban|kotlik|kotlík|hrnec)/i.test(normalized);
           const kg = liters + (isHeavyVessel ? Math.min(2.5, liters * 0.15) : 0.15);
           return { weight: Math.round(kg * 100) / 100, reason: `objem ${liters} l` };
         }
       }
-      const mlMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*ml\b/i);
+      const mlMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*ml/i);
       if (mlMatch) {
         const ml = parseFloat(mlMatch[1]);
         if (Number.isFinite(ml) && ml > 0) {
           return { weight: Math.round((ml / 1000 + 0.1) * 100) / 100, reason: `objem ${ml} ml` };
         }
       }
-      const kgMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*kg\b/i);
+      const kgMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*kg/i);
       if (kgMatch) {
         const kg = parseFloat(kgMatch[1]);
         if (Number.isFinite(kg) && kg >= 0) {
           return { weight: Math.round(kg * 100) / 100, reason: `v názvu ${kg} kg` };
         }
       }
-      const dkgMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*dkg\b/i);
+      const dkgMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*dkg/i);
       if (dkgMatch) {
         const dkg = parseFloat(dkgMatch[1]);
         if (Number.isFinite(dkg) && dkg >= 0) {
           return { weight: Math.round((dkg / 100) * 100) / 100, reason: `v názvu ${dkg} dkg` };
         }
       }
-      const gMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*g\b/i);
+      const gMatch = normalized.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*g/i);
       if (gMatch) {
         const g = parseFloat(gMatch[1]);
         if (Number.isFinite(g) && g >= 0) {
@@ -1538,7 +1523,7 @@
     function parseItemQuantityMultiplier(qtyStr) {
       if (!qtyStr) return 1;
       const str = String(qtyStr).trim().replace(',', '.');
-      const pcsMatch = str.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*(?:ks|x|×|kus[ůy]?)\b/i);
+      const pcsMatch = str.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*(?:ks|x|×|kus[ůy]?)/i);
       if (pcsMatch) return Math.max(0, parseFloat(pcsMatch[1]) || 1);
       const prefixMult = str.match(/^(\d+(?:\.\d+)?)\s*[x×]/i);
       if (prefixMult) return Math.max(0, parseFloat(prefixMult[1]) || 1);
@@ -1549,9 +1534,9 @@
     function parseLegacyWeightFromQty(qtyStr) {
       if (!qtyStr) return 0;
       const str = String(qtyStr).trim().replace(',', '.');
-      const kgMatch = str.match(/(\d+(?:\.\d+)?)\s*kg\b/i);
+      const kgMatch = str.match(/(\d+(?:\.\d+)?)\s*kg/i);
       if (kgMatch) return parseFloat(kgMatch[1]) || 0;
-      const gMatch = str.match(/(\d+(?:\.\d+)?)\s*g\b/i);
+      const gMatch = str.match(/(\d+(?:\.\d+)?)\s*g/i);
       if (gMatch) return (parseFloat(gMatch[1]) || 0) / 1000;
       return 0;
     }
@@ -1651,7 +1636,7 @@
     }
 
     function normalizeText(str) {
-      return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      return (str || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
     }
 
     function levenshtein(a, b) {
@@ -1684,9 +1669,6 @@
       return false;
     }
 
-    // =========================================================
-    // ROZPOZNAVANI ITEMU PODLE NAZVU
-    // =========================================================
     function detectItemMeta(name, chosenIcon, fallbackIcon = null) {
       const n = normalizeText(name);
       const hasExplicitIcon = chosenIcon && chosenIcon !== 'auto';
@@ -1695,7 +1677,6 @@
         : (fallbackIcon && fallbackIcon !== 'bag' ? fallbackIcon : getRandomPouchIconKey());
 
       if (!hasExplicitIcon) {
-        // Magické runy podle živlů
         if (matchesKeywordFuzzy(n, ['runa', 'runy'])) {
           if (matchesKeywordFuzzy(n, ['ohn', 'ogen', 'plamen'])) icon = 'rune_fire';
           else if (matchesKeywordFuzzy(n, ['vod', 'led', 'mraz'])) icon = 'rune_water';
@@ -1706,7 +1687,6 @@
           else if (matchesKeywordFuzzy(n, ['blesk', 'hrom', 'elektrik'])) icon = 'rune_lightning';
           else icon = 'rune_generic';
         }
-        // Magická roucha podle živlů
         else if (matchesKeywordFuzzy(n, ['roucho', 'habitu', 'habit'])) {
           if (matchesKeywordFuzzy(n, ['ohn', 'ogen', 'plamen'])) icon = 'robe_fire';
           else if (matchesKeywordFuzzy(n, ['vod', 'led', 'mraz'])) icon = 'robe_water';
@@ -1715,14 +1695,12 @@
           else if (matchesKeywordFuzzy(n, ['temn', 'stin', 'cern', 'nekro', 'smrt'])) icon = 'robe_shadow';
           else icon = 'robe_magic';
         }
-        // Zbroje (kožené, železné, magické)
         else if (matchesKeywordFuzzy(n, ['zbroj', 'kyrys', 'krouzkova', 'platova', 'brneni'])) {
           if (matchesKeywordFuzzy(n, ['magic', 'kouzel', 'mystic', 'acar', 'runov', 'epick'])) icon = 'armor_magic';
           else if (matchesKeywordFuzzy(n, ['kozen', 'kuze', 'prosit'])) icon = 'armor_leather';
           else if (matchesKeywordFuzzy(n, ['zelez', 'ocel', 'platov', 'krouzkov', 'kovov'])) icon = 'armor_iron';
           else icon = 'armor_iron';
         }
-        // Dýky (ohnivé, ledové, jedovaté, epické, obecné)
         else if (matchesKeywordFuzzy(n, ['dyka', 'dyky', 'nuz', 'noze', 'stilet'])) {
           if (matchesKeywordFuzzy(n, ['ohniv', 'ogen', 'plamen'])) icon = 'dagger_fire';
           else if (matchesKeywordFuzzy(n, ['ledov', 'mraz', 'led'])) icon = 'dagger_ice';
@@ -1730,7 +1708,6 @@
           else if (matchesKeywordFuzzy(n, ['epick', 'legend', 'mytick', 'unikat'])) icon = 'dagger_epic';
           else icon = 'dagger';
         }
-        // Meče (ohnivé, ledové, jedovaté, epické, obecné)
         else if (matchesKeywordFuzzy(n, ['mec', 'mece', 'savle', 'tesak', 'kord', 'rapir'])) {
           if (matchesKeywordFuzzy(n, ['ohniv', 'ogen', 'plamen'])) icon = 'sword_fire';
           else if (matchesKeywordFuzzy(n, ['ledov', 'mraz', 'led'])) icon = 'sword_ice';
@@ -1738,7 +1715,6 @@
           else if (matchesKeywordFuzzy(n, ['epick', 'legend', 'mytick', 'unikat'])) icon = 'sword_epic';
           else icon = 'sword';
         }
-        // Zuby, kly, pavučina, netopýří křídla, paroží & nádoby s obsahem
         else if (matchesKeywordFuzzy(n, ['vlci zub', 'zub vlka'])) icon = 'wolf_tooth';
         else if (matchesKeywordFuzzy(n, ['kanci kel', 'kel kance', 'divocaci kel'])) icon = 'boar_tusk';
         else if (matchesKeywordFuzzy(n, ['mamuti kel', 'kel mamuta'])) icon = 'mammoth_tusk';
@@ -1754,7 +1730,6 @@
         else if (matchesKeywordFuzzy(n, ['hrnec plny jidla', 'hrnec s jidlem', 'hrnec jidla'])) icon = 'pot_food';
         else if (matchesKeywordFuzzy(n, ['hrnec'])) icon = 'pot';
         else if (matchesKeywordFuzzy(n, ['panev', 'panvicka', 'panvicku'])) icon = 'pan';
-        // Nádoby & přeprava: taška, brašna, batoh, pytel, bedna, truhla, váza, socha, obraz, klíč
         else if (matchesKeywordFuzzy(n, ['batoh', 'ruksak'])) icon = 'backpack';
         else if (matchesKeywordFuzzy(n, ['brasna', 'brasny', 'kabelka'])) icon = 'satchel';
         else if (matchesKeywordFuzzy(n, ['taska', 'tasky'])) icon = 'pouch_bag';
@@ -1765,7 +1740,6 @@
         else if (matchesKeywordFuzzy(n, ['socha', 'sochy', 'sochou', 'bust'])) icon = 'statue';
         else if (matchesKeywordFuzzy(n, ['obraz', 'obrazy', 'malba', 'platno'])) icon = 'painting';
         else if (matchesKeywordFuzzy(n, ['klic', 'klice', 'paklic'])) icon = 'key';
-        // Šípy
         else if (matchesKeywordFuzzy(n, ['sip', 'sipy', 'sipka', 'sipky', 'strelivo'])) {
           if (matchesKeywordFuzzy(n, ['ohniv', 'ogen', 'plamen'])) icon = 'arrow_fire';
           else if (matchesKeywordFuzzy(n, ['ledov', 'mraz', 'led'])) icon = 'arrow_ice';
@@ -1774,7 +1748,6 @@
           else if (matchesKeywordFuzzy(n, ['vybusn', 'trhav', 'exploz'])) icon = 'arrow_explosive';
           else icon = 'arrows';
         }
-        // Světlo / oheň / drobná výbava
         else if (matchesKeywordFuzzy(n, ['pochoden', 'louc'])) icon = 'torch';
         else if (matchesKeywordFuzzy(n, ['svicka', 'svicky'])) icon = 'candle';
         else if (matchesKeywordFuzzy(n, ['kresadlo', 'ocilka'])) icon = 'flint';
@@ -1786,7 +1759,6 @@
         else if (matchesKeywordFuzzy(n, ['provaz', 'lano'])) icon = 'rope';
         else if (matchesKeywordFuzzy(n, ['krida'])) icon = 'chalk';
         else if (matchesKeywordFuzzy(n, ['drapy', 'drap'])) icon = 'claws';
-        // Kůže
         else if (matchesKeywordFuzzy(n, ['kuze', 'kozesina'])) {
           if (matchesKeywordFuzzy(n, ['vlk', 'vlci'])) icon = 'skin_wolf';
           else if (matchesKeywordFuzzy(n, ['medved', 'medvedi'])) icon = 'skin_bear';
@@ -1794,19 +1766,15 @@
           else if (matchesKeywordFuzzy(n, ['divocak', 'kance', 'kanec'])) icon = 'skin_boar';
           else icon = 'skin_generic';
         }
-        // Hudební nástroje
         else if (matchesKeywordFuzzy(n, ['fletna', 'pistala'])) icon = 'flute';
         else if (matchesKeywordFuzzy(n, ['loutna', 'kytara', 'harfa'])) icon = 'lute';
         else if (matchesKeywordFuzzy(n, ['buben', 'bubinek'])) icon = 'drum';
-        // Bomba / granát
         else if (matchesKeywordFuzzy(n, ['granat'])) icon = 'grenade';
         else if (matchesKeywordFuzzy(n, ['bomba', 'vybusnina', 'trhavina'])) icon = 'bomb';
-        // Bylinky & bobule
         else if (matchesKeywordFuzzy(n, ['bylinka', 'bylinky', 'leciva'])) icon = 'herb';
         else if (matchesKeywordFuzzy(n, ['maliny', 'malina'])) icon = 'raspberries';
         else if (matchesKeywordFuzzy(n, ['boruvky', 'boruvka'])) icon = 'blueberries';
         else if (matchesKeywordFuzzy(n, ['jahody', 'jahoda'])) icon = 'strawberries';
-        // Lektvary
         else if (matchesKeywordFuzzy(n, ['lektvar', 'elixir', 'odvar', 'jed', 'protijed', 'kyselina'])) {
           if (matchesKeywordFuzzy(n, ['kyselina', 'jed', 'otrav', 'zelen'])) icon = 'potion_green';
           else if (matchesKeywordFuzzy(n, ['zdrav', 'leciv', 'ranhoj', 'cerven', 'krev'])) icon = 'potion_red';
@@ -1814,10 +1782,8 @@
           else if (matchesKeywordFuzzy(n, ['modr', 'mana', 'dusev', 'special'])) icon = 'potion_blue';
           else icon = 'potion_blue';
         }
-        // Šperky
         else if (matchesKeywordFuzzy(n, ['prsten', 'prstynek'])) icon = 'ring';
         else if (matchesKeywordFuzzy(n, ['nahrdelnik', 'retezek', 'amulet', 'medailon'])) icon = 'necklace';
-        // Vnitřnosti & části těla
         else if (matchesKeywordFuzzy(n, ['vnitrnosti', 'streva', 'organy'])) icon = 'entrails';
         else if (matchesKeywordFuzzy(n, ['oci', 'oko'])) icon = 'eye';
         else if (matchesKeywordFuzzy(n, ['usi', 'ucho'])) icon = 'ear';
@@ -1826,7 +1792,6 @@
         else if (matchesKeywordFuzzy(n, ['mozek'])) icon = 'brain';
         else if (matchesKeywordFuzzy(n, ['srdce'])) icon = 'heart';
         else if (matchesKeywordFuzzy(n, ['hlava', 'lebka'])) icon = 'skull_head';
-        // Jídlo & maso & ryby
         else if (matchesKeywordFuzzy(n, ['zelezna zasoba', 'zasoba jidla', 'suchar'])) icon = 'hardtack';
         else if (matchesKeywordFuzzy(n, ['vyborne', 'vyborny', 'vyborna', 'vynikajic', 'delikates', 'lahudka', 'hostina'])) icon = 'food_exquisite';
         else if (matchesKeywordFuzzy(n, ['grilovan', 'opekan', 'pecen'])) icon = 'food_grilled';
@@ -1847,7 +1812,6 @@
         else if (matchesKeywordFuzzy(n, ['vlci maso', 'maso z vlka'])) icon = 'meat_raw_wolf';
         else if (matchesKeywordFuzzy(n, ['medvedi maso', 'maso z medveda'])) icon = 'meat_raw_bear';
         else if (matchesKeywordFuzzy(n, ['maso'])) icon = 'hardtack';
-        // Ostatní základní ikony
         else if (matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'vina', 'lahev', 'flaska', 'mech', 'korbel', 'pivo', 'rum', 'voda', 'palenka', 'sud'])) icon = 'wine';
         else if (matchesKeywordFuzzy(n, ['lucerna', 'olej', 'lampa'])) icon = 'lantern';
         else if (matchesKeywordFuzzy(n, ['toulec'])) icon = 'arrows';
@@ -1919,9 +1883,6 @@
       return { icon, isFillable, equipSlot, category };
     }
 
-    // =========================================================
-    // BAREVNE SVG ILUSTRACE
-    // =========================================================
     let svgGradSeed = 0;
     function getItemIconSVG(iconKey, sizeClass = 'w-9 h-9', fillPercent = null) {
       svgGradSeed += 1;
@@ -2004,7 +1965,6 @@
 
       const illustrations = {
         ...randomPouchIllustrations,
-        // Nádoby & přeprava
         pouch_bag: `
           <path d="M10 15H30L33 34H7L10 15Z" fill="#b45309" stroke="#fbbf24" stroke-width="1.3"/>
           <path d="M14 15V10C14 7 26 7 26 10V15" fill="none" stroke="#d97706" stroke-width="2.2"/>
@@ -2060,8 +2020,6 @@
           <line x1="28" y1="20" x2="28" y2="27" stroke="#facc15" stroke-width="2.5"/>
           <line x1="33" y1="20" x2="33" y2="26" stroke="#facc15" stroke-width="2.5"/>
         `,
-
-        // Magické runy
         rune_fire: makeRune('#451a03', '#fb923c', '#f97316', 'fire'),
         rune_water: makeRune('#0c4a6e', '#7dd3fc', '#38bdf8', 'water'),
         rune_earth: makeRune('#365314', '#bef264', '#84cc16', 'earth'),
@@ -2070,8 +2028,6 @@
         rune_death: makeRune('#2e1065', '#c084fc', '#a855f7', 'death'),
         rune_lightning: makeRune('#1e1b4b', '#fde047', '#facc15', 'lightning'),
         rune_generic: makeRune('#312e81', '#a5b4fc', '#c4b5fd', 'generic'),
-
-        // Zbroje
         armor_leather: `
           <path d="M12 6L16 9H24L28 6L34 11L31 18L29 17V33H11V17L9 18L6 11L12 6Z" fill="#92400e" stroke="#fde68a" stroke-width="1.3"/>
           <path d="M15 9L20 15L25 9" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
@@ -2091,29 +2047,22 @@
           <path d="M12 6L16 9H24L28 6L34 11L31 18L29 17V33H11V17L9 18L6 11L12 6Z" fill="#64748b" stroke="#fbbf24" stroke-width="1.3"/>
           <path d="M15 9L20 15L25 9" fill="none" stroke="#fbbf24" stroke-width="1.6"/>
         `,
-
-        // Magická roucha podle živlů
         robe_fire: makeRobe('#991b1b', '#fb923c', '#facc15'),
         robe_water: makeRobe('#0369a1', '#7dd3fc', '#bae6fd'),
         robe_earth: makeRobe('#3f6212', '#bef264', '#fde047'),
         robe_air: makeRobe('#475569', '#e2e8f0', '#38bdf8'),
         robe_shadow: makeRobe('#2e1065', '#a855f7', '#e879f9'),
         robe_magic: makeRobe('#4338ca', '#c4b5fd', '#fbbf24'),
-
-        // Meče a dýky
         sword_fire: makeSwordVariant('#f97316', '#9a3412', '#facc15', '#f97316'),
         sword_ice: makeSwordVariant('#38bdf8', '#0369a1', '#e0f2fe', '#38bdf8'),
         sword_poison: makeSwordVariant('#4ade80', '#15803d', '#a3e635', '#22c55e'),
         sword_epic: makeSwordVariant('#facc15', '#b45309', '#e879f9', '#facc15'),
         sword: makeSwordVariant('#cbd5e1', '#334155', '#eab308', null),
-
         dagger_fire: makeDaggerVariant('#f97316', '#9a3412', '#facc15', '#f97316'),
         dagger_ice: makeDaggerVariant('#38bdf8', '#0369a1', '#e0f2fe', '#38bdf8'),
         dagger_poison: makeDaggerVariant('#4ade80', '#15803d', '#a3e635', '#22c55e'),
         dagger_epic: makeDaggerVariant('#facc15', '#b45309', '#e879f9', '#facc15'),
         dagger: makeDaggerVariant('#cbd5e1', '#334155', '#eab308', null),
-
-        // Ostatní ilustrace
         torch: `
           <defs><linearGradient id="${g}_fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ea580c"/><stop offset="60%" stop-color="#facc15"/><stop offset="100%" stop-color="#fef9c3"/></linearGradient></defs>
           <path d="M11 35L18 19L23 22L16 36Z" fill="#78350f" stroke="#451a03" stroke-width="1.2"/>
@@ -2540,9 +2489,6 @@
       });
     }
 
-    // =========================================================
-    // RENDEROVANI: ATRIBUTY
-    // =========================================================
     function renderAttributes() {
       const container = document.getElementById('attributes-grid');
       if (!container) return;
@@ -2580,9 +2526,6 @@
       saveState();
     }
 
-    // =========================================================
-    // RENDEROVANI: ZBRANE
-    // =========================================================
     function renderWeapons() {
       syncZoDisplay();
       recalculateAllWeaponsUcOc();
@@ -2713,9 +2656,6 @@
       renderWeapons();
     }
 
-    // =========================================================
-    // KOMPAKTNI DOVEDNOSTI NA JEDEN RADEK
-    // =========================================================
     function parseSignedNumber(str) {
       if (str === null || str === undefined) return null;
       const cleaned = String(str).trim().replace(',', '.');
@@ -2796,9 +2736,6 @@
       renderSkills();
     }
 
-    // =========================================================
-    // KOMPAKTNI INVENTAR (MRIZKA 3x NA MOBILU + DRAG & DROP + DETAIL)
-    // =========================================================
     function toggleAddItemForm() {
       const form = document.getElementById('add-item-form');
       const label = document.getElementById('toggle-add-form-label');
@@ -2988,9 +2925,6 @@
       attachInventoryTileInteractions();
     }
 
-    // =========================================================
-    // PRESOUVANI POLOZEK PRSTEM I MYSI + KLEPNUTI PRO DETAIL
-    // =========================================================
     function attachInventoryTileInteractions() {
       const container = document.getElementById('inventory-list');
       if (!container) return;
@@ -3121,9 +3055,6 @@
       });
     }
 
-    // =========================================================
-    // MODAL PRO DETAIL, UPRAVU A PRIRAZENI NASAZENEHO ITEMU
-    // =========================================================
     function openItemModal(idx) {
       const item = state.inventory[idx];
       if (!item) return;
@@ -3365,7 +3296,7 @@
       if (activeModalItemIndex === null) return;
       const idx = activeModalItemIndex;
       closeItemModal();
-      removeInventoryItem(idx);
+      removeItem(idx);
     }
 
     function toggleEquipItem(idx) {
@@ -3377,7 +3308,7 @@
       updatePaperDoll();
     }
 
-    function removeInventoryItem(idx) {
+    function removeItem(idx) {
       state.inventory.splice(idx, 1);
       syncEncumbranceUI();
       saveState();
@@ -3385,52 +3316,33 @@
       updatePaperDoll();
     }
 
-    // =========================================================
-    // PAPER-DOLL POSTAVA
-    // =========================================================
     function updatePaperDoll() {
-      const slotMap = {
+      const activeSlots = new Set();
+      const equippedNames = [];
+
+      for (const item of state.inventory) {
+        if (!item.equipped) continue;
+        equippedNames.push(item.name || 'Předmět');
+        const meta = detectItemMeta(item.name, item.chosenIcon, item.icon);
+        if (meta.equipSlot) activeSlots.add(meta.equipSlot);
+      }
+
+      const slotToSvgId = {
         head: 'doll-head',
         armor: 'doll-armor',
         cloak: 'doll-cloak',
         gloves: 'doll-gloves',
         pants: 'doll-pants',
         boots: 'doll-boots',
+        shield: 'doll-shield',
         melee: 'doll-melee',
         ranged: 'doll-ranged',
-        quiver: 'doll-quiver',
-        shield: 'doll-shield'
-      };
-      const slotLabels = {
-        head: 'Hlava',
-        armor: 'Zbroj',
-        cloak: 'Plášť',
-        gloves: 'Rukavice',
-        pants: 'Kalhoty',
-        boots: 'Boty',
-        melee: 'Zbraň',
-        ranged: 'Dálková',
-        quiver: 'Šípy',
-        shield: 'Štít'
+        quiver: 'doll-quiver'
       };
 
-      const activeSlots = new Set();
-      const equippedNames = [];
-
-      for (const item of state.inventory) {
-        if (!item.equipped) continue;
-        const meta = detectItemMeta(item.name, item.chosenIcon, item.icon);
-        if (meta.equipSlot) {
-          activeSlots.add(meta.equipSlot);
-          equippedNames.push(`${slotLabels[meta.equipSlot] || ''}: ${item.name}`);
-        } else {
-          equippedNames.push(item.name);
-        }
-      }
-
-      for (const [slot, elId] of Object.entries(slotMap)) {
-        const g = document.getElementById(elId);
-        if (g) g.classList.toggle('hidden', !activeSlots.has(slot));
+      for (const [slot, svgId] of Object.entries(slotToSvgId)) {
+        const el = document.getElementById(svgId);
+        if (el) el.classList.toggle('hidden', !activeSlots.has(slot));
       }
 
       const badgesEl = document.getElementById('equipped-badges');
@@ -3438,20 +3350,41 @@
         if (!equippedNames.length) {
           badgesEl.innerHTML = `<span class="text-inkMuted italic">Zatím nic vybaveno</span>`;
         } else {
-          badgesEl.innerHTML = equippedNames.map(txt =>
-            `<span class="px-2 py-0.5 rounded-full bg-parchmentCard border border-gold/40 text-goldBright font-medium">${escapeHTML(txt)}</span>`
+          badgesEl.innerHTML = equippedNames.map(n =>
+            `<span class="px-2 py-0.5 rounded-full bg-parchmentCard border border-gold/50 text-goldBright font-medium">${escapeHTML(n)}</span>`
           ).join('');
         }
       }
     }
 
-    // =========================================================
-    // KOUZLA, SCHOPNOSTI, POZNAMKY & REPUTACE
-    // =========================================================
+    function renderEntryList(listKey, containerId, placeholderTitle, placeholderDesc) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const list = state[listKey] || [];
+      if (!list.length) {
+        container.innerHTML = `<div class="py-4 text-center text-xs text-inkMuted border border-dashed border-borderWarm rounded-lg">Zatím prázdné.</div>`;
+        return;
+      }
+      container.innerHTML = list.map((entry, idx) => `
+        <div class="bg-parchmentDark border border-borderWarm rounded-lg p-2 space-y-1.5 print-break-avoid">
+          <div class="flex items-center gap-1.5">
+            <input type="text" value="${escapeAttr(entry.title)}" placeholder="${escapeAttr(placeholderTitle)}"
+              oninput="updateEntry('${listKey}', ${idx}, 'title', this.value)"
+              class="flex-1 min-w-0 px-2 py-1 rounded bg-obsidian border border-borderWarm text-xs font-semibold text-inkLight focus:border-gold focus:outline-none" />
+            <button type="button" onclick="removeEntry('${listKey}', ${idx})" title="Smazat"
+              class="w-7 h-7 rounded flex items-center justify-center text-inkMuted hover:text-red-400 transition cursor-pointer no-print shrink-0">&times;</button>
+          </div>
+          <textarea rows="2" placeholder="${escapeAttr(placeholderDesc)}"
+            oninput="updateEntry('${listKey}', ${idx}, 'description', this.value)"
+            class="w-full px-2 py-1 rounded bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none resize-y">${escapeHTML(entry.description || '')}</textarea>
+        </div>
+      `).join('');
+    }
+
     function addEntry(listKey) {
-      state[listKey].unshift({ id: uid(), title: '', cost: '', desc: '' });
+      state[listKey].unshift({ id: uid(), title: '', description: '' });
       saveState();
-      renderEntryList(listKey);
+      renderAllGrimoire();
     }
 
     function updateEntry(listKey, idx, field, val) {
@@ -3463,59 +3396,21 @@
     function removeEntry(listKey, idx) {
       state[listKey].splice(idx, 1);
       saveState();
-      renderEntryList(listKey);
+      renderAllGrimoire();
     }
 
-    function renderEntryList(listKey) {
-      const container = document.getElementById(`${listKey}-list`);
-      if (!container) return;
-      const items = state[listKey] || [];
-      if (!items.length) {
-        container.innerHTML = `<div class="py-6 text-center text-xs text-inkMuted border border-dashed border-borderWarm rounded-xl">Zatím prázdné.</div>`;
-        return;
-      }
-
-      const showCost = listKey !== 'notes';
-      const titlePlaceholder = listKey === 'spells' ? 'Název kouzla...' : (listKey === 'abilities' ? 'Název schopnosti...' : 'Nadpis poznámky...');
-      const costPlaceholder = listKey === 'spells' ? 'Cena / Dosah' : 'Typ / Použití';
-
-      container.innerHTML = items.map((item, idx) => `
-        <div class="bg-parchmentDark border border-borderWarm rounded-xl p-2.5 space-y-1.5 print-break-avoid">
-          <div class="flex items-center gap-1.5">
-            <input type="text" value="${escapeAttr(item.title)}" placeholder="${titlePlaceholder}"
-              oninput="updateEntry('${listKey}', ${idx}, 'title', this.value)"
-              class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm font-semibold text-inkLight" />
-            ${showCost ? `
-              <input type="text" value="${escapeAttr(item.cost)}" placeholder="${costPlaceholder}"
-                oninput="updateEntry('${listKey}', ${idx}, 'cost', this.value)"
-                class="w-24 sm:w-28 px-2 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-goldBright text-center" />
-            ` : ''}
-            <button type="button" onclick="removeEntry('${listKey}', ${idx})"
-              class="w-7 h-7 rounded-lg flex items-center justify-center text-inkMuted hover:text-red-400 cursor-pointer no-print">&times;</button>
-          </div>
-          <textarea rows="2" placeholder="Popis, účinek, poznámka..."
-            oninput="updateEntry('${listKey}', ${idx}, 'desc', this.value)"
-            class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight resize-y">${escapeHTML(item.desc)}</textarea>
-        </div>
-      `).join('');
+    function renderAllGrimoire() {
+      renderEntryList('spells', 'spells-list', 'Název kouzla (dosah, trvání, cena)...', 'Účinek kouzla...');
+      renderEntryList('abilities', 'abilities-list', 'Název schopnosti...', 'Popis a podmínky použití...');
+      renderEntryList('notes', 'notes-list', 'Nadpis poznámky...', 'Podrobnosti, stopy, úkoly...');
     }
 
-    function addReputationRow() {
-      state.reputation.unshift({ id: uid(), name: '', relation: 'Neutrální', note: '' });
-      saveState();
-      renderReputation();
-    }
-
-    function updateReputation(idx, field, val) {
-      if (!state.reputation[idx]) return;
-      state.reputation[idx][field] = val;
-      saveState();
-    }
-
-    function removeReputation(idx) {
-      state.reputation.splice(idx, 1);
-      saveState();
-      renderReputation();
+    function getReputationBadge(score) {
+      if (score >= 7) return { label: 'Oddaný spojenec', cls: 'bg-emerald-950/90 text-emerald-300 border-emerald-600/50' };
+      if (score >= 3) return { label: 'Přátelský', cls: 'bg-green-950/80 text-green-300 border-green-700/50' };
+      if (score >= -2) return { label: 'Neutrální', cls: 'bg-obsidian text-inkMuted border-borderWarm' };
+      if (score >= -6) return { label: 'Nedůvěřivý', cls: 'bg-amber-950/80 text-amber-300 border-amber-700/50' };
+      return { label: 'Nepřátelský', cls: 'bg-red-950/90 text-red-300 border-red-700/50' };
     }
 
     function renderReputation() {
@@ -3526,45 +3421,70 @@
         return;
       }
 
-      const relations = ['Spojenec', 'Přátelský', 'Neutrální', 'Ostražitý', 'Nepřátelský'];
+      container.innerHTML = state.reputation.map((rep, idx) => {
+        const score = Number(rep.score ?? 0);
+        const badge = getReputationBadge(score);
+        const scoreStr = score > 0 ? `+${score}` : `${score}`;
+        return `
+          <div class="bg-parchmentDark border border-borderWarm rounded-xl p-2.5 space-y-2 print-break-avoid">
+            <div class="flex items-center gap-1.5">
+              <input type="text" value="${escapeAttr(rep.name)}" placeholder="Jméno postavy nebo frakce..."
+                oninput="updateReputation(${idx}, 'name', this.value)"
+                class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-obsidian border border-borderWarm text-xs font-semibold text-inkLight focus:border-gold focus:outline-none" />
+              <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold shrink-0 ${badge.cls}">${badge.label} (${scoreStr})</span>
+              <button type="button" onclick="removeReputation(${idx})" title="Smazat"
+                class="w-7 h-7 rounded-lg flex items-center justify-center text-inkMuted hover:text-red-400 transition cursor-pointer no-print shrink-0">&times;</button>
+            </div>
 
-      container.innerHTML = state.reputation.map((rep, idx) => `
-        <div class="bg-parchmentDark border border-borderWarm rounded-xl p-2.5 space-y-2 print-break-avoid">
-          <div class="flex items-center gap-1.5">
-            <input type="text" value="${escapeAttr(rep.name)}" placeholder="Jméno postavy nebo frakce..."
-              oninput="updateReputation(${idx}, 'name', this.value)"
-              class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm font-semibold text-inkLight" />
-            <select onchange="updateReputation(${idx}, 'relation', this.value)"
-              class="px-2 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-goldBright">
-              ${relations.map(r => `<option value="${r}" ${rep.relation === r ? 'selected' : ''}>${r}</option>`).join('')}
-            </select>
-            <button type="button" onclick="removeReputation(${idx})"
-              class="w-7 h-7 rounded-lg flex items-center justify-center text-inkMuted hover:text-red-400 cursor-pointer no-print">&times;</button>
+            <div class="flex items-center gap-2 no-print">
+              <span class="text-[10px] text-inkMuted font-semibold">-10</span>
+              <input type="range" min="-10" max="10" value="${score}"
+                oninput="updateReputation(${idx}, 'score', Number(this.value))"
+                class="flex-1 fluid-slider" />
+              <span class="text-[10px] text-inkMuted font-semibold">+10</span>
+            </div>
+
+            <textarea rows="2" placeholder="Poznámky ke vztahu, dluhy, dohody..."
+              oninput="updateReputation(${idx}, 'note', this.value)"
+              class="w-full px-2.5 py-1 rounded-lg bg-obsidian border border-borderWarm text-xs text-inkLight focus:border-gold focus:outline-none resize-y">${escapeHTML(rep.note || '')}</textarea>
           </div>
-          <textarea rows="2" placeholder="Vztahy, závazky, pověst, lokace..."
-            oninput="updateReputation(${idx}, 'note', this.value)"
-            class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight resize-y">${escapeHTML(rep.note)}</textarea>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    // =========================================================
-    // EXPORT, IMPORT & RESET
-    // =========================================================
+    function addReputationRow() {
+      state.reputation.unshift({ id: uid(), name: '', score: 0, note: '' });
+      saveState();
+      renderReputation();
+    }
+
+    function updateReputation(idx, field, val) {
+      if (!state.reputation[idx]) return;
+      state.reputation[idx][field] = val;
+      saveState();
+      if (field === 'score') renderReputation();
+    }
+
+    function removeReputation(idx) {
+      state.reputation.splice(idx, 1);
+      saveState();
+      renderReputation();
+    }
+
     function exportJSON() {
+      syncEncumbranceUI();
       const dataStr = JSON.stringify(state, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const safeName = (state.character.name || 'siduv_bagl').toLowerCase().replace(/[^a-z0-9]+/gi, '_');
-      const dateStr = new Date().toISOString().slice(0, 10);
+      const safeName = (state.character.name || 'siduv-bagl').toLowerCase().replace(/[^a-z0-9]+/gi, '-');
       a.href = url;
-      a.download = `${safeName}_${dateStr}.json`;
+      a.download = `${safeName}-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
+      a.remove();
       URL.revokeObjectURL(url);
-      showToast('Záloha postavy stažena (JSON).');
+      showToast('Záloha postavy (JSON) byla stažena.');
     }
 
     function importJSON(event) {
@@ -3590,9 +3510,9 @@
           };
           saveState();
           renderAll();
-          showToast('Postava úspěšně nahrána ze souboru.');
+          showToast('Postava byla úspěšně načtena ze souboru.');
         } catch (err) {
-          showToast('Neplatný soubor JSON.', 'error');
+          showToast('Neplatný JSON soubor.');
         }
         event.target.value = '';
       };
@@ -3600,42 +3520,50 @@
     }
 
     function openResetModal() {
-      const m = document.getElementById('reset-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function closeResetModal() {
-      const m = document.getElementById('reset-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function confirmResetAll() {
       state = createEmptyState();
+      inventoryFilter = 'all';
+      inventorySearch = '';
+      const searchInp = document.getElementById('inv-search-input');
+      if (searchInp) searchInp.value = '';
+      const clearBtn = document.getElementById('inv-search-clear');
+      if (clearBtn) clearBtn.classList.add('hidden');
       saveState();
       renderAll();
       closeResetModal();
-      showToast('Vše vymazáno.');
+      showToast('Deník byl resetován do výchozího stavu.');
     }
 
-    function showToast(message, type = 'info') {
+    function showToast(message) {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const toast = document.createElement('div');
-      const borderClass = type === 'error' ? 'border-red-500/70 text-red-200' : 'border-gold/60 text-inkLight';
-      toast.className = `pointer-events-auto bg-parchmentCard border ${borderClass} px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition duration-300`;
+      toast.className = 'bg-parchmentCard border border-gold/60 text-inkLight text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xl pointer-events-auto transition-opacity duration-300';
       toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 300);
-      }, 2600);
+      }, 2800);
     }
 
     function escapeHTML(str) {
-      if (str === null || str === undefined) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function escapeAttr(str) {
@@ -3643,23 +3571,21 @@
     }
 
     function renderAll() {
+      populateIconSelects();
       bindCharacterInputs();
       renderAttributes();
       renderWeapons();
       renderSkills();
-      syncEncumbranceUI();
       renderInventory();
       updatePaperDoll();
-      renderEntryList('spells');
-      renderEntryList('abilities');
-      renderEntryList('notes');
+      renderAllGrimoire();
       renderReputation();
+      syncEncumbranceUI();
       switchTab(state.activeTab || 'overview');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       initMobileViewportLock();
-      populateIconSelects();
       renderAll();
     });
   </script>
