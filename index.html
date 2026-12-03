@@ -680,38 +680,38 @@
             </button>
           </div>
 
-          <form id="add-item-form" onsubmit="handleAddItem(event)" class="hidden sm:grid grid-cols-12 gap-2 items-end bg-parchmentDark p-2.5 rounded-xl border border-borderWarm">
+          <form id="add-item-form" onsubmit="handleAddItem(event)" class="hidden sm:grid grid-cols-12 gap-1.5 sm:gap-2 items-end bg-parchmentDark p-1.5 sm:p-2.5 rounded-xl border border-borderWarm">
             <div class="col-span-12 sm:col-span-4">
-              <label class="block text-[11px] text-inkMuted mb-0.5">Název předmětu</label>
-              <input type="text" id="new-item-name" placeholder="Např. kuchyňský olej, dračí vejce, paklíč, hřiby..."
+              <label for="new-item-name" class="block text-[10px] sm:text-[11px] text-inkMuted mb-0.5">Předmět</label>
+              <input type="text" id="new-item-name" placeholder="Např. olej, mouka, vejce, past..."
                 oninput="handleNewItemNameInput(this.value)"
-                class="w-full px-2.5 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-inkLight" required />
+                class="w-full px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight" required />
             </div>
             <div class="col-span-3 sm:col-span-2">
-              <label class="block text-[11px] text-inkMuted mb-0.5">Počet</label>
-              <input type="text" id="new-item-qty" placeholder="1 ks" class="w-full px-2 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-inkLight" />
+              <label for="new-item-qty" class="block text-[10px] sm:text-[11px] text-inkMuted mb-0.5">Počet</label>
+              <input type="text" id="new-item-qty" placeholder="1 ks" class="w-full px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-inkLight" />
             </div>
             <div class="col-span-5 sm:col-span-3">
-              <label class="flex items-center justify-between text-[11px] text-inkMuted mb-0.5">
-                <span>Váha (kg/ks)</span>
-                <span id="new-item-weight-hint" class="text-[10px] text-gold/90 truncate ml-1"></span>
-              </label>
+              <div class="flex items-center justify-between gap-1 mb-0.5">
+                <label for="new-item-weight" class="block text-[10px] sm:text-[11px] text-inkMuted truncate">Váha (kg/ks)</label>
+                <span id="new-item-weight-hint" class="text-[9px] sm:text-[10px] text-gold/90 truncate"></span>
+              </div>
               <div class="flex items-center gap-1">
-                <input type="number" step="0.01" min="0" id="new-item-weight" placeholder="Auto"
+                <input type="number" step="0.01" min="0" id="new-item-weight" placeholder="kg/ks"
                   oninput="handleNewItemWeightManualInput()"
-                  class="w-full px-2 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-goldBright font-medium" />
-                <button type="button" onclick="reestimateNewItemWeight()"
-                  class="min-h-[34px] px-2 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-[11px] font-semibold text-goldBright transition cursor-pointer shrink-0">
+                  class="w-full px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-goldBright font-medium" />
+                <button type="button" onclick="reestimateNewItemWeight()" title="Přepočítat odhad váhy"
+                  class="min-h-[28px] sm:min-h-[34px] px-1.5 sm:px-2 rounded-lg sm:rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-[10px] sm:text-[11px] font-semibold text-goldBright transition cursor-pointer shrink-0">
                   Odhad
                 </button>
               </div>
             </div>
             <div class="col-span-4 sm:col-span-2">
-              <label class="block text-[11px] text-inkMuted mb-0.5">Ikona</label>
-              <select id="new-item-icon" class="item-icon-select w-full px-2 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight"></select>
+              <label for="new-item-icon" class="block text-[10px] sm:text-[11px] text-inkMuted mb-0.5">Ikona</label>
+              <select id="new-item-icon" class="item-icon-select w-full px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight"></select>
             </div>
             <div class="col-span-12 sm:col-span-1">
-              <button type="submit" class="min-h-[34px] w-full py-1.5 px-2 rounded-xl bg-gold hover:bg-goldBright text-obsidian font-bold text-sm transition shadow cursor-pointer">
+              <button type="submit" class="min-h-[30px] sm:min-h-[34px] w-full py-1 sm:py-1.5 px-2 rounded-lg sm:rounded-xl bg-gold hover:bg-goldBright text-obsidian font-bold text-xs sm:text-sm transition shadow cursor-pointer">
                 +
               </button>
             </div>
