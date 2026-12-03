@@ -941,8 +941,27 @@
       { key: 'CHAR', label: 'Charisma' }
     ];
 
+    const RANDOM_POUCH_VARIANTS = [
+      { key: 'pouch_rand_crimson', label: 'Měšec – karmínový', fill: '#991b1b', stroke: '#fca5a5', knot: '#fbbf24' },
+      { key: 'pouch_rand_sapphire', label: 'Měšec – safírový', fill: '#1e40af', stroke: '#93c5fd', knot: '#fde047' },
+      { key: 'pouch_rand_emerald', label: 'Měšec – smaragdový', fill: '#166534', stroke: '#86efac', knot: '#fbbf24' },
+      { key: 'pouch_rand_amethyst', label: 'Měšec – ametystový', fill: '#5b21b6', stroke: '#d8b4fe', knot: '#facc15' },
+      { key: 'pouch_rand_amber', label: 'Měšec – jantarový', fill: '#b45309', stroke: '#fde68a', knot: '#fef08a' },
+      { key: 'pouch_rand_teal', label: 'Měšec – tyrkysový', fill: '#0f766e', stroke: '#5eead4', knot: '#fbbf24' },
+      { key: 'pouch_rand_rose', label: 'Měšec – růžový', fill: '#9d174d', stroke: '#f9a8d4', knot: '#fde047' },
+      { key: 'pouch_rand_slate', label: 'Měšec – břidlicový', fill: '#334155', stroke: '#cbd5e1', knot: '#f59e0b' },
+      { key: 'pouch_rand_olive', label: 'Měšec – olivový', fill: '#3f6212', stroke: '#bef264', knot: '#fde047' },
+      { key: 'pouch_rand_plum', label: 'Měšec – švestkový', fill: '#6b21a8', stroke: '#e9d5ff', knot: '#fbbf24' }
+    ];
+
+    function getRandomPouchIconKey() {
+      const idx = Math.floor(Math.random() * RANDOM_POUCH_VARIANTS.length);
+      return RANDOM_POUCH_VARIANTS[idx].key;
+    }
+
     const ICON_OPTIONS = [
       { value: 'auto', label: 'Auto ikona' },
+      ...RANDOM_POUCH_VARIANTS.map(v => ({ value: v.key, label: v.label })),
       // Nádoby & přeprava
       { value: 'pouch_bag', label: 'Taška' },
       { value: 'satchel', label: 'Brašna' },
@@ -1074,7 +1093,7 @@
       { value: 'wine', label: 'Víno / Láhev' },
       { value: 'lantern', label: 'Lucerna / Olej' },
       { value: 'book', label: 'Kniha / Svitek' },
-      { value: 'bag', label: 'Měšec / Ostatní' }
+      { value: 'bag', label: 'Měšec – základní' }
     ];
 
     function populateIconSelects() {
@@ -1668,11 +1687,14 @@
     // =========================================================
     // ROZPOZNAVANI ITEMU PODLE NAZVU
     // =========================================================
-    function detectItemMeta(name, chosenIcon) {
+    function detectItemMeta(name, chosenIcon, fallbackIcon = null) {
       const n = normalizeText(name);
-      let icon = chosenIcon && chosenIcon !== 'auto' ? chosenIcon : 'bag';
+      const hasExplicitIcon = chosenIcon && chosenIcon !== 'auto';
+      let icon = hasExplicitIcon
+        ? chosenIcon
+        : (fallbackIcon && fallbackIcon !== 'bag' ? fallbackIcon : getRandomPouchIconKey());
 
-      if (!chosenIcon || chosenIcon === 'auto') {
+      if (!hasExplicitIcon) {
         // Magické runy podle živlů
         if (matchesKeywordFuzzy(n, ['runa', 'runy'])) {
           if (matchesKeywordFuzzy(n, ['ohn', 'ogen', 'plamen'])) icon = 'rune_fire';
@@ -1906,6 +1928,12 @@
       const g = `ig_${svgGradSeed}`;
       const pct = typeof fillPercent === 'number' ? Math.max(0, Math.min(100, fillPercent)) : 85;
 
+      const makePouchIllustration = (fillHex, strokeHex, knotHex) => `
+        <path d="M15 12H25L32 22C33.5 26 32 34 26 35H14C8 34 6.5 26 8 22L15 12Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="1.3"/>
+        <path d="M14 14L20 17L26 14" fill="none" stroke="${knotHex}" stroke-width="1.8"/>
+        <circle cx="20" cy="24" r="3" fill="${knotHex}"/>
+      `;
+
       const makeArrow = (tipFill, tipStroke, glowColor = null) => `
         ${glowColor ? `<circle cx="25" cy="15" r="9" fill="${glowColor}" opacity="0.28"/>` : ''}
         <line x1="7" y1="33" x2="29" y2="11" stroke="#e2a857" stroke-width="2.4"/>
@@ -1970,7 +1998,12 @@
         <path d="M15 26L9 32L11.5 34.5L17.5 28.5Z" fill="#78350f"/>
       `;
 
+      const randomPouchIllustrations = Object.fromEntries(
+        RANDOM_POUCH_VARIANTS.map(v => [v.key, makePouchIllustration(v.fill, v.stroke, v.knot)])
+      );
+
       const illustrations = {
+        ...randomPouchIllustrations,
         // Nádoby & přeprava
         pouch_bag: `
           <path d="M10 15H30L33 34H7L10 15Z" fill="#b45309" stroke="#fbbf24" stroke-width="1.3"/>
@@ -2467,10 +2500,7 @@
         gem: `
           <polygon points="13,7 27,7 34,15 20,34 6,15" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.3"/>
         `,
-        bag: `
-          <path d="M15 12H25L32 22C33.5 26 32 34 26 35H14C8 34 6.5 26 8 22L15 12Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.3"/>
-          <circle cx="20" cy="24" r="3" fill="#fbbf24"/>
-        `
+        bag: makePouchIllustration('#78350f', '#fbbf24', '#fbbf24')
       };
 
       return `<svg class="${sizeClass} shrink-0 drop-shadow" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round">${illustrations[iconKey] || illustrations.bag}</svg>`;
@@ -2880,7 +2910,7 @@
 
       const visibleEntries = state.inventory
         .map((item, idx) => {
-          const meta = detectItemMeta(item.name, item.chosenIcon);
+          const meta = detectItemMeta(item.name, item.chosenIcon, item.icon);
           return { item, idx, meta };
         })
         .filter(({ item, meta }) => {
@@ -2908,7 +2938,9 @@
       }
 
       container.innerHTML = visibleEntries.map(({ item, idx, meta }) => {
-        const iconKey = item.icon || meta.icon;
+        const iconKey = item.chosenIcon && item.chosenIcon !== 'auto'
+          ? item.chosenIcon
+          : (item.icon && item.icon !== 'bag' ? item.icon : meta.icon);
         const fillable = item.isFillable || meta.isFillable;
         const pct = typeof item.fillPercent === 'number' ? item.fillPercent : 100;
         const itemTotalKg = computeItemTotalWeight(item);
@@ -3097,8 +3129,10 @@
       if (!item) return;
       activeModalItemIndex = idx;
 
-      const meta = detectItemMeta(item.name, item.chosenIcon);
-      const iconKey = item.icon || meta.icon;
+      const meta = detectItemMeta(item.name, item.chosenIcon, item.icon);
+      const iconKey = item.chosenIcon && item.chosenIcon !== 'auto'
+        ? item.chosenIcon
+        : (item.icon && item.icon !== 'bag' ? item.icon : meta.icon);
       const fillable = item.isFillable || meta.isFillable;
       const pct = typeof item.fillPercent === 'number' ? item.fillPercent : 100;
 
@@ -3162,7 +3196,7 @@
       if (field === 'name') {
         document.getElementById('modal-item-heading').textContent = val.trim() || 'Bez názvu';
         if (!item.chosenIcon || item.chosenIcon === 'auto') {
-          const meta = detectItemMeta(val, 'auto');
+          const meta = detectItemMeta(val, 'auto', item.icon);
           item.icon = meta.icon;
           item.isFillable = meta.isFillable;
           if (meta.isFillable && typeof item.fillPercent !== 'number') item.fillPercent = 100;
@@ -3231,7 +3265,7 @@
       if (!item) return;
 
       item.chosenIcon = chosenIcon;
-      const meta = detectItemMeta(item.name, chosenIcon);
+      const meta = detectItemMeta(item.name, chosenIcon, item.icon);
       item.icon = meta.icon;
       item.isFillable = meta.isFillable;
       if (meta.isFillable && typeof item.fillPercent !== 'number') item.fillPercent = 100;
@@ -3256,7 +3290,7 @@
       const pct = Number(val);
       item.fillPercent = pct;
       document.getElementById('modal-item-fill-label').textContent = `${pct}%`;
-      document.getElementById('modal-item-icon-preview').innerHTML = getItemIconSVG(item.icon || 'potion', 'w-9 h-9', pct);
+      document.getElementById('modal-item-icon-preview').innerHTML = getItemIconSVG(item.icon, 'w-9 h-9', pct);
       saveState();
       renderInventory();
     }
@@ -3264,16 +3298,14 @@
     function toggleEquipInModal() {
       if (activeModalItemIndex === null) return;
       const idx = activeModalItemIndex;
-      toggleEquipItem(idx);
       const item = state.inventory[idx];
-      if (item) syncModalEquipButton(item);
-    }
-
-    function removeItemInModal() {
-      if (activeModalItemIndex === null) return;
-      const idx = activeModalItemIndex;
-      closeItemModal();
-      removeInventoryItem(idx);
+      if (!item) return;
+      const wasEquipped = Boolean(item.equipped);
+      toggleEquipItem(idx);
+      syncModalEquipButton(item);
+      if (!wasEquipped && item.equipped) {
+        openEquipAssignModal(idx);
+      }
     }
 
     function openEquipAssignModal(idx) {
@@ -3301,69 +3333,48 @@
     function applyEquippedAssignment(targetType) {
       if (pendingEquipItemIndex === null) return;
       const item = state.inventory[pendingEquipItemIndex];
-      closeEquipAssignModal();
       if (!item) return;
-
-      const name = (item.name || '').trim();
-      const noteText = (item.note || '').trim();
-      const numMatch = (name + ' ' + noteText).match(/(?:^|\s)[+]?(\d+)\b/);
+      const itemName = (item.name || '').trim();
 
       if (targetType === 'armor') {
-        state.character.armorName = name;
-        if (numMatch && !String(state.character.armorQuality ?? '').trim()) {
-          state.character.armorQuality = numMatch[1];
-        }
-        const armNameInput = document.querySelector('[data-char="armorName"]');
-        const armQualInput = document.querySelector('[data-char="armorQuality"]');
-        if (armNameInput) armNameInput.value = state.character.armorName;
-        if (armQualInput) armQualInput.value = state.character.armorQuality;
-        syncZoDisplay();
-        syncWeaponUcOcInputs();
-        saveState();
-        showToast(`Nastavena zbroj v přehledu: ${name}`);
+        state.character.armorName = itemName;
+        const input = document.querySelector('[data-char="armorName"]');
+        if (input) input.value = itemName;
+        showToast(`Přiřazeno jako Zbroj: ${itemName}`);
       } else if (targetType === 'shield') {
-        state.character.shieldName = name;
-        if (numMatch && !String(state.character.shieldQuality ?? '').trim()) {
-          state.character.shieldQuality = numMatch[1];
-        }
-        const shNameInput = document.querySelector('[data-char="shieldName"]');
-        const shQualInput = document.querySelector('[data-char="shieldQuality"]');
-        if (shNameInput) shNameInput.value = state.character.shieldName;
-        if (shQualInput) shQualInput.value = state.character.shieldQuality;
-        syncZoDisplay();
-        syncWeaponUcOcInputs();
-        saveState();
-        showToast(`Nastaven štít v přehledu: ${name}`);
+        state.character.shieldName = itemName;
+        const input = document.querySelector('[data-char="shieldName"]');
+        if (input) input.value = itemName;
+        showToast(`Přiřazeno jako Štít: ${itemName}`);
       } else if (targetType === 'weapon') {
-        const meta = detectItemMeta(name, item.chosenIcon);
-        const defaultAttr = meta.icon === 'bow' || meta.icon === 'arrows' ? 'OBR' : 'SIL';
-        state.weapons.push({
-          id: uid(),
-          name,
-          attr: defaultAttr,
-          attack: '',
-          damage: '',
-          defense: '',
-          uc: '',
-          oc: ''
-        });
-        recalculateAllWeaponsUcOc();
-        saveState();
+        const emptyIdx = state.weapons.findIndex(w => !(w.name || '').trim());
+        if (emptyIdx !== -1) {
+          state.weapons[emptyIdx].name = itemName;
+        } else {
+          state.weapons.push({ id: uid(), name: itemName, attr: 'SIL', attack: '', damage: '', defense: '', uc: '', oc: '' });
+        }
         renderWeapons();
-        showToast(`Přidána zbraň do přehledu: ${name}`);
+        showToast(`Přidáno mezi Zbraně: ${itemName}`);
       }
+
+      saveState();
+      closeEquipAssignModal();
+    }
+
+    function removeItemInModal() {
+      if (activeModalItemIndex === null) return;
+      const idx = activeModalItemIndex;
+      closeItemModal();
+      removeInventoryItem(idx);
     }
 
     function toggleEquipItem(idx) {
-      if (!state.inventory[idx]) return;
-      const willEquip = !state.inventory[idx].equipped;
-      state.inventory[idx].equipped = willEquip;
+      const item = state.inventory[idx];
+      if (!item) return;
+      item.equipped = !item.equipped;
       saveState();
       renderInventory();
       updatePaperDoll();
-      if (willEquip) {
-        openEquipAssignModal(idx);
-      }
     }
 
     function removeInventoryItem(idx) {
@@ -3374,157 +3385,129 @@
       updatePaperDoll();
     }
 
+    // =========================================================
+    // PAPER-DOLL POSTAVA
+    // =========================================================
     function updatePaperDoll() {
-      const slots = { cloak: false, armor: false, head: false, gloves: false, pants: false, boots: false, quiver: false, shield: false, melee: false, ranged: false };
+      const slotMap = {
+        head: 'doll-head',
+        armor: 'doll-armor',
+        cloak: 'doll-cloak',
+        gloves: 'doll-gloves',
+        pants: 'doll-pants',
+        boots: 'doll-boots',
+        melee: 'doll-melee',
+        ranged: 'doll-ranged',
+        quiver: 'doll-quiver',
+        shield: 'doll-shield'
+      };
+      const slotLabels = {
+        head: 'Hlava',
+        armor: 'Zbroj',
+        cloak: 'Plášť',
+        gloves: 'Rukavice',
+        pants: 'Kalhoty',
+        boots: 'Boty',
+        melee: 'Zbraň',
+        ranged: 'Dálková',
+        quiver: 'Šípy',
+        shield: 'Štít'
+      };
+
+      const activeSlots = new Set();
       const equippedNames = [];
 
-      state.inventory.forEach(item => {
-        if (!item.equipped) return;
-        equippedNames.push(item.name);
-        const meta = detectItemMeta(item.name, item.chosenIcon);
-        if (meta.equipSlot && Object.prototype.hasOwnProperty.call(slots, meta.equipSlot)) {
-          slots[meta.equipSlot] = true;
+      for (const item of state.inventory) {
+        if (!item.equipped) continue;
+        const meta = detectItemMeta(item.name, item.chosenIcon, item.icon);
+        if (meta.equipSlot) {
+          activeSlots.add(meta.equipSlot);
+          equippedNames.push(`${slotLabels[meta.equipSlot] || ''}: ${item.name}`);
         } else {
-          const n = normalizeText(item.name);
-          if (n.includes('mec') || n.includes('seker') || n.includes('dyk')) slots.melee = true;
-          if (n.includes('luk') || n.includes('kus')) slots.ranged = true;
-          if (n.includes('zbroj') || n.includes('brnen')) slots.armor = true;
+          equippedNames.push(item.name);
         }
-      });
+      }
 
-      Object.entries(slots).forEach(([slot, active]) => {
-        const el = document.getElementById('doll-' + slot);
-        if (el) el.classList.toggle('hidden', !active);
-      });
+      for (const [slot, elId] of Object.entries(slotMap)) {
+        const g = document.getElementById(elId);
+        if (g) g.classList.toggle('hidden', !activeSlots.has(slot));
+      }
 
-      const badges = document.getElementById('equipped-badges');
-      if (badges) {
-        badges.innerHTML = equippedNames.length
-          ? equippedNames.map(name => `<span class="px-1.5 py-0.5 rounded bg-parchmentCard border border-gold/40 text-goldBright">${escapeHTML(name)}</span>`).join('')
-          : `<span class="text-inkMuted italic">Zatím nic vybaveno</span>`;
+      const badgesEl = document.getElementById('equipped-badges');
+      if (badgesEl) {
+        if (!equippedNames.length) {
+          badgesEl.innerHTML = `<span class="text-inkMuted italic">Zatím nic vybaveno</span>`;
+        } else {
+          badgesEl.innerHTML = equippedNames.map(txt =>
+            `<span class="px-2 py-0.5 rounded-full bg-parchmentCard border border-gold/40 text-goldBright font-medium">${escapeHTML(txt)}</span>`
+          ).join('');
+        }
       }
     }
 
     // =========================================================
-    // KOUZLA, SCHOPNOSTI & POZNAMKY
+    // KOUZLA, SCHOPNOSTI, POZNAMKY & REPUTACE
     // =========================================================
-    function renderAllEntries() {
-      renderEntryList('spells', 'spells-list', 'Název kouzla...', 'Popis, dosah, cena...');
-      renderEntryList('abilities', 'abilities-list', 'Název schopnosti...', 'Popis a účinek...');
-      renderEntryList('notes', 'notes-list', 'Nadpis / úkol / místo...', 'Podrobnosti...');
+    function addEntry(listKey) {
+      state[listKey].unshift({ id: uid(), title: '', cost: '', desc: '' });
+      saveState();
+      renderEntryList(listKey);
     }
 
-    function renderEntryList(type, containerId, titlePlaceholder, descPlaceholder) {
-      const container = document.getElementById(containerId);
+    function updateEntry(listKey, idx, field, val) {
+      if (!state[listKey][idx]) return;
+      state[listKey][idx][field] = val;
+      saveState();
+    }
+
+    function removeEntry(listKey, idx) {
+      state[listKey].splice(idx, 1);
+      saveState();
+      renderEntryList(listKey);
+    }
+
+    function renderEntryList(listKey) {
+      const container = document.getElementById(`${listKey}-list`);
       if (!container) return;
-      const list = state[type] || [];
-      if (!list.length) {
-        container.innerHTML = `<div class="py-6 text-center text-xs text-inkMuted border border-dashed border-borderWarm/70 rounded-xl">Zatím žádné záznamy.</div>`;
+      const items = state[listKey] || [];
+      if (!items.length) {
+        container.innerHTML = `<div class="py-6 text-center text-xs text-inkMuted border border-dashed border-borderWarm rounded-xl">Zatím prázdné.</div>`;
         return;
       }
-      container.innerHTML = list.map((item, idx) => `
+
+      const showCost = listKey !== 'notes';
+      const titlePlaceholder = listKey === 'spells' ? 'Název kouzla...' : (listKey === 'abilities' ? 'Název schopnosti...' : 'Nadpis poznámky...');
+      const costPlaceholder = listKey === 'spells' ? 'Cena / Dosah' : 'Typ / Použití';
+
+      container.innerHTML = items.map((item, idx) => `
         <div class="bg-parchmentDark border border-borderWarm rounded-xl p-2.5 space-y-1.5 print-break-avoid">
           <div class="flex items-center gap-1.5">
-            <input type="text" value="${escapeAttr(item.title)}" placeholder="${titlePlaceholder}" oninput="updateEntry('${type}', ${idx}, 'title', this.value)"
+            <input type="text" value="${escapeAttr(item.title)}" placeholder="${titlePlaceholder}"
+              oninput="updateEntry('${listKey}', ${idx}, 'title', this.value)"
               class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm font-semibold text-inkLight" />
-            <button type="button" onclick="removeEntry('${type}', ${idx})" class="w-7 h-7 rounded-lg text-inkMuted hover:text-red-400 transition cursor-pointer no-print shrink-0">&times;</button>
+            ${showCost ? `
+              <input type="text" value="${escapeAttr(item.cost)}" placeholder="${costPlaceholder}"
+                oninput="updateEntry('${listKey}', ${idx}, 'cost', this.value)"
+                class="w-24 sm:w-28 px-2 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-goldBright text-center" />
+            ` : ''}
+            <button type="button" onclick="removeEntry('${listKey}', ${idx})"
+              class="w-7 h-7 rounded-lg flex items-center justify-center text-inkMuted hover:text-red-400 cursor-pointer no-print">&times;</button>
           </div>
-          <textarea rows="2" placeholder="${descPlaceholder}" oninput="updateEntry('${type}', ${idx}, 'desc', this.value)"
-            class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight resize-y">${escapeHTML(item.desc || '')}</textarea>
+          <textarea rows="2" placeholder="Popis, účinek, poznámka..."
+            oninput="updateEntry('${listKey}', ${idx}, 'desc', this.value)"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight resize-y">${escapeHTML(item.desc)}</textarea>
         </div>
       `).join('');
     }
 
-    function addEntry(type) {
-      state[type].push({ id: uid(), title: '', desc: '' });
-      saveState();
-      renderAllEntries();
-    }
-
-    function updateEntry(type, idx, field, val) {
-      if (!state[type][idx]) return;
-      state[type][idx][field] = val;
-      saveState();
-    }
-
-    function removeEntry(type, idx) {
-      state[type].splice(idx, 1);
-      saveState();
-      renderAllEntries();
-    }
-
-    // =========================================================
-    // REPUTACE & VZTAHY
-    // =========================================================
-    function getReputationLabel(val) {
-      const n = Number(val);
-      if (n <= -75) return { text: 'Úhlavní nepřítel', cls: 'text-red-400 bg-red-950/60 border-red-800/60' };
-      if (n <= -25) return { text: 'Nepřátelský', cls: 'text-red-300 bg-red-950/40 border-red-900/50' };
-      if (n < 25) return { text: 'Neutrální', cls: 'text-inkMuted bg-obsidian border-borderWarm' };
-      if (n < 75) return { text: 'Přátelský', cls: 'text-emerald-300 bg-emerald-950/40 border-emerald-800/50' };
-      return { text: 'Oddaný spojenec', cls: 'text-goldBright bg-amber-950/50 border-gold/50' };
-    }
-
-    function renderReputation() {
-      const container = document.getElementById('reputation-list');
-      if (!container) return;
-      if (!state.reputation.length) {
-        container.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-inkMuted border border-dashed border-borderWarm/70 rounded-xl">Zatím žádné postavy ani frakce.</div>`;
-        return;
-      }
-      container.innerHTML = state.reputation.map((rep, idx) => {
-        const score = Number(rep.score ?? 0);
-        const badge = getReputationLabel(score);
-        return `
-          <div class="bg-parchmentDark border border-borderWarm rounded-xl p-3 space-y-2 print-break-avoid">
-            <div class="flex items-center gap-2">
-              <input type="text" value="${escapeAttr(rep.name)}" placeholder="Jméno postavy nebo frakce..." oninput="updateReputation(${idx}, 'name', this.value)"
-                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm font-semibold text-inkLight" />
-              <span id="rep-badge-${idx}" class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badge.cls} shrink-0">${badge.text}</span>
-              <button type="button" onclick="removeReputation(${idx})" class="w-7 h-7 rounded-lg text-inkMuted hover:text-red-400 transition cursor-pointer no-print shrink-0">&times;</button>
-            </div>
-            <div class="flex items-center gap-2.5 no-print">
-              <span class="text-[11px] text-inkMuted w-8 text-right">-100</span>
-              <input type="range" min="-100" max="100" value="${score}" oninput="updateReputation(${idx}, 'score', Number(this.value))" class="flex-1 fluid-slider" />
-              <span class="text-[11px] text-inkMuted w-8">+100</span>
-              <input type="number" min="-100" max="100" value="${score}" oninput="updateReputation(${idx}, 'score', Number(this.value))"
-                class="w-16 px-1.5 py-1 rounded-lg bg-obsidian border border-borderWarm text-xs font-bold text-center text-goldBright focus:border-gold focus:outline-none" />
-            </div>
-            <div class="hidden print:block text-xs">Reputace: <strong>${score}</strong> (${badge.text})</div>
-            <input type="text" value="${escapeAttr(rep.note)}" placeholder="Poznámka ke vztahu, dluhy, závazky..." oninput="updateReputation(${idx}, 'note', this.value)"
-              class="w-full px-2.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight" />
-          </div>
-        `;
-      }).join('');
-    }
-
     function addReputationRow() {
-      state.reputation.push({ id: uid(), name: '', score: 0, note: '' });
+      state.reputation.unshift({ id: uid(), name: '', relation: 'Neutrální', note: '' });
       saveState();
       renderReputation();
     }
 
     function updateReputation(idx, field, val) {
       if (!state.reputation[idx]) return;
-      if (field === 'score') {
-        const clamped = Math.max(-100, Math.min(100, Number.isFinite(val) ? val : 0));
-        state.reputation[idx].score = clamped;
-        saveState();
-        const card = document.getElementById('reputation-list')?.children[idx];
-        if (card) {
-          const badge = getReputationLabel(clamped);
-          const badgeEl = document.getElementById(`rep-badge-${idx}`);
-          if (badgeEl) {
-            badgeEl.textContent = badge.text;
-            badgeEl.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badge.cls} shrink-0`;
-          }
-          const rangeEl = card.querySelector('input[type="range"]');
-          const numEl = card.querySelector('input[type="number"]');
-          if (rangeEl && document.activeElement !== rangeEl) rangeEl.value = clamped;
-          if (numEl && document.activeElement !== numEl) numEl.value = clamped;
-        }
-        return;
-      }
       state.reputation[idx][field] = val;
       saveState();
     }
@@ -3535,51 +3518,81 @@
       renderReputation();
     }
 
+    function renderReputation() {
+      const container = document.getElementById('reputation-list');
+      if (!container) return;
+      if (!state.reputation.length) {
+        container.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-inkMuted border border-dashed border-borderWarm rounded-xl">Zatím žádné postavy ani frakce.</div>`;
+        return;
+      }
+
+      const relations = ['Spojenec', 'Přátelský', 'Neutrální', 'Ostražitý', 'Nepřátelský'];
+
+      container.innerHTML = state.reputation.map((rep, idx) => `
+        <div class="bg-parchmentDark border border-borderWarm rounded-xl p-2.5 space-y-2 print-break-avoid">
+          <div class="flex items-center gap-1.5">
+            <input type="text" value="${escapeAttr(rep.name)}" placeholder="Jméno postavy nebo frakce..."
+              oninput="updateReputation(${idx}, 'name', this.value)"
+              class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm font-semibold text-inkLight" />
+            <select onchange="updateReputation(${idx}, 'relation', this.value)"
+              class="px-2 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-goldBright">
+              ${relations.map(r => `<option value="${r}" ${rep.relation === r ? 'selected' : ''}>${r}</option>`).join('')}
+            </select>
+            <button type="button" onclick="removeReputation(${idx})"
+              class="w-7 h-7 rounded-lg flex items-center justify-center text-inkMuted hover:text-red-400 cursor-pointer no-print">&times;</button>
+          </div>
+          <textarea rows="2" placeholder="Vztahy, závazky, pověst, lokace..."
+            oninput="updateReputation(${idx}, 'note', this.value)"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight resize-y">${escapeHTML(rep.note)}</textarea>
+        </div>
+      `).join('');
+    }
+
     // =========================================================
-    // EXPORT / IMPORT / RESET / TOASTY
+    // EXPORT, IMPORT & RESET
     // =========================================================
     function exportJSON() {
       const dataStr = JSON.stringify(state, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const safeName = (state.character.name || 'siduv-bagl').toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'siduv-bagl';
       const a = document.createElement('a');
+      const safeName = (state.character.name || 'siduv_bagl').toLowerCase().replace(/[^a-z0-9]+/gi, '_');
+      const dateStr = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `${safeName}-zaloha.json`;
+      a.download = `${safeName}_${dateStr}.json`;
       document.body.appendChild(a);
       a.click();
-      a.remove();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Záloha postavy byla stažena.');
+      showToast('Záloha postavy stažena (JSON).');
     }
 
     function importJSON(event) {
-      const file = event.target.files?.[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const imported = JSON.parse(e.target.result);
-          if (!imported || typeof imported !== 'object') throw new Error('Neplatný formát');
+          const parsed = JSON.parse(e.target.result);
           const base = createEmptyState();
           state = {
             ...base,
-            ...imported,
-            character: sanitizeCharacterData(imported.character, base.character),
-            attributes: { ...base.attributes, ...(imported.attributes || {}) },
-            weapons: Array.isArray(imported.weapons) ? imported.weapons : base.weapons,
-            skills: Array.isArray(imported.skills) ? imported.skills : base.skills,
-            inventory: Array.isArray(imported.inventory) ? imported.inventory : [],
-            spells: Array.isArray(imported.spells) ? imported.spells : [],
-            abilities: Array.isArray(imported.abilities) ? imported.abilities : [],
-            notes: Array.isArray(imported.notes) ? imported.notes : [],
-            reputation: Array.isArray(imported.reputation) ? imported.reputation : []
+            ...parsed,
+            character: sanitizeCharacterData(parsed.character, base.character),
+            attributes: { ...base.attributes, ...(parsed.attributes || {}) },
+            weapons: Array.isArray(parsed.weapons) ? parsed.weapons : base.weapons,
+            skills: Array.isArray(parsed.skills) ? parsed.skills : base.skills,
+            inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+            spells: Array.isArray(parsed.spells) ? parsed.spells : [],
+            abilities: Array.isArray(parsed.abilities) ? parsed.abilities : [],
+            notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+            reputation: Array.isArray(parsed.reputation) ? parsed.reputation : []
           };
           saveState();
-          fullRender();
-          showToast('Postava byla úspěšně načtena.');
+          renderAll();
+          showToast('Postava úspěšně nahrána ze souboru.');
         } catch (err) {
-          showToast('Soubor se nepodařilo načíst.', 'error');
+          showToast('Neplatný soubor JSON.', 'error');
         }
         event.target.value = '';
       };
@@ -3587,23 +3600,23 @@
     }
 
     function openResetModal() {
-      const modal = document.getElementById('reset-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     }
 
     function closeResetModal() {
-      const modal = document.getElementById('reset-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
     }
 
     function confirmResetAll() {
       state = createEmptyState();
       saveState();
+      renderAll();
       closeResetModal();
-      fullRender();
-      showToast('Vše bylo vymazáno.');
+      showToast('Vše vymazáno.');
     }
 
     function showToast(message, type = 'info') {
@@ -3611,41 +3624,43 @@
       if (!container) return;
       const toast = document.createElement('div');
       const borderClass = type === 'error' ? 'border-red-500/70 text-red-200' : 'border-gold/60 text-inkLight';
-      toast.className = `pointer-events-auto bg-leather border ${borderClass} rounded-xl px-3.5 py-2.5 shadow-xl text-xs sm:text-sm flex items-center justify-between gap-3`;
-      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      toast.className = `pointer-events-auto bg-parchmentCard border ${borderClass} px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-medium transition duration-300`;
+      toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => toast.remove(), 260);
-      }, 2400);
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
     }
 
     function escapeHTML(str) {
-      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function escapeAttr(str) {
       return escapeHTML(str).replace(/'/g, '&#39;');
     }
 
-    function fullRender() {
-      populateIconSelects();
+    function renderAll() {
       bindCharacterInputs();
       renderAttributes();
       renderWeapons();
       renderSkills();
+      syncEncumbranceUI();
       renderInventory();
       updatePaperDoll();
-      syncEncumbranceUI();
-      renderAllEntries();
+      renderEntryList('spells');
+      renderEntryList('abilities');
+      renderEntryList('notes');
       renderReputation();
       switchTab(state.activeTab || 'overview');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       initMobileViewportLock();
-      fullRender();
+      populateIconSelects();
+      renderAll();
     });
   </script>
 </body>
