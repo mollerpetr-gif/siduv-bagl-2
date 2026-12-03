@@ -85,8 +85,8 @@
     input[type="range"].fluid-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: #d4a348;
       border: 2px solid #1b1613;
@@ -94,12 +94,34 @@
       box-shadow: 0 0 6px rgba(212, 163, 72, 0.5);
     }
     input[type="range"].fluid-slider::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: #d4a348;
       border: 2px solid #1b1613;
       cursor: pointer;
+    }
+
+    .inv-tile {
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+    .inv-tile.is-dragging {
+      opacity: 0.45;
+      transform: scale(0.95);
+    }
+    .inv-tile.drag-over {
+      border-color: #f1c46b !important;
+      box-shadow: 0 0 0 2px rgba(241, 196, 107, 0.55);
+      transform: scale(1.03);
+    }
+    #drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(1.07);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.75), 0 0 14px rgba(212, 163, 72, 0.45);
     }
 
     @media print {
@@ -614,6 +636,7 @@
     <!-- ========================================================= -->
     <section id="tab-inventory" class="tab-panel print-panel hidden space-y-2.5">
 
+      <!-- Mesec -->
       <div class="bg-leather border border-borderWarm rounded-xl px-3 py-1.5 shadow-sm print-break-avoid">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-serif text-xs font-bold text-gold uppercase tracking-wide">Měšec</h2>
@@ -634,9 +657,13 @@
         </div>
       </div>
 
+      <!-- Bagl a vybava -->
       <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-4 shadow-md">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-borderWarm/60">
-          <h2 class="font-serif text-sm font-bold text-gold uppercase tracking-wide">Sidův bágl &amp; Výbava</h2>
+          <div class="flex items-center gap-2">
+            <h2 class="font-serif text-sm font-bold text-gold uppercase tracking-wide">Sidův bágl &amp; Výbava</h2>
+            <span id="inv-count-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-obsidian border border-borderWarm text-inkMuted">0 ks</span>
+          </div>
           <div class="flex items-center justify-between sm:justify-end gap-2 bg-parchmentDark border border-borderWarm rounded-xl px-2.5 py-1 w-full sm:w-auto">
             <div class="flex items-center gap-1.5 text-xs">
               <span class="text-inkMuted">Váha:</span>
@@ -653,7 +680,8 @@
           </div>
         </div>
 
-        <div class="no-print">
+        <!-- Pridani nove polozky -->
+        <div class="no-print mb-2.5">
           <div class="flex items-center justify-between sm:hidden mb-2">
             <button type="button" onclick="toggleAddItemForm()" id="toggle-add-form-btn"
               class="min-h-[38px] w-full py-1.5 px-3 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-gold/40 text-xs font-semibold text-goldBright flex items-center justify-center gap-1.5 transition cursor-pointer">
@@ -719,7 +747,32 @@
           </form>
         </div>
 
-        <div id="inventory-list" class="mt-2.5 grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+        <!-- Hledani a rychly filtr -->
+        <div class="no-print space-y-2 mb-2.5">
+          <div class="flex flex-col sm:flex-row gap-1.5">
+            <div class="relative flex-1">
+              <input type="text" id="inv-search-input" placeholder="Hledat v báglu..."
+                oninput="setInventorySearch(this.value)"
+                class="w-full pl-8 pr-7 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight" />
+              <svg class="w-4 h-4 text-inkMuted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+              </svg>
+              <button type="button" id="inv-search-clear" onclick="clearInventorySearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-inkMuted hover:text-inkLight text-sm px-1 cursor-pointer">&times;</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 overflow-x-auto pb-0.5" id="inv-filter-bar">
+            <button type="button" data-filter="all" onclick="setInventoryFilter('all')" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition shrink-0 cursor-pointer">Vše</button>
+            <button type="button" data-filter="equipped" onclick="setInventoryFilter('equipped')" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition shrink-0 cursor-pointer">Nasazené</button>
+            <button type="button" data-filter="combat" onclick="setInventoryFilter('combat')" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition shrink-0 cursor-pointer">Zbraně &amp; Zbroj</button>
+            <button type="button" data-filter="consumable" onclick="setInventoryFilter('consumable')" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition shrink-0 cursor-pointer">Lektvary &amp; Jídlo</button>
+            <button type="button" data-filter="gear" onclick="setInventoryFilter('gear')" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition shrink-0 cursor-pointer">Výbava &amp; Poklady</button>
+          </div>
+          <p id="inv-drag-hint" class="text-[10px] text-inkMuted">Klepnutím na kartičku upravíte položku. Podržením prstu (nebo myší) ji přesunete na jiné místo.</p>
+        </div>
+
+        <!-- Kompaktni mrizka 3 vedle sebe na mobilu -->
+        <div id="inventory-list" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5 sm:gap-2.5"></div>
       </div>
 
     </section>
@@ -778,6 +831,110 @@
 
   </main>
 
+  <!-- Modal pro detail a upravu polozky z inventare -->
+  <div id="item-detail-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4 no-print" onclick="if(event.target===this) closeItemModal()">
+    <div class="bg-leather border-t sm:border border-gold/50 rounded-t-2xl sm:rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-borderWarm">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="modal-item-icon-preview" class="w-12 h-12 rounded-xl bg-obsidian border border-gold/50 flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <span class="block text-[10px] uppercase tracking-wider text-gold">Detail předmětu</span>
+            <h3 id="modal-item-heading" class="font-serif text-sm font-bold text-inkLight truncate">Předmět</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeItemModal()" class="w-8 h-8 rounded-xl bg-parchmentCard border border-borderWarm text-inkMuted hover:text-inkLight flex items-center justify-center text-lg cursor-pointer">&times;</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-[11px] text-inkMuted mb-1">Název</label>
+          <input type="text" id="modal-item-name" oninput="handleModalItemFieldChange('name', this.value)"
+            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm font-semibold text-inkLight" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-inkMuted mb-1">Počet</label>
+            <div class="flex items-center bg-obsidian border border-borderWarm rounded-xl overflow-hidden">
+              <button type="button" onclick="changeModalItemCount(-1)" class="w-9 h-9 text-base font-bold text-inkMuted hover:text-inkLight cursor-pointer">&minus;</button>
+              <input type="text" id="modal-item-qty" oninput="handleModalItemFieldChange('qty', this.value)"
+                class="flex-1 min-w-0 bg-transparent text-center text-sm font-semibold text-inkLight focus:outline-none" />
+              <button type="button" onclick="changeModalItemCount(1)" class="w-9 h-9 text-base font-bold text-inkMuted hover:text-inkLight cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-inkMuted mb-1">Váha 1 ks (kg)</label>
+            <div class="flex items-center gap-1">
+              <input type="number" step="0.01" min="0" id="modal-item-weight" oninput="handleModalItemFieldChange('weight', this.value)"
+                class="w-full px-2.5 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-center font-semibold text-goldBright" />
+              <button type="button" onclick="applyAutoWeightInModal()" class="h-9 px-2.5 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-xs font-semibold text-goldBright cursor-pointer shrink-0">
+                Auto
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs bg-parchmentDark border border-borderWarm rounded-xl px-3 py-2">
+          <span class="text-inkMuted">Celková váha položky:</span>
+          <span id="modal-item-total-weight" class="font-bold text-goldBright">0 kg</span>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-inkMuted mb-1">Obrázek / Ikona</label>
+          <select id="modal-item-icon" onchange="handleModalItemIconChange(this.value)"
+            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-inkLight">
+            <option value="auto">Automaticky podle názvu</option>
+            <option value="sword">Meč / Zbraň</option>
+            <option value="bow">Luk / Kuše</option>
+            <option value="arrows">Šípy / Toulec</option>
+            <option value="shield">Štít</option>
+            <option value="armor">Zbroj / Kyrys</option>
+            <option value="head">Kápě / Přilba</option>
+            <option value="gloves">Rukavice</option>
+            <option value="pants">Kalhoty</option>
+            <option value="boots">Boty</option>
+            <option value="cloak">Plášť</option>
+            <option value="potion">Lektvar</option>
+            <option value="wine">Víno / Láhev</option>
+            <option value="lantern">Lucerna / Olej</option>
+            <option value="food">Jídlo / Zásoby</option>
+            <option value="rope">Lano / Výbava</option>
+            <option value="book">Kniha / Svitek</option>
+            <option value="gem">Unikát / Šperk</option>
+            <option value="bag">Měšec / Ostatní</option>
+          </select>
+        </div>
+
+        <div id="modal-fill-section" class="hidden bg-parchmentDark border border-borderWarm rounded-xl p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-inkMuted">Kolik zbývá v nádobě:</span>
+            <span id="modal-item-fill-label" class="font-bold text-goldBright">100%</span>
+          </div>
+          <input type="range" min="0" max="100" step="5" id="modal-item-fill" oninput="handleModalItemFillChange(this.value)" class="w-full fluid-slider" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-inkMuted mb-1">Poznámka k předmětu</label>
+          <textarea id="modal-item-note" rows="2" placeholder="Vlastnosti, bonusy, odkud předmět pochází..." oninput="handleModalItemFieldChange('note', this.value)"
+            class="w-full px-3 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight resize-y"></textarea>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" id="modal-equip-btn" onclick="toggleEquipInModal()"
+          class="min-h-[40px] px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+          Nasadit / Sundat
+        </button>
+        <button type="button" onclick="removeItemInModal()"
+          class="min-h-[40px] px-3 py-2 rounded-xl bg-crimson/25 hover:bg-crimson/45 border border-crimson/50 text-xs font-semibold text-red-200 transition cursor-pointer">
+          Vyhodit z báglu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal pro reset -->
   <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 no-print">
     <div class="bg-leather border border-borderWarm rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <h3 class="font-serif text-base font-bold text-inkLight">Vymazat celý deník?</h3>
@@ -879,6 +1036,9 @@
 
     let state = loadState();
     let newItemWeightManuallyEdited = false;
+    let inventoryFilter = 'all';
+    let inventorySearch = '';
+    let activeModalItemIndex = null;
 
     function loadState() {
       try {
@@ -982,8 +1142,6 @@
       recalculateAllWeaponsUcOc();
     }
 
-    // ÚČ = oprava vybraného atributu + útočnost zbraně
-    // OČ = ZO + obrana zbraně (ZO už obsahuje kvalitu zbroje, štítu i opravu OBR)
     function recalculateAllWeaponsUcOc() {
       const zo = computeTotalZO();
       state.weapons.forEach((w) => {
@@ -1241,19 +1399,6 @@
       }
     }
 
-    function applyAutoWeightToInventoryItem(idx) {
-      const item = state.inventory[idx];
-      if (!item) return;
-      const est = estimateItemWeightKg(item.name);
-      if (est.weight !== null) {
-        item.weight = String(est.weight);
-        syncEncumbranceUI();
-        saveState();
-        renderInventory();
-        showToast(`${item.name || 'Předmět'}: ${formatWeightNumber(est.weight)} kg (${est.reason})`);
-      }
-    }
-
     function parseItemQuantityMultiplier(qtyStr) {
       if (!qtyStr) return 1;
       const str = String(qtyStr).trim().replace(',', '.');
@@ -1441,31 +1586,270 @@
       else if (icon === 'boots') equipSlot = 'boots';
       else if (icon === 'cloak') equipSlot = 'cloak';
 
-      return { icon, isFillable, equipSlot };
+      let category = 'gear';
+      if (['sword', 'bow', 'arrows', 'shield', 'armor', 'head', 'gloves', 'pants', 'boots', 'cloak'].includes(icon)) {
+        category = 'combat';
+      } else if (['potion', 'wine', 'food'].includes(icon)) {
+        category = 'consumable';
+      }
+
+      return { icon, isFillable, equipSlot, category };
     }
 
-    function getItemIconSVG(iconKey, sizeClass = 'w-7 h-7') {
-      const icons = {
-        sword: '<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/>',
-        bow: '<path d="M18 3c3 4 3 14 0 18M18 3L6 12l12 9M4 12h16"/>',
-        arrows: '<path d="M5 19L19 5M19 5h-6M19 5v6M9 19l10-10"/>',
-        shield: '<path d="M12 2L4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/>',
-        armor: '<path d="M6 4l4-2h4l4 2 2 5-3 2v9H7v-9L4 9l2-5z"/>',
-        head: '<path d="M6 15a6 6 0 0 1 12 0v3H6v-3zM4 18h16"/>',
-        gloves: '<path d="M8 11V6a1 1 0 0 1 2 0v4m0-4a1 1 0 0 1 2 0v4m0-3a1 1 0 0 1 2 0v5l2-1a1 1 0 0 1 1.4 1.4L14 19H8l-2-5v-3a1 1 0 0 1 2 0z"/>',
-        pants: '<path d="M7 3h10l2 18h-5l-2-10-2 10H5L7 3z"/>',
-        boots: '<path d="M7 4h6v10l5 3v3H6V4h1z"/>',
-        cloak: '<path d="M12 3L6 7l-2 14h16L18 7l-6-4z"/>',
-        potion: '<path d="M10 2h4M12 2v4M8 8h8l2 10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L8 8z"/>',
-        wine: '<path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3V2zM7 13h10"/>',
-        lantern: '<path d="M9 3h6M10 3v3h4V3M7 8h10l-1 11H8L7 8zM12 11v5"/>',
-        food: '<path d="M18 8c0-3-3-5-6-5S6 5 6 8c0 2 1 3 1 5v6h10v-6c0-2 1-3 1-5z"/>',
-        rope: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M17 17l4 4"/>',
-        book: '<path d="M4 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V4zM8 8h6M8 12h6"/>',
-        gem: '<polygon points="12 2 20 9 12 22 4 9 12 2"/><line x1="4" y1="9" x2="20" y2="9"/>',
-        bag: '<path d="M9 6V4h6v2M5 9h14l1 11H4L5 9z"/>'
+    // =========================================================
+    // PROPRACOVANE BAREVNE ILUSTRACE PREDMETU (SVG)
+    // =========================================================
+    let svgGradSeed = 0;
+    function getItemIconSVG(iconKey, sizeClass = 'w-9 h-9', fillPercent = null) {
+      svgGradSeed += 1;
+      const g = `ig_${svgGradSeed}`;
+      const pct = typeof fillPercent === 'number' ? Math.max(0, Math.min(100, fillPercent)) : 80;
+
+      const illustrations = {
+        sword: `
+          <defs>
+            <linearGradient id="${g}_blade" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="50%" stop-color="#94a3b8"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+            <linearGradient id="${g}_gold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#b45309"/>
+              <stop offset="50%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+          </defs>
+          <path d="M27 5L35 5L35 13L17 31L13 27Z" fill="url(#${g}_blade)" stroke="#334155" stroke-width="1.2"/>
+          <line x1="33" y1="7" x2="16" y2="24" stroke="#ffffff" stroke-width="1.2" opacity="0.75"/>
+          <path d="M9 23L21 35L19 37L7 25Z" fill="url(#${g}_gold)" stroke="#78350f" stroke-width="1.1"/>
+          <path d="M12 29L6 35L9 38L15 32Z" fill="#7c2d12" stroke="#451a03" stroke-width="1.1"/>
+          <circle cx="6.5" cy="36.5" r="2.5" fill="url(#${g}_gold)" stroke="#78350f" stroke-width="1"/>
+        `,
+        bow: `
+          <defs>
+            <linearGradient id="${g}_wood" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d97706"/>
+              <stop offset="50%" stop-color="#92400e"/>
+              <stop offset="100%" stop-color="#451a03"/>
+            </linearGradient>
+          </defs>
+          <path d="M13 5C29 10 31 30 13 35C24 28 24 12 13 5Z" fill="url(#${g}_wood)" stroke="#451a03" stroke-width="1.2"/>
+          <line x1="13" y1="5" x2="13" y2="35" stroke="#e2e8f0" stroke-width="1.1" stroke-dasharray="2 1"/>
+          <line x1="7" y1="20" x2="34" y2="20" stroke="#cbd5e1" stroke-width="1.6"/>
+          <polygon points="36,20 30,17 31.5,20 30,23" fill="#f1f5f9" stroke="#475569" stroke-width="0.9"/>
+          <path d="M7 20L4 17.5L8 17.5L10 20L8 22.5L4 22.5Z" fill="#dc2626"/>
+        `,
+        arrows: `
+          <defs>
+            <linearGradient id="${g}_quiv" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#9a3412"/>
+              <stop offset="100%" stop-color="#431407"/>
+            </linearGradient>
+          </defs>
+          <line x1="16" y1="16" x2="29" y2="5" stroke="#e2e8f0" stroke-width="1.5"/>
+          <polygon points="31,4 26,5 29,8" fill="#cbd5e1"/>
+          <line x1="21" y1="19" x2="34" y2="8" stroke="#e2e8f0" stroke-width="1.5"/>
+          <polygon points="36,7 31,8 34,11" fill="#cbd5e1"/>
+          <path d="M12 14L23 22L15 35L7 29Z" fill="url(#${g}_quiv)" stroke="#fbbf24" stroke-width="1.2"/>
+          <path d="M10 19L19 26" stroke="#d97706" stroke-width="2"/>
+        `,
+        shield: `
+          <defs>
+            <linearGradient id="${g}_sh" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#991b1b"/>
+              <stop offset="55%" stop-color="#7f1d1d"/>
+              <stop offset="100%" stop-color="#450a0a"/>
+            </linearGradient>
+            <linearGradient id="${g}_rim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="50%" stop-color="#d97706"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+          </defs>
+          <path d="M20 4L33 9V19C33 27.5 27.3 33.5 20 36C12.7 33.5 7 27.5 7 19V9L20 4Z" fill="url(#${g}_sh)" stroke="url(#${g}_rim)" stroke-width="2.4"/>
+          <path d="M20 7V33M10 18H30" stroke="url(#${g}_rim)" stroke-width="1.5" opacity="0.8"/>
+          <circle cx="20" cy="18" r="4.2" fill="url(#${g}_rim)" stroke="#78350f" stroke-width="1.1"/>
+          <circle cx="19" cy="17" r="1.2" fill="#fef3c7"/>
+        `,
+        armor: `
+          <defs>
+            <linearGradient id="${g}_steel" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#cbd5e1"/>
+              <stop offset="50%" stop-color="#64748b"/>
+              <stop offset="100%" stop-color="#334155"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 6L16 9H24L28 6L34 11L31 18L29 17V33H11V17L9 18L6 11L12 6Z" fill="url(#${g}_steel)" stroke="#1e293b" stroke-width="1.3"/>
+          <path d="M15 9L20 15L25 9" fill="none" stroke="#fbbf24" stroke-width="1.6"/>
+          <path d="M12 22H28M12 27H28" stroke="#94a3b8" stroke-width="1.1"/>
+          <path d="M14 12L17 15" stroke="#f8fafc" stroke-width="1.2" opacity="0.7"/>
+        `,
+        head: `
+          <defs>
+            <linearGradient id="${g}_helm" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#cbd5e1"/>
+              <stop offset="60%" stop-color="#64748b"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+          </defs>
+          <path d="M9 23C9 12 14 7 20 7C26 7 31 12 31 23L33 28H7L9 23Z" fill="url(#${g}_helm)" stroke="#fbbf24" stroke-width="1.4"/>
+          <path d="M20 7V28M11 21H29" stroke="#fbbf24" stroke-width="1.4"/>
+          <path d="M14 12C16 10 18 10 19 10" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
+        `,
+        gloves: `
+          <defs>
+            <linearGradient id="${g}_lth" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#b45309"/>
+              <stop offset="100%" stop-color="#451a03"/>
+            </linearGradient>
+          </defs>
+          <path d="M13 17V9A1.8 1.8 0 0 1 16.5 9V16M16.5 15V8A1.8 1.8 0 0 1 20 8V16M20 15V9.5A1.8 1.8 0 0 1 23.5 9.5V17M23.5 16V12A1.7 1.7 0 0 1 27 12V23L29 21A1.8 1.8 0 0 1 31.5 23.5L25 32H13L10 23V18A1.8 1.8 0 0 1 13 17Z" fill="url(#${g}_lth)" stroke="#fbbf24" stroke-width="1.2"/>
+          <rect x="13" y="27" width="12" height="4" rx="1" fill="#78350f" stroke="#fbbf24" stroke-width="1"/>
+        `,
+        pants: `
+          <defs>
+            <linearGradient id="${g}_pnt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#78350f"/>
+              <stop offset="100%" stop-color="#3b2314"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 6H28L31 34H23L20 18L17 34H9L12 6Z" fill="url(#${g}_pnt)" stroke="#a16207" stroke-width="1.3"/>
+          <rect x="12" y="6" width="16" height="3.5" fill="#451a03" stroke="#fbbf24" stroke-width="1"/>
+          <rect x="18.5" y="6" width="3" height="3.5" fill="#fbbf24"/>
+        `,
+        boots: `
+          <defs>
+            <linearGradient id="${g}_bt" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#92400e"/>
+              <stop offset="100%" stop-color="#3b1d0c"/>
+            </linearGradient>
+          </defs>
+          <path d="M11 7H21V23L30 27C31.5 27.7 32 29 32 31V33H9V7H11Z" fill="url(#${g}_bt)" stroke="#d97706" stroke-width="1.3"/>
+          <rect x="10" y="7" width="11" height="4" fill="#b45309" stroke="#fbbf24" stroke-width="1"/>
+          <line x1="9" y1="31" x2="32" y2="31" stroke="#1c1917" stroke-width="2"/>
+        `,
+        cloak: `
+          <defs>
+            <linearGradient id="${g}_clk" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#15803d"/>
+              <stop offset="60%" stop-color="#14532d"/>
+              <stop offset="100%" stop-color="#052e16"/>
+            </linearGradient>
+          </defs>
+          <path d="M20 5L11 10L7 34H33L29 10L20 5Z" fill="url(#${g}_clk)" stroke="#4ade80" stroke-width="1.2"/>
+          <path d="M15 9Q20 14 25 9" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
+          <circle cx="15" cy="9" r="1.8" fill="#fbbf24"/>
+          <circle cx="25" cy="9" r="1.8" fill="#fbbf24"/>
+        `,
+        potion: `
+          <defs>
+            <linearGradient id="${g}_liq" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f43f5e"/>
+              <stop offset="100%" stop-color="#881337"/>
+            </linearGradient>
+          </defs>
+          <rect x="17" y="4" width="6" height="4" rx="1" fill="#b45309" stroke="#78350f" stroke-width="1"/>
+          <path d="M16 8H24V12L30 20C32 23 31 34 25 35H15C9 34 8 23 10 20L16 12V8Z" fill="#1e293b" fill-opacity="0.55" stroke="#94a3b8" stroke-width="1.4"/>
+          <path d="M11 23C10 26 11 33 15.5 34H24.5C29 33 30 26 29 23Z" fill="url(#${g}_liq)" opacity="${Math.max(0.2, pct / 100)}"/>
+          <path d="M13 21C12 24 12 28 14 31" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+          <circle cx="22" cy="28" r="1.3" fill="#fda4af"/>
+        `,
+        wine: `
+          <defs>
+            <linearGradient id="${g}_btl" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#14532d"/>
+              <stop offset="50%" stop-color="#166534"/>
+              <stop offset="100%" stop-color="#052e16"/>
+            </linearGradient>
+          </defs>
+          <rect x="17.5" y="3" width="5" height="3.5" rx="1" fill="#d97706"/>
+          <path d="M17 6.5H23V12L27 16.5V34C27 35.5 25.8 36.5 24.3 36.5H15.7C14.2 36.5 13 35.5 13 34V16.5L17 12V6.5Z" fill="url(#${g}_btl)" stroke="#86efac" stroke-width="1.2"/>
+          <rect x="14.5" y="20" width="11" height="9" rx="1" fill="#fef3c7" stroke="#b45309" stroke-width="0.9"/>
+          <line x1="16.5" y1="23" x2="23.5" y2="23" stroke="#991b1b" stroke-width="1.3"/>
+          <line x1="17" y1="26" x2="23" y2="26" stroke="#78350f" stroke-width="1"/>
+          <line x1="15" y1="17" x2="15" y2="33" stroke="#ffffff" stroke-width="1.2" opacity="0.55"/>
+        `,
+        lantern: `
+          <defs>
+            <radialGradient id="${g}_glow" cx="50%" cy="55%" r="50%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="60%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </radialGradient>
+          </defs>
+          <path d="M16 6A4 4 0 0 1 24 6" fill="none" stroke="#d97706" stroke-width="1.8"/>
+          <path d="M13 10H27L29 13H11L13 10Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.1"/>
+          <polygon points="13,13 27,13 25,30 15,30" fill="url(#${g}_glow)" stroke="#fbbf24" stroke-width="1.3"/>
+          <path d="M20 17C22 20 22.5 23 20 26C17.5 23 18 20 20 17Z" fill="#ffffff" opacity="0.9"/>
+          <rect x="12" y="30" width="16" height="4" rx="1" fill="#78350f" stroke="#fbbf24" stroke-width="1.1"/>
+        `,
+        food: `
+          <defs>
+            <linearGradient id="${g}_brd" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+          </defs>
+          <path d="M7 22C7 14 13 10 20 10C27 10 33 14 33 22C33 26 30 29 26 29H14C10 29 7 26 7 22Z" fill="url(#${g}_brd)" stroke="#451a03" stroke-width="1.3"/>
+          <path d="M14 14L17 19M20 13L22 18M25 14L27 19" stroke="#fef3c7" stroke-width="1.5" stroke-linecap="round"/>
+          <ellipse cx="27" cy="27" rx="7" ry="4.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.2"/>
+          <circle cx="25" cy="26.5" r="1" fill="#ca8a04"/>
+          <circle cx="29" cy="27.5" r="0.9" fill="#ca8a04"/>
+        `,
+        rope: `
+          <defs>
+            <linearGradient id="${g}_rp" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#854d0e"/>
+            </linearGradient>
+          </defs>
+          <circle cx="20" cy="20" r="12" fill="none" stroke="url(#${g}_rp)" stroke-width="4.5"/>
+          <circle cx="20" cy="20" r="12" fill="none" stroke="#422006" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <circle cx="20" cy="20" r="7" fill="none" stroke="#ca8a04" stroke-width="2.5"/>
+          <path d="M28 28L35 35" stroke="#eab308" stroke-width="3.5" stroke-linecap="round"/>
+        `,
+        book: `
+          <defs>
+            <linearGradient id="${g}_bk" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6d28d9"/>
+              <stop offset="100%" stop-color="#3b0764"/>
+            </linearGradient>
+          </defs>
+          <path d="M9 6H29C30.5 6 31.5 7 31.5 8.5V32C31.5 33.5 30.5 34.5 29 34.5H11C9.5 34.5 8.5 33.5 8.5 32V8.5C8.5 7 9.5 6 9 6Z" fill="url(#${g}_bk)" stroke="#fbbf24" stroke-width="1.4"/>
+          <rect x="8.5" y="6" width="4" height="28.5" fill="#4c1d95" stroke="#fbbf24" stroke-width="1"/>
+          <polygon points="21,13 24,19 21,25 18,19" fill="#fbbf24" stroke="#fef3c7" stroke-width="0.9"/>
+          <line x1="15" y1="29" x2="27" y2="29" stroke="#fde68a" stroke-width="1.2"/>
+        `,
+        gem: `
+          <defs>
+            <linearGradient id="${g}_gm" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#67e8f9"/>
+              <stop offset="50%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </linearGradient>
+          </defs>
+          <polygon points="13,7 27,7 34,15 20,34 6,15" fill="url(#${g}_gm)" stroke="#e0f2fe" stroke-width="1.3"/>
+          <polygon points="13,7 27,7 24,15 16,15" fill="#bae6fd" opacity="0.65"/>
+          <line x1="6" y1="15" x2="34" y2="15" stroke="#e0f2fe" stroke-width="1"/>
+          <line x1="16" y1="15" x2="20" y2="34" stroke="#bae6fd" stroke-width="1"/>
+          <line x1="24" y1="15" x2="20" y2="34" stroke="#bae6fd" stroke-width="1"/>
+        `,
+        bag: `
+          <defs>
+            <linearGradient id="${g}_bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#b45309"/>
+              <stop offset="60%" stop-color="#78350f"/>
+              <stop offset="100%" stop-color="#451a03"/>
+            </linearGradient>
+          </defs>
+          <path d="M14 7L17 12H23L26 7L23 5H17L14 7Z" fill="#92400e" stroke="#fbbf24" stroke-width="1.1"/>
+          <path d="M15 12H25L32 22C33.5 26 32 34 26 35H14C8 34 6.5 26 8 22L15 12Z" fill="url(#${g}_bg)" stroke="#d97706" stroke-width="1.3"/>
+          <path d="M13 13H27" stroke="#fbbf24" stroke-width="2"/>
+          <circle cx="20" cy="24" r="3" fill="#fbbf24" stroke="#78350f" stroke-width="0.9"/>
+        `
       };
-      return `<svg class="${sizeClass} text-gold shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${icons[iconKey] || icons.bag}</svg>`;
+
+      return `<svg class="${sizeClass} shrink-0 drop-shadow" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round">${illustrations[iconKey] || illustrations.bag}</svg>`;
     }
 
     function switchTab(tabId) {
@@ -1759,7 +2143,7 @@
     }
 
     // =========================================================
-    // INVENTAR & PAPER-DOLL
+    // KOMPAKTNI INVENTAR (MRIZKA 3x NA MOBILU + DRAG & DROP + DETAIL)
     // =========================================================
     function toggleAddItemForm() {
       const form = document.getElementById('add-item-form');
@@ -1778,27 +2162,31 @@
       }
     }
 
-    function changeInventoryCount(idx, delta) {
-      const item = state.inventory[idx];
-      if (!item) return;
-      const raw = String(item.qty ?? '').trim();
-      const match = raw.match(/^(\d+(?:[.,]\d+)?)(.*)$/);
-      let currentNum = 1;
-      let suffix = ' ks';
-      if (match) {
-        currentNum = parseFloat(match[1].replace(',', '.')) || 0;
-        suffix = match[2] || '';
-      } else if (raw !== '') {
-        item.qty = `${Math.max(0, 1 + delta)}× ${raw}`;
-        syncEncumbranceUI();
-        saveState();
-        renderInventory();
-        return;
-      }
-      item.qty = `${Math.max(0, Math.round((currentNum + delta) * 100) / 100)}${suffix}`;
-      syncEncumbranceUI();
-      saveState();
+    function setInventoryFilter(filterKey) {
+      inventoryFilter = filterKey;
       renderInventory();
+    }
+
+    function setInventorySearch(val) {
+      inventorySearch = val || '';
+      const clearBtn = document.getElementById('inv-search-clear');
+      if (clearBtn) clearBtn.classList.toggle('hidden', inventorySearch.trim() === '');
+      renderInventory();
+    }
+
+    function clearInventorySearch() {
+      const inp = document.getElementById('inv-search-input');
+      if (inp) inp.value = '';
+      setInventorySearch('');
+    }
+
+    function updateFilterButtonsUI() {
+      document.querySelectorAll('.inv-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === inventoryFilter;
+        btn.className = active
+          ? 'inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-gold bg-parchmentCard text-goldBright transition shrink-0 cursor-pointer'
+          : 'inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border border-borderWarm bg-obsidian/80 text-inkMuted hover:text-inkLight transition shrink-0 cursor-pointer';
+      });
     }
 
     function handleAddItem(e) {
@@ -1830,7 +2218,8 @@
         icon: meta.icon,
         isFillable: meta.isFillable,
         fillPercent: meta.isFillable ? 100 : null,
-        equipped: false
+        equipped: false,
+        note: ''
       });
 
       if (nameInput) nameInput.value = '';
@@ -1844,92 +2233,426 @@
       saveState();
       renderInventory();
       updatePaperDoll();
+      showToast(`Přidáno do báglu: ${name}`);
     }
 
     function renderInventory() {
+      updateFilterButtonsUI();
       const container = document.getElementById('inventory-list');
+      const countBadge = document.getElementById('inv-count-badge');
       if (!container) return;
+
+      if (countBadge) {
+        countBadge.textContent = `${state.inventory.length} položek`;
+      }
+
       if (!state.inventory.length) {
-        container.innerHTML = `<div class="col-span-full py-6 text-center bg-obsidian/50 border border-dashed border-borderWarm rounded-xl"><p class="text-xs text-inkMuted">Bágl je prázdný.</p></div>`;
+        container.innerHTML = `<div class="col-span-full py-8 text-center bg-obsidian/50 border border-dashed border-borderWarm rounded-xl"><p class="text-xs text-inkMuted">Bágl je zatím prázdný.</p></div>`;
         return;
       }
 
-      container.innerHTML = state.inventory.map((item, idx) => {
-        const meta = detectItemMeta(item.name, item.chosenIcon);
+      const searchNorm = normalizeText(inventorySearch);
+      const isFiltered = inventoryFilter !== 'all' || searchNorm !== '';
+
+      const visibleEntries = state.inventory
+        .map((item, idx) => {
+          const meta = detectItemMeta(item.name, item.chosenIcon);
+          return { item, idx, meta };
+        })
+        .filter(({ item, meta }) => {
+          if (inventoryFilter === 'equipped' && !item.equipped) return false;
+          if (inventoryFilter === 'combat' && meta.category !== 'combat') return false;
+          if (inventoryFilter === 'consumable' && meta.category !== 'consumable') return false;
+          if (inventoryFilter === 'gear' && meta.category !== 'gear') return false;
+          if (searchNorm) {
+            const hay = normalizeText((item.name || '') + ' ' + (item.note || ''));
+            if (!hay.includes(searchNorm)) return false;
+          }
+          return true;
+        });
+
+      const dragHint = document.getElementById('inv-drag-hint');
+      if (dragHint) {
+        dragHint.textContent = isFiltered
+          ? 'Při zapnutém filtru je přesouvání vypnuté. Klepnutím na položku ji upravíte.'
+          : 'Klepnutím na kartičku upravíte položku. Podržením prstu (nebo myší) ji přesunete na jiné místo.';
+      }
+
+      if (!visibleEntries.length) {
+        container.innerHTML = `<div class="col-span-full py-6 text-center bg-obsidian/50 border border-dashed border-borderWarm rounded-xl"><p class="text-xs text-inkMuted">Žádný předmět neodpovídá filtru.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = visibleEntries.map(({ item, idx, meta }) => {
         const iconKey = item.icon || meta.icon;
         const fillable = item.isFillable || meta.isFillable;
         const pct = typeof item.fillPercent === 'number' ? item.fillPercent : 100;
         const itemTotalKg = computeItemTotalWeight(item);
+        const qtyLabel = (item.qty || '1 ks').trim();
+        const weightLabel = itemTotalKg > 0 ? `${formatWeightNumber(itemTotalKg)} kg` : '';
 
         return `
-          <div class="bg-parchmentDark border ${item.equipped ? 'border-gold/80' : 'border-borderWarm'} rounded-xl p-2 flex flex-col gap-1.5 print-break-avoid">
-            <div class="flex items-center gap-2">
-              <div class="w-11 h-11 rounded-lg bg-obsidian border ${item.equipped ? 'border-gold/70' : 'border-borderWarm'} flex items-center justify-center shrink-0 no-print">
-                ${getItemIconSVG(iconKey, 'w-6 h-6')}
-              </div>
-              <div class="flex-1 min-w-0">
-                <input type="text" value="${escapeAttr(item.name)}" oninput="updateInventoryItem(${idx}, 'name', this.value)"
-                  class="w-full bg-transparent font-semibold text-xs sm:text-sm text-inkLight focus:outline-none truncate" />
-                <div class="flex flex-wrap items-center gap-1 mt-1">
-                  <div class="inline-flex items-center bg-obsidian border border-borderWarm/80 rounded overflow-hidden">
-                    <button type="button" onclick="changeInventoryCount(${idx}, -1)" class="w-6 h-6 text-xs font-bold text-inkMuted hover:text-inkLight cursor-pointer no-print">&minus;</button>
-                    <input type="text" value="${escapeAttr(item.qty)}" placeholder="1 ks" oninput="updateInventoryItem(${idx}, 'qty', this.value)"
-                      class="w-11 bg-transparent text-[11px] text-center text-inkLight focus:outline-none" />
-                    <button type="button" onclick="changeInventoryCount(${idx}, 1)" class="w-6 h-6 text-xs font-bold text-inkMuted hover:text-inkLight cursor-pointer no-print">+</button>
-                  </div>
-                  <div class="inline-flex items-center gap-0.5 bg-obsidian border border-borderWarm/80 rounded px-1 h-6">
-                    <input type="number" step="0.01" min="0" value="${escapeAttr(item.weight ?? '')}" placeholder="0" oninput="updateInventoryItem(${idx}, 'weight', this.value)"
-                      class="w-10 bg-transparent text-[11px] text-right font-medium text-goldBright focus:outline-none" />
-                    <span class="text-[10px] text-inkMuted">kg</span>
-                    <button type="button" onclick="applyAutoWeightToInventoryItem(${idx})" class="px-1 py-0.5 rounded bg-parchmentCard text-[10px] font-semibold text-goldBright cursor-pointer no-print">auto</button>
-                  </div>
-                  <span class="text-[11px] text-inkMuted" id="item-total-kg-${idx}">${itemTotalKg > 0 ? `= ${formatWeightNumber(itemTotalKg)} kg` : ''}</span>
-                </div>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="toggleEquipItem(${idx})" class="w-7 h-7 rounded-lg flex items-center justify-center border cursor-pointer ${item.equipped ? 'bg-gold text-obsidian border-gold' : 'bg-obsidian text-inkMuted border-borderWarm'}">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${item.equipped ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 2L4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/></svg>
-                </button>
-                <button type="button" onclick="removeInventoryItem(${idx})" class="w-7 h-7 rounded-lg flex items-center justify-center text-inkMuted hover:text-red-400 cursor-pointer no-print">&times;</button>
-              </div>
+          <div data-inv-idx="${idx}" data-reorderable="${isFiltered ? '0' : '1'}"
+            class="inv-tile relative bg-parchmentDark hover:bg-parchmentCard border ${item.equipped ? 'border-gold shadow-[inset_0_0_12px_rgba(212,163,72,0.16)]' : 'border-borderWarm'} rounded-xl p-1.5 sm:p-2 flex flex-col items-center text-center cursor-pointer print-break-avoid">
+
+            <!-- Horni lista karticky: nasazeni & poznamka -->
+            <div class="w-full flex items-center justify-between gap-1 mb-0.5 min-h-[16px]">
+              ${item.equipped
+                ? `<span class="px-1.5 py-0.2 rounded bg-gold text-obsidian text-[9px] font-bold uppercase tracking-tight leading-tight">Nasazeno</span>`
+                : `<span class="w-2 h-2 rounded-full ${item.note ? 'bg-sky-400/80' : 'bg-transparent'}"></span>`
+              }
+              <button type="button" onclick="event.stopPropagation(); toggleEquipItem(${idx})" title="Rychle nasadit / sundat"
+                class="w-5 h-5 rounded flex items-center justify-center ${item.equipped ? 'text-goldBright' : 'text-inkMuted/60 hover:text-gold'} cursor-pointer no-print">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${item.equipped ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2L4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/>
+                </svg>
+              </button>
             </div>
-            ${fillable ? `
-              <div class="flex items-center gap-2 pt-1 border-t border-borderWarm/40">
-                <span class="text-[10px] text-inkMuted">Obsah:</span>
-                <input type="range" min="0" max="100" step="5" value="${pct}" oninput="updateInventoryFill(${idx}, this.value)" class="flex-1 fluid-slider" />
-                <span class="text-[10px] font-bold text-goldBright w-8 text-right">${pct}%</span>
-              </div>
-            ` : ''}
+
+            <!-- Barevny obrazek -->
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-obsidian/90 border ${item.equipped ? 'border-gold/50' : 'border-borderWarm/80'} flex items-center justify-center my-0.5 relative">
+              ${getItemIconSVG(iconKey, 'w-8 h-8 sm:w-9 sm:h-9', fillable ? pct : null)}
+              ${fillable ? `
+                <div class="absolute bottom-0.5 left-1 right-1 h-1 bg-black/80 rounded-full overflow-hidden">
+                  <div class="h-full ${pct <= 25 ? 'bg-red-500' : 'bg-gold'}" style="width: ${pct}%"></div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Nazev (max 2 radky) -->
+            <div class="w-full font-semibold text-[11px] sm:text-xs text-inkLight leading-tight line-clamp-2 min-h-[28px] flex items-center justify-center px-0.5 mt-0.5">
+              ${escapeHTML(item.name || 'Bez názvu')}
+            </div>
+
+            <!-- Spodni stitek: pocet + vaha -->
+            <div class="w-full mt-1 pt-1 border-t border-borderWarm/50 flex items-center justify-between gap-1 text-[10px] leading-none">
+              <span class="px-1.5 py-0.5 rounded bg-obsidian text-inkLight font-medium truncate">${escapeHTML(qtyLabel)}</span>
+              <span class="text-goldBright font-semibold shrink-0">${escapeHTML(weightLabel)}</span>
+            </div>
           </div>
         `;
       }).join('');
+
+      attachInventoryTileInteractions();
     }
 
-    function updateInventoryItem(idx, field, val) {
+    // =========================================================
+    // PRESOUVANI POLOZEK PRSTEM I MYSI + KLEPNUTI PRO DETAIL
+    // =========================================================
+    function attachInventoryTileInteractions() {
+      const container = document.getElementById('inventory-list');
+      if (!container) return;
+      const tiles = container.querySelectorAll('.inv-tile');
+
+      tiles.forEach(tile => {
+        const idx = Number(tile.dataset.invIdx);
+        const canReorder = tile.dataset.reorderable === '1';
+
+        let pressTimer = null;
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+        let ghostEl = null;
+        let currentTargetIdx = idx;
+        let pointerId = null;
+
+        const cleanupDrag = () => {
+          clearTimeout(pressTimer);
+          if (ghostEl) {
+            ghostEl.remove();
+            ghostEl = null;
+          }
+          container.querySelectorAll('.inv-tile').forEach(el => {
+            el.classList.remove('is-dragging', 'drag-over');
+          });
+          document.body.style.overflow = '';
+        };
+
+        const startDrag = (clientX, clientY) => {
+          isDragging = true;
+          tile.classList.add('is-dragging');
+          document.body.style.overflow = 'hidden';
+
+          ghostEl = tile.cloneNode(true);
+          ghostEl.id = 'drag-ghost';
+          ghostEl.style.width = tile.offsetWidth + 'px';
+          ghostEl.style.height = tile.offsetHeight + 'px';
+          ghostEl.style.left = clientX + 'px';
+          ghostEl.style.top = clientY + 'px';
+          document.body.appendChild(ghostEl);
+
+          if (navigator.vibrate) {
+            try { navigator.vibrate(25); } catch (_) {}
+          }
+        };
+
+        tile.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          if (e.button !== undefined && e.button !== 0) return;
+
+          pointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          isDragging = false;
+          currentTargetIdx = idx;
+
+          if (canReorder) {
+            pressTimer = setTimeout(() => {
+              try { tile.setPointerCapture(pointerId); } catch (_) {}
+              startDrag(startX, startY);
+            }, 240);
+          }
+        });
+
+        tile.addEventListener('pointermove', (e) => {
+          if (pointerId !== e.pointerId) return;
+          const dx = Math.abs(e.clientX - startX);
+          const dy = Math.abs(e.clientY - startY);
+
+          if (!isDragging) {
+            if (dx > 8 || dy > 8) {
+              clearTimeout(pressTimer);
+            }
+            return;
+          }
+
+          e.preventDefault();
+          if (ghostEl) {
+            ghostEl.style.left = e.clientX + 'px';
+            ghostEl.style.top = e.clientY + 'px';
+          }
+
+          const under = document.elementFromPoint(e.clientX, e.clientY);
+          const overTile = under ? under.closest('.inv-tile') : null;
+          container.querySelectorAll('.inv-tile').forEach(el => el.classList.remove('drag-over'));
+          if (overTile && overTile !== tile) {
+            overTile.classList.add('drag-over');
+            currentTargetIdx = Number(overTile.dataset.invIdx);
+          } else {
+            currentTargetIdx = idx;
+          }
+        });
+
+        const finishPointer = (e) => {
+          if (pointerId !== e.pointerId) return;
+          clearTimeout(pressTimer);
+
+          if (isDragging) {
+            const targetIdx = currentTargetIdx;
+            cleanupDrag();
+            isDragging = false;
+            pointerId = null;
+
+            if (Number.isFinite(targetIdx) && targetIdx !== idx && state.inventory[idx] && state.inventory[targetIdx]) {
+              const [moved] = state.inventory.splice(idx, 1);
+              state.inventory.splice(targetIdx, 0, moved);
+              saveState();
+              renderInventory();
+            }
+            return;
+          }
+
+          const dx = Math.abs(e.clientX - startX);
+          const dy = Math.abs(e.clientY - startY);
+          pointerId = null;
+          if (dx < 8 && dy < 8 && !e.target.closest('button')) {
+            openItemModal(idx);
+          }
+        };
+
+        tile.addEventListener('pointerup', finishPointer);
+        tile.addEventListener('pointercancel', () => {
+          cleanupDrag();
+          isDragging = false;
+          pointerId = null;
+        });
+      });
+    }
+
+    // =========================================================
+    // MODAL PRO DETAIL & UPRAVU PREDMETU
+    // =========================================================
+    function openItemModal(idx) {
       const item = state.inventory[idx];
       if (!item) return;
-      item[field] = val;
-      if (field === 'name' && (!item.chosenIcon || item.chosenIcon === 'auto')) {
-        const meta = detectItemMeta(val, 'auto');
-        item.icon = meta.icon;
-        item.isFillable = meta.isFillable;
-        if (meta.isFillable && typeof item.fillPercent !== 'number') item.fillPercent = 100;
+      activeModalItemIndex = idx;
+
+      const meta = detectItemMeta(item.name, item.chosenIcon);
+      const iconKey = item.icon || meta.icon;
+      const fillable = item.isFillable || meta.isFillable;
+      const pct = typeof item.fillPercent === 'number' ? item.fillPercent : 100;
+
+      document.getElementById('modal-item-heading').textContent = item.name || 'Bez názvu';
+      document.getElementById('modal-item-icon-preview').innerHTML = getItemIconSVG(iconKey, 'w-9 h-9', fillable ? pct : null);
+      document.getElementById('modal-item-name').value = item.name || '';
+      document.getElementById('modal-item-qty').value = item.qty || '1 ks';
+      document.getElementById('modal-item-weight').value = item.weight ?? '';
+      document.getElementById('modal-item-icon').value = item.chosenIcon || 'auto';
+      document.getElementById('modal-item-note').value = item.note || '';
+
+      const fillSection = document.getElementById('modal-fill-section');
+      if (fillable) {
+        fillSection.classList.remove('hidden');
+        document.getElementById('modal-item-fill').value = pct;
+        document.getElementById('modal-item-fill-label').textContent = `${pct}%`;
+      } else {
+        fillSection.classList.add('hidden');
       }
-      if (field === 'name') updatePaperDoll();
+
+      syncModalEquipButton(item);
+      syncModalTotalWeight(item);
+
+      const modal = document.getElementById('item-detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeItemModal() {
+      const modal = document.getElementById('item-detail-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeModalItemIndex = null;
+    }
+
+    function syncModalEquipButton(item) {
+      const btn = document.getElementById('modal-equip-btn');
+      if (!btn) return;
+      if (item.equipped) {
+        btn.className = 'min-h-[40px] px-3 py-2 rounded-xl bg-gold text-obsidian border border-gold text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer';
+        btn.textContent = 'Sundat z postavy';
+      } else {
+        btn.className = 'min-h-[40px] px-3 py-2 rounded-xl bg-parchmentCard hover:bg-borderWarm/70 text-goldBright border border-gold/50 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer';
+        btn.textContent = 'Nasadit na postavu';
+      }
+    }
+
+    function syncModalTotalWeight(item) {
+      const totalKg = computeItemTotalWeight(item);
+      const el = document.getElementById('modal-item-total-weight');
+      if (el) el.textContent = `${formatWeightNumber(totalKg)} kg`;
+    }
+
+    function handleModalItemFieldChange(field, val) {
+      if (activeModalItemIndex === null) return;
+      const item = state.inventory[activeModalItemIndex];
+      if (!item) return;
+
+      item[field] = val;
+      if (field === 'name') {
+        document.getElementById('modal-item-heading').textContent = val.trim() || 'Bez názvu';
+        if (!item.chosenIcon || item.chosenIcon === 'auto') {
+          const meta = detectItemMeta(val, 'auto');
+          item.icon = meta.icon;
+          item.isFillable = meta.isFillable;
+          if (meta.isFillable && typeof item.fillPercent !== 'number') item.fillPercent = 100;
+          const pct = typeof item.fillPercent === 'number' ? item.fillPercent : 100;
+          document.getElementById('modal-item-icon-preview').innerHTML = getItemIconSVG(item.icon, 'w-9 h-9', item.isFillable ? pct : null);
+          document.getElementById('modal-fill-section').classList.toggle('hidden', !item.isFillable);
+        }
+        updatePaperDoll();
+      }
       if (field === 'qty' || field === 'weight') {
-        const itemTotalKg = computeItemTotalWeight(item);
-        const totalSpan = document.getElementById(`item-total-kg-${idx}`);
-        if (totalSpan) totalSpan.textContent = itemTotalKg > 0 ? `= ${formatWeightNumber(itemTotalKg)} kg` : '';
+        syncModalTotalWeight(item);
         syncEncumbranceUI();
       }
       saveState();
+      renderInventory();
     }
 
-    function updateInventoryFill(idx, val) {
-      if (!state.inventory[idx]) return;
-      state.inventory[idx].fillPercent = Number(val);
+    function changeModalItemCount(delta) {
+      if (activeModalItemIndex === null) return;
+      const item = state.inventory[activeModalItemIndex];
+      if (!item) return;
+
+      const raw = String(item.qty ?? '').trim();
+      const match = raw.match(/^(\d+(?:[.,]\d+)?)(.*)$/);
+      let currentNum = 1;
+      let suffix = ' ks';
+      if (match) {
+        currentNum = parseFloat(match[1].replace(',', '.')) || 0;
+        suffix = match[2] || '';
+      } else if (raw !== '') {
+        item.qty = `${Math.max(0, 1 + delta)}× ${raw}`;
+        document.getElementById('modal-item-qty').value = item.qty;
+        syncModalTotalWeight(item);
+        syncEncumbranceUI();
+        saveState();
+        renderInventory();
+        return;
+      }
+      item.qty = `${Math.max(0, Math.round((currentNum + delta) * 100) / 100)}${suffix}`;
+      document.getElementById('modal-item-qty').value = item.qty;
+      syncModalTotalWeight(item);
+      syncEncumbranceUI();
       saveState();
       renderInventory();
+    }
+
+    function applyAutoWeightInModal() {
+      if (activeModalItemIndex === null) return;
+      const item = state.inventory[activeModalItemIndex];
+      if (!item) return;
+      const est = estimateItemWeightKg(item.name);
+      if (est.weight !== null) {
+        item.weight = String(est.weight);
+        document.getElementById('modal-item-weight').value = item.weight;
+        syncModalTotalWeight(item);
+        syncEncumbranceUI();
+        saveState();
+        renderInventory();
+        showToast(`Odhad: ${formatWeightNumber(est.weight)} kg (${est.reason})`);
+      }
+    }
+
+    function handleModalItemIconChange(chosenIcon) {
+      if (activeModalItemIndex === null) return;
+      const item = state.inventory[activeModalItemIndex];
+      if (!item) return;
+
+      item.chosenIcon = chosenIcon;
+      const meta = detectItemMeta(item.name, chosenIcon);
+      item.icon = meta.icon;
+      item.isFillable = meta.isFillable;
+      if (meta.isFillable && typeof item.fillPercent !== 'number') item.fillPercent = 100;
+
+      const pct = typeof item.fillPercent === 'number' ? item.fillPercent : 100;
+      document.getElementById('modal-item-icon-preview').innerHTML = getItemIconSVG(item.icon, 'w-9 h-9', item.isFillable ? pct : null);
+      document.getElementById('modal-fill-section').classList.toggle('hidden', !item.isFillable);
+      if (item.isFillable) {
+        document.getElementById('modal-item-fill').value = pct;
+        document.getElementById('modal-item-fill-label').textContent = `${pct}%`;
+      }
+
+      saveState();
+      renderInventory();
+      updatePaperDoll();
+    }
+
+    function handleModalItemFillChange(val) {
+      if (activeModalItemIndex === null) return;
+      const item = state.inventory[activeModalItemIndex];
+      if (!item) return;
+      const pct = Number(val);
+      item.fillPercent = pct;
+      document.getElementById('modal-item-fill-label').textContent = `${pct}%`;
+      document.getElementById('modal-item-icon-preview').innerHTML = getItemIconSVG(item.icon || 'potion', 'w-9 h-9', pct);
+      saveState();
+      renderInventory();
+    }
+
+    function toggleEquipInModal() {
+      if (activeModalItemIndex === null) return;
+      toggleEquipItem(activeModalItemIndex);
+      const item = state.inventory[activeModalItemIndex];
+      if (item) syncModalEquipButton(item);
+    }
+
+    function removeItemInModal() {
+      if (activeModalItemIndex === null) return;
+      const idx = activeModalItemIndex;
+      closeItemModal();
+      removeInventoryItem(idx);
     }
 
     function toggleEquipItem(idx) {
