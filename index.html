@@ -432,7 +432,7 @@
             <div class="bg-leather border border-borderWarm rounded-xl p-2.5 shadow">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="font-serif text-xs font-bold text-sky-400 uppercase tracking-wider">Duševní síla</span>
-                <span class="text-[10px] text-inkMuted">Mana / Energie</span>
+                <span class="text-[10px] text-inkMuted">Mana / Duševní síla</span>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div class="bg-obsidian border border-borderWarm rounded-lg p-1 text-center">
@@ -1091,42 +1091,6 @@
         rope: '#a89f91',
         ropeDark: '#4b463f'
       },
-      {
-        key: 'cnt_parcel_forest',
-        label: 'Balík (surový) – tmavě lesní zelený',
-        shape: 'parcel',
-        wrapLight: '#284c35',
-        wrapMid: '#1a3423',
-        wrapDark: '#0e1f14',
-        edge: '#4e7d5f',
-        weave: '#376147',
-        rope: '#c79b52',
-        ropeShade: '#7a5923'
-      },
-      {
-        key: 'cnt_parcel_crimson',
-        label: 'Balík (surový) – tmavě vinně červený',
-        shape: 'parcel',
-        wrapLight: '#612227',
-        wrapMid: '#431519',
-        wrapDark: '#260a0d',
-        edge: '#913d44',
-        weave: '#752c32',
-        rope: '#cfa057',
-        ropeShade: '#825d24'
-      },
-      {
-        key: 'cnt_parcel_dark_earth',
-        label: 'Balík (surový) – tmavě zemitá hnědá',
-        shape: 'parcel',
-        wrapLight: '#5c361d',
-        wrapMid: '#3e2311',
-        wrapDark: '#231207',
-        edge: '#8a5735',
-        weave: '#6e4326',
-        rope: '#c9984c',
-        ropeShade: '#7d5921'
-      }
     ];
 
     function getRandomContainerIconKey() {
@@ -3128,7 +3092,7 @@
         backpack: makeContainerDrawing('pouch', '#5c3419', '#c88d55', '#d4a348'),
         sack: renderPaintedContainerVariant(RANDOM_CONTAINER_VARIANTS[3]),
         crate: renderPaintedContainerVariant(RANDOM_CONTAINER_VARIANTS[0]),
-        parcel: renderPaintedContainerVariant(RANDOM_CONTAINER_VARIANTS[7]),
+        parcel: renderPaintedContainerVariant(RANDOM_CONTAINER_VARIANTS[3]),
         chest: makeContainerDrawing('crate', '#783f1d', '#eab308', '#facc15'),
         vase: `<path d="M15 8H25L23 13C29 16 30 25 26 33H14C10 25 11 16 17 13L15 8Z" fill="#b45309" stroke="#fde68a" stroke-width="1.4"/><path d="M13 20C17 22 23 22 27 20" fill="none" stroke="#fbbf24" stroke-width="1.5"/>`,
         statue: `<rect x="12" y="31" width="16" height="4" rx="1" fill="#78716c" stroke="#d6d3d1" stroke-width="1.2"/><circle cx="20" cy="12" r="4" fill="#a8a29e" stroke="#e7e5e4" stroke-width="1.2"/><path d="M15 17H25L23 31H17L15 17Z" fill="#78716c" stroke="#d6d3d1" stroke-width="1.3"/>`,
@@ -4112,18 +4076,20 @@
             <input type="text" value="${escapeHTML(entry.title)}" placeholder="Název..."
               oninput="updateEntry('${listKey}', ${idx}, 'title', this.value)"
               class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm font-semibold text-inkLight" />
+            ${listKey !== 'notes' ? `<label class="flex items-center gap-1 text-[10px] text-sky-300 whitespace-nowrap" title="Spotřeba many / duševní síly"><span>Mana/DS</span><input type="number" min="0" step="1" value="${escapeHTML(entry.manaCost ?? '')}" placeholder="0" oninput="updateEntry('${listKey}', ${idx}, 'manaCost', this.value)" class="w-12 px-1 py-1 rounded bg-obsidian border border-sky-900/70 text-center text-xs text-sky-200" /></label>` : ''}
             <button type="button" onclick="removeEntry('${listKey}', ${idx})" title="Smazat" class="min-w-[30px] min-h-[30px] rounded-lg bg-obsidian hover:bg-crimson/40 border border-borderWarm text-inkMuted hover:text-red-200 flex items-center justify-center text-sm font-bold cursor-pointer no-print">&times;</button>
           </div>
           <textarea rows="2" placeholder="Popis, seslání, dosah nebo poznámka..."
             oninput="updateEntry('${listKey}', ${idx}, 'desc', this.value)"
             class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs text-inkLight resize-y">${escapeHTML(entry.desc)}</textarea>
+          ${listKey !== 'notes' ? `<div class="flex items-center justify-between gap-2"><span class="text-[10px] text-inkMuted">Aktuální mana / DS: <b class="text-sky-300">${escapeHTML(state.character.manaCurrent || '—')}</b></span><button type="button" onclick="spendMana('${listKey}', ${idx})" class="px-2.5 py-1 rounded-lg bg-sky-950/70 hover:bg-sky-900 border border-sky-700/70 text-[10px] font-semibold text-sky-200 no-print">Odečíst ${escapeHTML(entry.manaCost || '0')}</button></div>` : ''}
         </div>
       `).join('');
     }
 
     function addEntry(listKey) {
       if (!Array.isArray(state[listKey])) state[listKey] = [];
-      state[listKey].push({ id: uid(), title: '', desc: '' });
+      state[listKey].push({ id: uid(), title: '', desc: '', manaCost: '' });
       const map = { spells: 'spells-list', abilities: 'abilities-list', notes: 'notes-list' };
       renderGrimoireSection(listKey, map[listKey]);
       saveState();
@@ -4133,6 +4099,31 @@
       if (!state[listKey]?.[idx]) return;
       state[listKey][idx][field] = val;
       saveState();
+    }
+
+    function spendMana(listKey, idx) {
+      const entry = state[listKey]?.[idx];
+      if (!entry) return;
+      const current = parseSignedNumber(state.character.manaCurrent);
+      const cost = parseSignedNumber(entry.manaCost);
+      if (current === null) {
+        showToast('Nejdřív vyplň aktuální manu / duševní sílu v přehledu postavy.', 'error');
+        return;
+      }
+      if (cost === null || cost <= 0) {
+        showToast('U této položky nejdřív nastav spotřebu many / DS.', 'error');
+        return;
+      }
+      if (cost > current) {
+        showToast('Nedostatek many / duševní síly. Kouzlo nebylo odečteno.', 'error');
+        return;
+      }
+      state.character.manaCurrent = String(Math.max(0, current - cost));
+      const manaInput = document.querySelector('[data-char="manaCurrent"]');
+      if (manaInput) manaInput.value = state.character.manaCurrent;
+      renderGrimoireSection(listKey, listKey === 'spells' ? 'spells-list' : 'abilities-list');
+      saveState();
+      showToast(`Odečteno ${cost} many / DS. Zbývá ${state.character.manaCurrent}.`);
     }
 
     function removeEntry(listKey, idx) {
