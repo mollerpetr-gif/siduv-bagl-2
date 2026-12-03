@@ -692,7 +692,7 @@
           <form id="add-item-form" onsubmit="handleAddItem(event)" class="hidden sm:grid grid-cols-12 gap-2 items-end bg-parchmentDark p-2.5 rounded-xl border border-borderWarm">
             <div class="col-span-12 sm:col-span-4">
               <label class="block text-[11px] text-inkMuted mb-0.5">Název předmětu</label>
-              <input type="text" id="new-item-name" placeholder="Např. Dýka, 5l sud piva, Sedmička vína..."
+              <input type="text" id="new-item-name" placeholder="Např. Ohnivý šíp, Grilované maso, Kůže vlka..."
                 oninput="handleNewItemNameInput(this.value)"
                 class="w-full px-2.5 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-inkLight" required />
             </div>
@@ -717,27 +717,7 @@
             </div>
             <div class="col-span-4 sm:col-span-2">
               <label class="block text-[11px] text-inkMuted mb-0.5">Ikona</label>
-              <select id="new-item-icon" class="w-full px-2 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight">
-                <option value="auto">Auto ikona</option>
-                <option value="sword">Meč / Zbraň</option>
-                <option value="bow">Luk / Kuše</option>
-                <option value="arrows">Šípy / Toulec</option>
-                <option value="shield">Štít</option>
-                <option value="armor">Zbroj / Kyrys</option>
-                <option value="head">Kápě / Přilba</option>
-                <option value="gloves">Rukavice</option>
-                <option value="pants">Kalhoty</option>
-                <option value="boots">Boty</option>
-                <option value="cloak">Plášť</option>
-                <option value="potion">Lektvar</option>
-                <option value="wine">Víno / Láhev</option>
-                <option value="lantern">Lucerna / Olej</option>
-                <option value="food">Jídlo / Zásoby</option>
-                <option value="rope">Lano / Výbava</option>
-                <option value="book">Kniha / Svitek</option>
-                <option value="gem">Unikát / Šperk</option>
-                <option value="bag">Měšec / Ostatní</option>
-              </select>
+              <select id="new-item-icon" class="item-icon-select w-full px-2 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight"></select>
             </div>
             <div class="col-span-12 sm:col-span-1">
               <button type="submit" class="min-h-[34px] w-full py-1.5 px-2 rounded-xl bg-gold hover:bg-goldBright text-obsidian font-bold text-sm transition shadow cursor-pointer">
@@ -831,6 +811,37 @@
 
   </main>
 
+  <!-- Modal pro vyber kam zaradit nasazeny predmet -->
+  <div id="equip-assign-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 no-print" onclick="if(event.target===this) closeEquipAssignModal()">
+    <div class="bg-leather border border-gold/60 rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-borderWarm">
+        <div>
+          <span class="block text-[10px] uppercase tracking-wider text-gold">Předmět nasazen</span>
+          <h3 id="equip-assign-title" class="font-serif text-sm font-bold text-inkLight truncate">Předmět</h3>
+        </div>
+        <button type="button" onclick="closeEquipAssignModal()" class="w-8 h-8 rounded-xl bg-parchmentCard border border-borderWarm text-inkMuted hover:text-inkLight flex items-center justify-center text-lg cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-inkMuted">Chceš předmět promítnout do Přehledu postavy?</p>
+      <div class="grid grid-cols-1 gap-2">
+        <button type="button" onclick="applyEquippedAssignment('armor')" class="min-h-[40px] px-3 py-2 rounded-xl bg-parchmentCard hover:bg-borderWarm/80 border border-gold/50 text-xs font-semibold text-goldBright text-left flex items-center justify-between cursor-pointer">
+          <span>Přidat jako <strong class="underline">Zbroj</strong> (přepíše zbroj v přehledu)</span>
+          <span>&rarr;</span>
+        </button>
+        <button type="button" onclick="applyEquippedAssignment('shield')" class="min-h-[40px] px-3 py-2 rounded-xl bg-parchmentCard hover:bg-borderWarm/80 border border-gold/50 text-xs font-semibold text-goldBright text-left flex items-center justify-between cursor-pointer">
+          <span>Přidat jako <strong class="underline">Štít</strong> (přepíše štít v přehledu)</span>
+          <span>&rarr;</span>
+        </button>
+        <button type="button" onclick="applyEquippedAssignment('weapon')" class="min-h-[40px] px-3 py-2 rounded-xl bg-parchmentCard hover:bg-borderWarm/80 border border-emerald-500/50 text-xs font-semibold text-emerald-300 text-left flex items-center justify-between cursor-pointer">
+          <span>Přidat jako <strong class="underline">Zbraň</strong> (přidá nový řádek zbraně)</span>
+          <span>+</span>
+        </button>
+        <button type="button" onclick="closeEquipAssignModal()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-obsidian hover:bg-parchmentDark border border-borderWarm text-xs text-inkMuted text-center cursor-pointer">
+          Jen nechat nasazené na postavě
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal pro detail a upravu polozky z inventare -->
   <div id="item-detail-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4 no-print" onclick="if(event.target===this) closeItemModal()">
     <div class="bg-leather border-t sm:border border-gold/50 rounded-t-2xl sm:rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
@@ -883,27 +894,7 @@
         <div>
           <label class="block text-[11px] text-inkMuted mb-1">Obrázek / Ikona</label>
           <select id="modal-item-icon" onchange="handleModalItemIconChange(this.value)"
-            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-inkLight">
-            <option value="auto">Automaticky podle názvu</option>
-            <option value="sword">Meč / Zbraň</option>
-            <option value="bow">Luk / Kuše</option>
-            <option value="arrows">Šípy / Toulec</option>
-            <option value="shield">Štít</option>
-            <option value="armor">Zbroj / Kyrys</option>
-            <option value="head">Kápě / Přilba</option>
-            <option value="gloves">Rukavice</option>
-            <option value="pants">Kalhoty</option>
-            <option value="boots">Boty</option>
-            <option value="cloak">Plášť</option>
-            <option value="potion">Lektvar</option>
-            <option value="wine">Víno / Láhev</option>
-            <option value="lantern">Lucerna / Olej</option>
-            <option value="food">Jídlo / Zásoby</option>
-            <option value="rope">Lano / Výbava</option>
-            <option value="book">Kniha / Svitek</option>
-            <option value="gem">Unikát / Šperk</option>
-            <option value="bag">Měšec / Ostatní</option>
-          </select>
+            class="item-icon-select w-full px-3 py-2 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-sm text-inkLight"></select>
         </div>
 
         <div id="modal-fill-section" class="hidden bg-parchmentDark border border-borderWarm rounded-xl p-2.5 space-y-1.5">
@@ -960,6 +951,93 @@
       { key: 'INT', label: 'Inteligence' },
       { key: 'CHAR', label: 'Charisma' }
     ];
+
+    const ICON_OPTIONS = [
+      { value: 'auto', label: 'Auto ikona' },
+      { value: 'torch', label: 'Pochodeň' },
+      { value: 'candle', label: 'Svíčka' },
+      { value: 'flint', label: 'Křesadlo' },
+      { value: 'arrows', label: 'Šípy (obyčejné)' },
+      { value: 'arrow_fire', label: 'Šípy – ohnivé' },
+      { value: 'arrow_ice', label: 'Šípy – ledové' },
+      { value: 'arrow_poison', label: 'Šípy – jedovaté' },
+      { value: 'arrow_magic', label: 'Šípy – magické' },
+      { value: 'arrow_explosive', label: 'Šípy – výbušné' },
+      { value: 'bandage', label: 'Obvazy' },
+      { value: 'healer', label: 'Ranhojič' },
+      { value: 'blanket', label: 'Deka' },
+      { value: 'waterskin', label: 'Měch na vodu' },
+      { value: 'rope', label: 'Provaz' },
+      { value: 'chalk', label: 'Křída' },
+      { value: 'needle_thread', label: 'Jehla a nit' },
+      { value: 'claws', label: 'Drápy' },
+      { value: 'skin_wolf', label: 'Kůže – vlk' },
+      { value: 'skin_bear', label: 'Kůže – medvěd' },
+      { value: 'skin_deer', label: 'Kůže – jelen' },
+      { value: 'skin_boar', label: 'Kůže – divočák' },
+      { value: 'skin_generic', label: 'Kůže – ostatní' },
+      { value: 'flute', label: 'Hudební nástroj – flétna' },
+      { value: 'lute', label: 'Hudební nástroj – loutna' },
+      { value: 'drum', label: 'Hudební nástroj – buben' },
+      { value: 'bomb', label: 'Bomba' },
+      { value: 'grenade', label: 'Granát' },
+      { value: 'herb', label: 'Léčivá bylinka' },
+      { value: 'raspberries', label: 'Maliny' },
+      { value: 'blueberries', label: 'Borůvky' },
+      { value: 'strawberries', label: 'Jahody' },
+      { value: 'food', label: 'Jídlo (obecné)' },
+      { value: 'food_grilled', label: 'Jídlo – grilované' },
+      { value: 'food_boiled', label: 'Jídlo – vařené (miska)' },
+      { value: 'food_exquisite', label: 'Jídlo – výborné / vynikající' },
+      { value: 'hardtack', label: 'Ubohý suchar / železná zásoba' },
+      { value: 'meat_raw_chicken', label: 'Syrové kuřecí maso' },
+      { value: 'meat_raw_wolf', label: 'Syrové vlčí maso' },
+      { value: 'meat_raw_bear', label: 'Syrové medvědí maso' },
+      { value: 'meat_raw_other', label: 'Ostatní syrové maso' },
+      { value: 'fish_pike', label: 'Ryba – štika' },
+      { value: 'fish_carp', label: 'Ryba – kapr' },
+      { value: 'fish_catfish', label: 'Ryba – sumec' },
+      { value: 'fish_tuna', label: 'Ryba – tuňák' },
+      { value: 'fish_generic', label: 'Ryba – ostatní' },
+      { value: 'potion_green', label: 'Lektvar – zelený (kyselina / jed)' },
+      { value: 'potion_blue', label: 'Lektvar – modrý (speciální)' },
+      { value: 'potion_purple', label: 'Lektvar – fialový (speciální)' },
+      { value: 'potion_red', label: 'Lektvar – červený (zdraví / ranhojič)' },
+      { value: 'potion', label: 'Lektvar (obecný)' },
+      { value: 'ring', label: 'Šperk – prsten' },
+      { value: 'necklace', label: 'Šperk – náhrdelník' },
+      { value: 'gem', label: 'Šperk / Drahokam' },
+      { value: 'entrails', label: 'Vnitřnosti' },
+      { value: 'eye', label: 'Oči' },
+      { value: 'ear', label: 'Uši' },
+      { value: 'hand', label: 'Ruka' },
+      { value: 'leg', label: 'Noha' },
+      { value: 'brain', label: 'Mozek' },
+      { value: 'heart', label: 'Srdce' },
+      { value: 'skull_head', label: 'Hlava' },
+      { value: 'sword', label: 'Meč / Zbraň' },
+      { value: 'bow', label: 'Luk / Kuše' },
+      { value: 'shield', label: 'Štít' },
+      { value: 'armor', label: 'Zbroj / Kyrys' },
+      { value: 'head', label: 'Kápě / Přilba' },
+      { value: 'gloves', label: 'Rukavice' },
+      { value: 'pants', label: 'Kalhoty' },
+      { value: 'boots', label: 'Boty' },
+      { value: 'cloak', label: 'Plášť' },
+      { value: 'wine', label: 'Víno / Láhev' },
+      { value: 'lantern', label: 'Lucerna / Olej' },
+      { value: 'book', label: 'Kniha / Svitek' },
+      { value: 'bag', label: 'Měšec / Ostatní' }
+    ];
+
+    function populateIconSelects() {
+      const html = ICON_OPTIONS.map(o => `<option value="${o.value}">${escapeHTML(o.label)}</option>`).join('');
+      document.querySelectorAll('.item-icon-select').forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = html;
+        if (prev) sel.value = prev;
+      });
+    }
 
     function uid() {
       return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -1039,6 +1117,7 @@
     let inventoryFilter = 'all';
     let inventorySearch = '';
     let activeModalItemIndex = null;
+    let pendingEquipItemIndex = null;
 
     function loadState() {
       try {
@@ -1238,73 +1317,45 @@
     // ODHAD VAHY PREDMETU (KG)
     // =========================================================
     const ITEM_WEIGHT_DICTIONARY = [
-      { keywords: ['zelezna zasoba', 'zasoba jidla', 'bojova zasoba', 'cestovni zasoba', 'proviant', 'dávky jidla', 'davky jidla'], weight: 1.5, label: 'zásoby jídla' },
-      { keywords: ['sedmicka', 'sedmicka vina', 'lahev vina', 'flaska vina', 'vino'], weight: 0.7, label: 'sedmička vína (0,7 kg)' },
-      { keywords: ['sud piva', 'sud medoviny', 'sud vina', 'sud'], weight: 5.0, label: 'sud' },
-      { keywords: ['pullitr', 'korbel', 'pivo', 'medovina', 'rum', 'palenka', 'kozal'], weight: 0.5, label: 'nápoj / nádoba' },
-      { keywords: ['tretinka', 'plechovka', 'lahvicka'], weight: 0.33, label: 'menší nápoj' },
-      { keywords: ['mech na vodu', 'cutora', 'voda'], weight: 1.0, label: 'čutora / měch vody' },
-      { keywords: ['lektvar', 'elixir', 'odvar', 'mast', 'balzam', 'jed', 'protijed', 'ampule'], weight: 0.25, label: 'lektvar / mast' },
-      { keywords: ['olej do lampy', 'lampovy olej', 'olej'], weight: 0.45, label: 'olej' },
+      { keywords: ['zelezna zasoba', 'zasoba jidla', 'bojova zasoba', 'cestovni zasoba', 'proviant', 'davky jidla'], weight: 0.4, label: 'železná zásoba / suchar' },
+      { keywords: ['suchar'], weight: 0.1, label: 'suchar' },
+      { keywords: ['sedmicka', 'vino', 'vina', 'lahev', 'flaska'], weight: 0.7, label: 'sedmička vína (0,7 kg)' },
+      { keywords: ['sud'], weight: 5.0, label: 'sud' },
+      { keywords: ['pullitr', 'korbel', 'pivo', 'medovina', 'rum', 'palenka'], weight: 0.5, label: 'nápoj / nádoba' },
+      { keywords: ['mech na vodu', 'cutora', 'voda'], weight: 1.0, label: 'měch na vodu' },
+      { keywords: ['lektvar', 'elixir', 'odvar', 'mast', 'balzam', 'jed', 'protijed', 'kyselina'], weight: 0.25, label: 'lektvar / mast' },
+      { keywords: ['olej'], weight: 0.45, label: 'olej' },
       { keywords: ['lucerna', 'svitilna', 'lampa'], weight: 0.8, label: 'lucerna' },
       { keywords: ['pochoden', 'louc'], weight: 0.4, label: 'pochodeň' },
-      { keywords: ['svicka', 'svicky'], weight: 0.08, label: 'svíčka' },
+      { keywords: ['svicka'], weight: 0.08, label: 'svíčka' },
       { keywords: ['kresadlo', 'ocilka', 'pazourek'], weight: 0.15, label: 'křesadlo' },
-      { keywords: ['prosivana zbroj', 'prosite', 'prosivka', 'gambeson'], weight: 4.5, label: 'prošívaná zbroj' },
-      { keywords: ['kozena zbroj', 'kuze', 'kozeny kabat', 'vesta'], weight: 5.5, label: 'kožená zbroj' },
-      { keywords: ['krouzkova zbroj', 'krouzky', 'dratenka', 'krouzkova kosile'], weight: 11.0, label: 'kroužková zbroj' },
-      { keywords: ['supinova zbroj', 'supiny'], weight: 12.5, label: 'šupinová zbroj' },
-      { keywords: ['platova zbroj', 'kyrys', 'brneni', 'zbroj'], weight: 16.0, label: 'zbroj' },
-      { keywords: ['prilba', 'helma', 'salada', 'burgunet'], weight: 1.8, label: 'přilba' },
-      { keywords: ['kape', 'kapuce', 'cepec', 'klobouk'], weight: 0.35, label: 'pokrývka hlavy' },
-      { keywords: ['plast', 'pelerina', 'kaban'], weight: 1.2, label: 'plášť' },
-      { keywords: ['rukavice', 'pestnice', 'palcaky'], weight: 0.4, label: 'rukavice' },
-      { keywords: ['boty', 'skorne', 'holinky', 'obuv'], weight: 1.1, label: 'boty' },
-      { keywords: ['sandaly', 'krpce'], weight: 0.5, label: 'sandály' },
-      { keywords: ['kalhoty', 'nohavice', 'kilt', 'sukne'], weight: 0.8, label: 'kalhoty / oděv' },
-      { keywords: ['tunika', 'kosile', 'halenka'], weight: 0.5, label: 'košile / tunika' },
-      { keywords: ['opasek', 'pas'], weight: 0.3, label: 'opasek' },
-      { keywords: ['paveza', 'velky stit', 'tezky stit'], weight: 6.5, label: 'velký štít' },
-      { keywords: ['stit'], weight: 3.5, label: 'štít' },
-      { keywords: ['pukler', 'maly stit', 'kruhovy stit'], weight: 1.8, label: 'pukléř / malý štít' },
-      { keywords: ['dyka', 'nuz', 'stileto', 'bodak'], weight: 0.45, label: 'dýka / nůž' },
-      { keywords: ['kratky mec', 'tesak', 'maceta'], weight: 1.0, label: 'krátký meč / tesák' },
-      { keywords: ['dlouhy mec', 'mec', 'savle', 'rapir', 'kord'], weight: 1.4, label: 'meč' },
-      { keywords: ['obourucni mec', 'velky mec', 'zweihander'], weight: 2.6, label: 'obouruční meč' },
-      { keywords: ['bojove kladivo', 'kladivo', 'palcat', 'kyj', 'morgenshtern', 'hvezdice'], weight: 1.8, label: 'kladivo / palcát' },
-      { keywords: ['obourucni sekera', 'velka sekera', 'halapartna', 'kopi', 'hul'], weight: 2.5, label: 'dlouhá zbraň / sekera' },
-      { keywords: ['sekera', 'sekerka', 'tomahawk'], weight: 1.3, label: 'sekera' },
-      { keywords: ['dlouhy luk', 'luk'], weight: 0.9, label: 'luk' },
-      { keywords: ['kuse', 'samostril'], weight: 2.8, label: 'kuše' },
-      { keywords: ['prak'], weight: 0.15, label: 'prak' },
-      { keywords: ['toulec'], weight: 0.6, label: 'toulec' },
-      { keywords: ['sip', 'sipy', 'sipka', 'sipky', 'strely', 'bolty'], weight: 0.05, label: 'šíp / střela' },
-      { keywords: ['lano', 'provaz'], weight: 1.5, label: 'lano' },
-      { keywords: ['kotvicka', 'hak'], weight: 0.7, label: 'kotvička / hák' },
-      { keywords: ['paklice', 'paklic', 'zatarasove naradi'], weight: 0.2, label: 'paklíče' },
-      { keywords: ['pouta', 'retez', 'retezy'], weight: 1.6, label: 'řetěz / pouta' },
-      { keywords: ['lopata', 'ryl', 'motyka', 'krumpac'], weight: 2.4, label: 'nářadí (lopata / krumpáč)' },
-      { keywords: ['batoh', 'bagl', 'brašna', 'brasna', 'pytel', 'vak'], weight: 1.2, label: 'batoh / vak' },
-      { keywords: ['stan', 'celtovina', 'plachta'], weight: 3.5, label: 'stan / plachta' },
-      { keywords: ['spacak', 'deka', 'prikryvka', 'kozesina'], weight: 1.6, label: 'deka / spacák' },
-      { keywords: ['hrnec', 'kotlik', 'ešus', 'esus', 'panvice', 'panev'], weight: 1.2, label: 'nádobí / kotlík' },
-      { keywords: ['miska', 'lzice', 'talir', 'pohar'], weight: 0.15, label: 'jídelní nádobí' },
-      { keywords: ['dalekohled', 'kukatko', 'kompas', 'busola', 'presypaci hodiny'], weight: 0.35, label: 'cestovní přístroj' },
-      { keywords: ['zrcatko', 'hreben', 'mydlo', 'obvaz', 'obvazy', 'bandaz'], weight: 0.15, label: 'drobná výbava' },
-      { keywords: ['chleba', 'chleb', 'bochnik', 'pecivo'], weight: 0.8, label: 'chléb' },
-      { keywords: ['syr'], weight: 0.6, label: 'sýr' },
-      { keywords: ['maso', 'klobasa', 'uzene', 'susene maso', 'slanina', 'spek'], weight: 0.5, label: 'maso / uzenina' },
-      { keywords: ['jablko', 'jablka', 'ovoce', 'zelenina', 'mrkev', 'brambory', 'cibule'], weight: 0.2, label: 'ovoce / zelenina' },
-      { keywords: ['mouka', 'obilí', 'obili', 'zrni', 'sul', 'sůl'], weight: 1.0, label: 'surovina / sypké zásoby' },
-      { keywords: ['bylinky', 'bylina', 'houby', 'houba', 'koreni', 'koření', 'caj'], weight: 0.1, label: 'bylinky / koření' },
-      { keywords: ['grimoar', 'encylopedie', 'velka kniha', 'kniha', 'kodex', 'kronika'], weight: 1.1, label: 'kniha' },
-      { keywords: ['denik', 'zapisnik', 'blok'], weight: 0.4, label: 'deník / zápisník' },
-      { keywords: ['svitek', 'pergamen', 'mapa', 'listina', 'dopis'], weight: 0.05, label: 'svitek / mapa' },
-      { keywords: ['inkoust', 'kalamar', 'brko'], weight: 0.15, label: 'psací potřeby' },
-      { keywords: ['prsten', 'nausnice', 'mince', 'medailon'], weight: 0.05, label: 'prsten / šperk' },
-      { keywords: ['nahrdelnik', 'retezek', 'naramek', 'broz'], weight: 0.15, label: 'šperk' },
-      { keywords: ['drahokam', 'diamant', 'rubin', 'safir', 'smaragd', 'krystal', 'perla'], weight: 0.05, label: 'drahokam' },
-      { keywords: ['cihla', 'ingot', 'slitek', 'kovadlina'], weight: 2.0, label: 'kovový odlitek' }
+      { keywords: ['krida'], weight: 0.05, label: 'křída' },
+      { keywords: ['jehla a nit', 'jehla', 'nit'], weight: 0.03, label: 'jehla a nit' },
+      { keywords: ['obvaz', 'obvazy', 'bandaz'], weight: 0.12, label: 'obvazy' },
+      { keywords: ['ranhojic'], weight: 0.8, label: 'ranhojičská výbava' },
+      { keywords: ['bylinka', 'bylinky', 'maliny', 'boruvky', 'jahody'], weight: 0.1, label: 'bylinky / bobule' },
+      { keywords: ['fletna'], weight: 0.2, label: 'flétna' },
+      { keywords: ['loutna'], weight: 1.4, label: 'loutna' },
+      { keywords: ['buben'], weight: 1.8, label: 'buben' },
+      { keywords: ['bomba', 'granat'], weight: 0.6, label: 'bomba / granát' },
+      { keywords: ['kuze', 'kozesina', 'vlk', 'medved', 'jelen', 'divocak'], weight: 1.5, label: 'kůže / kožešina' },
+      { keywords: ['drapy', 'drap'], weight: 0.25, label: 'drápy' },
+      { keywords: ['vnitrnosti', 'mozek', 'srdce', 'hlava', 'ruka', 'noha', 'oci', 'oko', 'usi', 'ucho'], weight: 0.4, label: 'ostatky / orgány' },
+      { keywords: ['zbroj', 'kyrys', 'krouzkova', 'platova', 'kozena', 'prosite', 'brneni'], weight: 12.0, label: 'zbroj' },
+      { keywords: ['prilba', 'helma', 'kape', 'kapuce'], weight: 1.5, label: 'pokrývka hlavy' },
+      { keywords: ['plast', 'pelerina'], weight: 1.2, label: 'plášť' },
+      { keywords: ['rukavice'], weight: 0.4, label: 'rukavice' },
+      { keywords: ['boty', 'skorne', 'obuv'], weight: 1.1, label: 'boty' },
+      { keywords: ['kalhoty', 'nohavice'], weight: 0.8, label: 'kalhoty' },
+      { keywords: ['stit', 'pukler', 'paveza'], weight: 3.5, label: 'štít' },
+      { keywords: ['mec', 'dyka', 'sekera', 'palcat', 'kopi', 'hul', 'savle', 'kladivo', 'halapartna', 'nuz'], weight: 1.4, label: 'zbraň' },
+      { keywords: ['luk', 'kuse'], weight: 1.6, label: 'luk / kuše' },
+      { keywords: ['sip', 'sipy', 'sipka', 'sipky', 'toulec'], weight: 0.05, label: 'šíp' },
+      { keywords: ['lano', 'provaz'], weight: 1.5, label: 'provaz / lano' },
+      { keywords: ['deka', 'spacak'], weight: 1.6, label: 'deka' },
+      { keywords: ['jidlo', 'maso', 'ryba', 'stika', 'kapr', 'sumec', 'tunak', 'chleba', 'syr', 'proviant'], weight: 0.5, label: 'jídlo' },
+      { keywords: ['kniha', 'svitek', 'mapa', 'denik', 'pergamen'], weight: 0.7, label: 'kniha / svitek' },
+      { keywords: ['prsten', 'nahrdelnik', 'sperk', 'drahokam'], weight: 0.08, label: 'šperk' }
     ];
 
     function parseExplicitVolumeOrWeightFromName(rawName) {
@@ -1548,16 +1599,101 @@
       return false;
     }
 
+    // =========================================================
+    // ROZPOZNAVANI ITEMU PODLE NAZVU (SIPY, JIDLO, LEKTVARY, KUZE, ORGANY...)
+    // =========================================================
     function detectItemMeta(name, chosenIcon) {
       const n = normalizeText(name);
       let icon = chosenIcon && chosenIcon !== 'auto' ? chosenIcon : 'bag';
+
       if (!chosenIcon || chosenIcon === 'auto') {
-        if (matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'vina', 'lahev', 'flaska', 'mech', 'korbel', 'pivo', 'rum', 'voda', 'palenka', 'sud'])) icon = 'wine';
-        else if (matchesKeywordFuzzy(n, ['lucerna', 'olej', 'pochoden', 'louc', 'svicka', 'kresadlo', 'lampa'])) icon = 'lantern';
-        else if (matchesKeywordFuzzy(n, ['lektvar', 'elixir', 'odvar', 'mast', 'balzam', 'jed', 'protijed', 'ampule'])) icon = 'potion';
-        else if (matchesKeywordFuzzy(n, ['sip', 'sipy', 'sipka', 'sipky', 'toulec', 'strelivo'])) icon = 'arrows';
+        // Sipy
+        if (matchesKeywordFuzzy(n, ['sip', 'sipy', 'sipka', 'sipky', 'strelivo'])) {
+          if (matchesKeywordFuzzy(n, ['ohniv', 'ogen', 'plamen'])) icon = 'arrow_fire';
+          else if (matchesKeywordFuzzy(n, ['ledov', 'mraz', 'led'])) icon = 'arrow_ice';
+          else if (matchesKeywordFuzzy(n, ['jedovat', 'jed', 'otrav'])) icon = 'arrow_poison';
+          else if (matchesKeywordFuzzy(n, ['magic', 'kouzel', 'mystic', 'runov'])) icon = 'arrow_magic';
+          else if (matchesKeywordFuzzy(n, ['vybusn', 'trhav', 'exploz'])) icon = 'arrow_explosive';
+          else icon = 'arrows';
+        }
+        // Svetlo / ohen / drobna vybava
+        else if (matchesKeywordFuzzy(n, ['pochoden', 'louc'])) icon = 'torch';
+        else if (matchesKeywordFuzzy(n, ['svicka', 'svicky'])) icon = 'candle';
+        else if (matchesKeywordFuzzy(n, ['kresadlo', 'ocilka'])) icon = 'flint';
+        else if (matchesKeywordFuzzy(n, ['obvaz', 'obvazy', 'bandaz'])) icon = 'bandage';
+        else if (matchesKeywordFuzzy(n, ['ranhojic'])) icon = 'healer';
+        else if (matchesKeywordFuzzy(n, ['deka', 'prikryvka'])) icon = 'blanket';
+        else if (matchesKeywordFuzzy(n, ['mech na vodu', 'mech'])) icon = 'waterskin';
+        else if (matchesKeywordFuzzy(n, ['jehla a nit', 'jehla', 'nit'])) icon = 'needle_thread';
+        else if (matchesKeywordFuzzy(n, ['provaz', 'lano'])) icon = 'rope';
+        else if (matchesKeywordFuzzy(n, ['krida'])) icon = 'chalk';
+        else if (matchesKeywordFuzzy(n, ['drapy', 'drap'])) icon = 'claws';
+        // Kuze
+        else if (matchesKeywordFuzzy(n, ['kuze', 'kozesina'])) {
+          if (matchesKeywordFuzzy(n, ['vlk', 'vlci'])) icon = 'skin_wolf';
+          else if (matchesKeywordFuzzy(n, ['medved', 'medvedi'])) icon = 'skin_bear';
+          else if (matchesKeywordFuzzy(n, ['jelen', 'jeleni', 'srnci'])) icon = 'skin_deer';
+          else if (matchesKeywordFuzzy(n, ['divocak', 'kance', 'kanec'])) icon = 'skin_boar';
+          else icon = 'skin_generic';
+        }
+        // Hudebni nastroje
+        else if (matchesKeywordFuzzy(n, ['fletna', 'pistala'])) icon = 'flute';
+        else if (matchesKeywordFuzzy(n, ['loutna', 'kytara', 'harfa'])) icon = 'lute';
+        else if (matchesKeywordFuzzy(n, ['buben', 'bubinek'])) icon = 'drum';
+        // Bomba / granat
+        else if (matchesKeywordFuzzy(n, ['granat'])) icon = 'grenade';
+        else if (matchesKeywordFuzzy(n, ['bomba', 'vybusnina', 'trhavina'])) icon = 'bomb';
+        // Bylinky & bobule
+        else if (matchesKeywordFuzzy(n, ['bylinka', 'bylinky', 'leciva'])) icon = 'herb';
+        else if (matchesKeywordFuzzy(n, ['maliny', 'malina'])) icon = 'raspberries';
+        else if (matchesKeywordFuzzy(n, ['boruvky', 'boruvka'])) icon = 'blueberries';
+        else if (matchesKeywordFuzzy(n, ['jahody', 'jahoda'])) icon = 'strawberries';
+        // Lektvary
+        else if (matchesKeywordFuzzy(n, ['lektvar', 'elixir', 'odvar', 'jed', 'protijed', 'kyselina'])) {
+          if (matchesKeywordFuzzy(n, ['kyselina', 'jed', 'otrav', 'zelen'])) icon = 'potion_green';
+          else if (matchesKeywordFuzzy(n, ['zdrav', 'leciv', 'ranhoj', 'cerven', 'krev'])) icon = 'potion_red';
+          else if (matchesKeywordFuzzy(n, ['fialov', 'temn', 'stinov'])) icon = 'potion_purple';
+          else if (matchesKeywordFuzzy(n, ['modr', 'mana', 'dusev', 'special'])) icon = 'potion_blue';
+          else icon = 'potion_blue';
+        }
+        // Sperky
+        else if (matchesKeywordFuzzy(n, ['prsten', 'prstynek'])) icon = 'ring';
+        else if (matchesKeywordFuzzy(n, ['nahrdelnik', 'retezek', 'amulet', 'medailon'])) icon = 'necklace';
+        // Vnitrnosti & casti tela
+        else if (matchesKeywordFuzzy(n, ['vnitrnosti', 'streva', 'organy'])) icon = 'entrails';
+        else if (matchesKeywordFuzzy(n, ['oci', 'oko'])) icon = 'eye';
+        else if (matchesKeywordFuzzy(n, ['usi', 'ucho'])) icon = 'ear';
+        else if (matchesKeywordFuzzy(n, ['ruka', 'ruku', 'tlapa', 'tlapu'])) icon = 'hand';
+        else if (matchesKeywordFuzzy(n, ['noha', 'nohu'])) icon = 'leg';
+        else if (matchesKeywordFuzzy(n, ['mozek'])) icon = 'brain';
+        else if (matchesKeywordFuzzy(n, ['srdce'])) icon = 'heart';
+        else if (matchesKeywordFuzzy(n, ['hlava', 'lebka'])) icon = 'skull_head';
+        // Jidlo & maso & ryby
+        else if (matchesKeywordFuzzy(n, ['zelezna zasoba', 'zasoba jidla', 'suchar'])) icon = 'hardtack';
+        else if (matchesKeywordFuzzy(n, ['vyborne', 'vyborny', 'vyborna', 'vynikajic', 'delikates', 'lahudka', 'hostina'])) icon = 'food_exquisite';
+        else if (matchesKeywordFuzzy(n, ['grilovan', 'opekan', 'pecen'])) icon = 'food_grilled';
+        else if (matchesKeywordFuzzy(n, ['varen', 'polevk', 'gulas', 'kase', 'miska'])) icon = 'food_boiled';
+        else if (matchesKeywordFuzzy(n, ['stika', 'stiku'])) icon = 'fish_pike';
+        else if (matchesKeywordFuzzy(n, ['kapr', 'kapra'])) icon = 'fish_carp';
+        else if (matchesKeywordFuzzy(n, ['sumec', 'sumce'])) icon = 'fish_catfish';
+        else if (matchesKeywordFuzzy(n, ['tunak', 'tunaka'])) icon = 'fish_tuna';
+        else if (matchesKeywordFuzzy(n, ['ryba', 'ryby', 'rybi', 'losos', 'pstruh', 'candat'])) icon = 'fish_generic';
+        else if (matchesKeywordFuzzy(n, ['syrove', 'syrovy', 'syrova'])) {
+          if (matchesKeywordFuzzy(n, ['kure', 'kureci'])) icon = 'meat_raw_chicken';
+          else if (matchesKeywordFuzzy(n, ['vlk', 'vlci'])) icon = 'meat_raw_wolf';
+          else if (matchesKeywordFuzzy(n, ['medved', 'medvedi'])) icon = 'meat_raw_bear';
+          else icon = 'meat_raw_other';
+        }
+        else if (matchesKeywordFuzzy(n, ['kure', 'kureci'])) icon = 'meat_raw_chicken';
+        else if (matchesKeywordFuzzy(n, ['vlci maso', 'maso z vlka'])) icon = 'meat_raw_wolf';
+        else if (matchesKeywordFuzzy(n, ['medvedi maso', 'maso z medveda'])) icon = 'meat_raw_bear';
+        else if (matchesKeywordFuzzy(n, ['maso'])) icon = 'hardtack';
+        // Ostatni zakladni ikony
+        else if (matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'vina', 'lahev', 'flaska', 'mech', 'korbel', 'pivo', 'rum', 'voda', 'palenka', 'sud'])) icon = 'wine';
+        else if (matchesKeywordFuzzy(n, ['lucerna', 'olej', 'lampa'])) icon = 'lantern';
+        else if (matchesKeywordFuzzy(n, ['toulec'])) icon = 'arrows';
         else if (matchesKeywordFuzzy(n, ['luk', 'kuse', 'prak', 'ostep'])) icon = 'bow';
-        else if (matchesKeywordFuzzy(n, ['mec', 'dyka', 'sekera', 'palcat', 'kopi', 'hul', 'savle', 'tesak', 'kladivo', 'halapartna', 'zbran', 'nuz'])) icon = 'sword';
+        else if (matchesKeywordFuzzy(n, ['mec', 'sekera', 'palcat', 'kopi', 'hul', 'savle', 'tesak', 'kladivo', 'halapartna', 'zbran', 'nuz', 'dyka'])) icon = 'sword';
         else if (matchesKeywordFuzzy(n, ['stit', 'pukler', 'paveza'])) icon = 'shield';
         else if (matchesKeywordFuzzy(n, ['zbroj', 'kyrys', 'krouzkova', 'platova', 'kozena', 'prosite', 'brneni', 'vesta', 'tunika'])) icon = 'armor';
         else if (matchesKeywordFuzzy(n, ['kape', 'kapuce', 'prilba', 'helma', 'klobouk', 'cepec', 'koruna'])) icon = 'head';
@@ -1565,19 +1701,18 @@
         else if (matchesKeywordFuzzy(n, ['kalhoty', 'nohavice', 'sukne', 'kilt'])) icon = 'pants';
         else if (matchesKeywordFuzzy(n, ['boty', 'skorne', 'sandaly', 'obuv', 'holinky'])) icon = 'boots';
         else if (matchesKeywordFuzzy(n, ['plast', 'pelerina', 'kaban'])) icon = 'cloak';
-        else if (matchesKeywordFuzzy(n, ['jidlo', 'zasoby', 'chleba', 'syr', 'maso', 'susene', 'jablko', 'proviant', 'klobasa'])) icon = 'food';
-        else if (matchesKeywordFuzzy(n, ['lano', 'provaz', 'kotvicka', 'paklic', 'pouta', 'stan', 'deka', 'spacak'])) icon = 'rope';
+        else if (matchesKeywordFuzzy(n, ['jidlo', 'chleba', 'syr', 'jablko', 'proviant', 'klobasa'])) icon = 'food';
+        else if (matchesKeywordFuzzy(n, ['kotvicka', 'paklic', 'pouta', 'stan', 'spacak'])) icon = 'rope';
         else if (matchesKeywordFuzzy(n, ['kniha', 'svitek', 'mapa', 'denik', 'pergamen', 'grimoar', 'inkoust'])) icon = 'book';
-        else if (matchesKeywordFuzzy(n, ['prsten', 'amulet', 'drahokam', 'krystal', 'artefakt', 'relikvie', 'unikat', 'podivnost', 'soska'])) icon = 'gem';
+        else if (matchesKeywordFuzzy(n, ['drahokam', 'krystal', 'artefakt', 'relikvie', 'unikat', 'sperk'])) icon = 'gem';
       }
 
-      const isFillable = icon === 'wine' || icon === 'lantern' || icon === 'potion' ||
-        matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'lahev', 'mech', 'lucerna', 'olej', 'pochoden', 'voda', 'lektvar', 'elixir', 'sud', 'pivo']);
+      const isFillable = ['wine', 'lantern', 'waterskin', 'potion', 'potion_green', 'potion_blue', 'potion_purple', 'potion_red'].includes(icon);
 
       let equipSlot = null;
       if (icon === 'sword') equipSlot = 'melee';
       else if (icon === 'bow') equipSlot = 'ranged';
-      else if (icon === 'arrows') equipSlot = 'quiver';
+      else if (['arrows', 'arrow_fire', 'arrow_ice', 'arrow_poison', 'arrow_magic', 'arrow_explosive'].includes(icon)) equipSlot = 'quiver';
       else if (icon === 'shield') equipSlot = 'shield';
       else if (icon === 'armor') equipSlot = 'armor';
       else if (icon === 'head') equipSlot = 'head';
@@ -1587,9 +1722,15 @@
       else if (icon === 'cloak') equipSlot = 'cloak';
 
       let category = 'gear';
-      if (['sword', 'bow', 'arrows', 'shield', 'armor', 'head', 'gloves', 'pants', 'boots', 'cloak'].includes(icon)) {
+      if (['sword', 'bow', 'arrows', 'arrow_fire', 'arrow_ice', 'arrow_poison', 'arrow_magic', 'arrow_explosive', 'shield', 'armor', 'head', 'gloves', 'pants', 'boots', 'cloak', 'bomb', 'grenade', 'claws'].includes(icon)) {
         category = 'combat';
-      } else if (['potion', 'wine', 'food'].includes(icon)) {
+      } else if ([
+        'potion', 'potion_green', 'potion_blue', 'potion_purple', 'potion_red',
+        'wine', 'waterskin', 'food', 'food_grilled', 'food_boiled', 'food_exquisite', 'hardtack',
+        'meat_raw_chicken', 'meat_raw_wolf', 'meat_raw_bear', 'meat_raw_other',
+        'fish_pike', 'fish_carp', 'fish_catfish', 'fish_tuna', 'fish_generic',
+        'herb', 'raspberries', 'blueberries', 'strawberries'
+      ].includes(icon)) {
         category = 'consumable';
       }
 
@@ -1597,255 +1738,347 @@
     }
 
     // =========================================================
-    // PROPRACOVANE BAREVNE ILUSTRACE PREDMETU (SVG)
+    // BAREVNE SVG ILUSTRACE PRO VSECHNY POZADOVANE ITEMU
     // =========================================================
     let svgGradSeed = 0;
     function getItemIconSVG(iconKey, sizeClass = 'w-9 h-9', fillPercent = null) {
       svgGradSeed += 1;
       const g = `ig_${svgGradSeed}`;
-      const pct = typeof fillPercent === 'number' ? Math.max(0, Math.min(100, fillPercent)) : 80;
+      const pct = typeof fillPercent === 'number' ? Math.max(0, Math.min(100, fillPercent)) : 85;
+
+      const makeArrow = (tipFill, tipStroke, glowColor = null) => `
+        ${glowColor ? `<circle cx="25" cy="15" r="9" fill="${glowColor}" opacity="0.28"/>` : ''}
+        <line x1="7" y1="33" x2="29" y2="11" stroke="#e2a857" stroke-width="2.4"/>
+        <polygon points="35,5 25,8 32,15" fill="${tipFill}" stroke="${tipStroke}" stroke-width="1.2"/>
+        <path d="M7 33L5 28L9 29L12 31L11 35Z" fill="#ef4444"/>
+      `;
+
+      const makePotion = (liqTop, liqBot, glowHex) => `
+        <rect x="17" y="4" width="6" height="4" rx="1" fill="#b45309" stroke="#78350f" stroke-width="1"/>
+        <path d="M16 8H24V12L30 20C32 23 31 34 25 35H15C9 34 8 23 10 20L16 12V8Z" fill="#0f172a" fill-opacity="0.6" stroke="#cbd5e1" stroke-width="1.3"/>
+        <path d="M11 22C10 26 11 33 15.5 34H24.5C29 33 30 26 29 22Z" fill="url(#${g}_liq)" opacity="${Math.max(0.22, pct / 100)}"/>
+        <defs><linearGradient id="${g}_liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${liqTop}"/><stop offset="100%" stop-color="${liqBot}"/></linearGradient></defs>
+        <circle cx="17" cy="27" r="1.4" fill="${glowHex}" opacity="0.85"/>
+        <circle cx="22" cy="30" r="1" fill="#ffffff" opacity="0.7"/>
+        <path d="M13 21C12 24 12 28 14 31" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.65"/>
+      `;
 
       const illustrations = {
-        sword: `
-          <defs>
-            <linearGradient id="${g}_blade" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#f8fafc"/>
-              <stop offset="50%" stop-color="#94a3b8"/>
-              <stop offset="100%" stop-color="#475569"/>
-            </linearGradient>
-            <linearGradient id="${g}_gold" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#b45309"/>
-              <stop offset="50%" stop-color="#fbbf24"/>
-              <stop offset="100%" stop-color="#92400e"/>
-            </linearGradient>
-          </defs>
-          <path d="M27 5L35 5L35 13L17 31L13 27Z" fill="url(#${g}_blade)" stroke="#334155" stroke-width="1.2"/>
-          <line x1="33" y1="7" x2="16" y2="24" stroke="#ffffff" stroke-width="1.2" opacity="0.75"/>
-          <path d="M9 23L21 35L19 37L7 25Z" fill="url(#${g}_gold)" stroke="#78350f" stroke-width="1.1"/>
-          <path d="M12 29L6 35L9 38L15 32Z" fill="#7c2d12" stroke="#451a03" stroke-width="1.1"/>
-          <circle cx="6.5" cy="36.5" r="2.5" fill="url(#${g}_gold)" stroke="#78350f" stroke-width="1"/>
+        torch: `
+          <defs><linearGradient id="${g}_fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ea580c"/><stop offset="60%" stop-color="#facc15"/><stop offset="100%" stop-color="#fef9c3"/></linearGradient></defs>
+          <path d="M11 35L18 19L23 22L16 36Z" fill="#78350f" stroke="#451a03" stroke-width="1.2"/>
+          <path d="M17 18L24 23L26 20L19 15Z" fill="#94a3b8" stroke="#fbbf24" stroke-width="1.1"/>
+          <path d="M21 17C20 11 25 6 29 4C28 8 31 10 31 15C31 19 27 21 23 20Z" fill="url(#${g}_fl)" stroke="#f97316" stroke-width="1.1"/>
         `,
-        bow: `
-          <defs>
-            <linearGradient id="${g}_wood" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#d97706"/>
-              <stop offset="50%" stop-color="#92400e"/>
-              <stop offset="100%" stop-color="#451a03"/>
-            </linearGradient>
-          </defs>
-          <path d="M13 5C29 10 31 30 13 35C24 28 24 12 13 5Z" fill="url(#${g}_wood)" stroke="#451a03" stroke-width="1.2"/>
-          <line x1="13" y1="5" x2="13" y2="35" stroke="#e2e8f0" stroke-width="1.1" stroke-dasharray="2 1"/>
-          <line x1="7" y1="20" x2="34" y2="20" stroke="#cbd5e1" stroke-width="1.6"/>
-          <polygon points="36,20 30,17 31.5,20 30,23" fill="#f1f5f9" stroke="#475569" stroke-width="0.9"/>
-          <path d="M7 20L4 17.5L8 17.5L10 20L8 22.5L4 22.5Z" fill="#dc2626"/>
+        candle: `
+          <defs><linearGradient id="${g}_cnd" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>
+          <ellipse cx="20" cy="34" rx="11" ry="3" fill="#78350f" stroke="#fbbf24" stroke-width="1.1"/>
+          <rect x="15" y="16" width="10" height="18" rx="2" fill="url(#${g}_cnd)" stroke="#b45309" stroke-width="1.1"/>
+          <path d="M15 17C14 19 14 21 15 22" fill="none" stroke="#fef3c7" stroke-width="1.4"/>
+          <path d="M20 5C23 8 23 12 20 14C17 12 17 8 20 5Z" fill="#facc15" stroke="#ea580c" stroke-width="1"/>
         `,
-        arrows: `
-          <defs>
-            <linearGradient id="${g}_quiv" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#9a3412"/>
-              <stop offset="100%" stop-color="#431407"/>
-            </linearGradient>
-          </defs>
-          <line x1="16" y1="16" x2="29" y2="5" stroke="#e2e8f0" stroke-width="1.5"/>
-          <polygon points="31,4 26,5 29,8" fill="#cbd5e1"/>
-          <line x1="21" y1="19" x2="34" y2="8" stroke="#e2e8f0" stroke-width="1.5"/>
-          <polygon points="36,7 31,8 34,11" fill="#cbd5e1"/>
-          <path d="M12 14L23 22L15 35L7 29Z" fill="url(#${g}_quiv)" stroke="#fbbf24" stroke-width="1.2"/>
-          <path d="M10 19L19 26" stroke="#d97706" stroke-width="2"/>
+        flint: `
+          <polygon points="8,24 17,12 25,18 18,30" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/>
+          <polygon points="21,22 30,15 34,23 26,31" fill="#d97706" stroke="#fef3c7" stroke-width="1.1"/>
+          <path d="M23 10L25 6M28 11L32 9M27 14L31 15" stroke="#fde047" stroke-width="1.6"/>
         `,
-        shield: `
-          <defs>
-            <linearGradient id="${g}_sh" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#991b1b"/>
-              <stop offset="55%" stop-color="#7f1d1d"/>
-              <stop offset="100%" stop-color="#450a0a"/>
-            </linearGradient>
-            <linearGradient id="${g}_rim" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#fde68a"/>
-              <stop offset="50%" stop-color="#d97706"/>
-              <stop offset="100%" stop-color="#78350f"/>
-            </linearGradient>
-          </defs>
-          <path d="M20 4L33 9V19C33 27.5 27.3 33.5 20 36C12.7 33.5 7 27.5 7 19V9L20 4Z" fill="url(#${g}_sh)" stroke="url(#${g}_rim)" stroke-width="2.4"/>
-          <path d="M20 7V33M10 18H30" stroke="url(#${g}_rim)" stroke-width="1.5" opacity="0.8"/>
-          <circle cx="20" cy="18" r="4.2" fill="url(#${g}_rim)" stroke="#78350f" stroke-width="1.1"/>
-          <circle cx="19" cy="17" r="1.2" fill="#fef3c7"/>
+        arrows: makeArrow('#cbd5e1', '#475569'),
+        arrow_fire: makeArrow('#f97316', '#9a3412', '#f97316'),
+        arrow_ice: makeArrow('#38bdf8', '#0369a1', '#38bdf8'),
+        arrow_poison: makeArrow('#22c55e', '#15803d', '#22c55e'),
+        arrow_magic: makeArrow('#c084fc', '#7e22ce', '#a855f7'),
+        arrow_explosive: makeArrow('#ef4444', '#991b1b', '#ef4444'),
+        bandage: `
+          <rect x="8" y="22" width="24" height="8" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M14 22V30M20 22V30M26 22V30" stroke="#cbd5e1" stroke-width="1"/>
+          <ellipse cx="26" cy="14" rx="7" ry="5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+          <ellipse cx="26" cy="14" rx="2.5" ry="1.8" fill="#475569"/>
         `,
-        armor: `
-          <defs>
-            <linearGradient id="${g}_steel" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#cbd5e1"/>
-              <stop offset="50%" stop-color="#64748b"/>
-              <stop offset="100%" stop-color="#334155"/>
-            </linearGradient>
-          </defs>
-          <path d="M12 6L16 9H24L28 6L34 11L31 18L29 17V33H11V17L9 18L6 11L12 6Z" fill="url(#${g}_steel)" stroke="#1e293b" stroke-width="1.3"/>
-          <path d="M15 9L20 15L25 9" fill="none" stroke="#fbbf24" stroke-width="1.6"/>
-          <path d="M12 22H28M12 27H28" stroke="#94a3b8" stroke-width="1.1"/>
-          <path d="M14 12L17 15" stroke="#f8fafc" stroke-width="1.2" opacity="0.7"/>
+        healer: `
+          <path d="M8 15H32L30 33H10L8 15Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.3"/>
+          <path d="M15 15V10C15 8 25 8 25 10V15" fill="none" stroke="#d97706" stroke-width="2"/>
+          <path d="M20 19V29M15 24H25" stroke="#ef4444" stroke-width="3"/>
         `,
-        head: `
-          <defs>
-            <linearGradient id="${g}_helm" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#cbd5e1"/>
-              <stop offset="60%" stop-color="#64748b"/>
-              <stop offset="100%" stop-color="#1e293b"/>
-            </linearGradient>
-          </defs>
-          <path d="M9 23C9 12 14 7 20 7C26 7 31 12 31 23L33 28H7L9 23Z" fill="url(#${g}_helm)" stroke="#fbbf24" stroke-width="1.4"/>
-          <path d="M20 7V28M11 21H29" stroke="#fbbf24" stroke-width="1.4"/>
-          <path d="M14 12C16 10 18 10 19 10" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
+        blanket: `
+          <path d="M7 11L25 7L34 27L16 33Z" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.3"/>
+          <path d="M11 10L29 28M16 9L32 24" stroke="#fbbf24" stroke-width="1.3"/>
+          <path d="M7 11L16 33" stroke="#60a5fa" stroke-width="2.2"/>
         `,
-        gloves: `
-          <defs>
-            <linearGradient id="${g}_lth" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#b45309"/>
-              <stop offset="100%" stop-color="#451a03"/>
-            </linearGradient>
-          </defs>
-          <path d="M13 17V9A1.8 1.8 0 0 1 16.5 9V16M16.5 15V8A1.8 1.8 0 0 1 20 8V16M20 15V9.5A1.8 1.8 0 0 1 23.5 9.5V17M23.5 16V12A1.7 1.7 0 0 1 27 12V23L29 21A1.8 1.8 0 0 1 31.5 23.5L25 32H13L10 23V18A1.8 1.8 0 0 1 13 17Z" fill="url(#${g}_lth)" stroke="#fbbf24" stroke-width="1.2"/>
-          <rect x="13" y="27" width="12" height="4" rx="1" fill="#78350f" stroke="#fbbf24" stroke-width="1"/>
+        waterskin: `
+          <rect x="17" y="4" width="6" height="4" rx="1" fill="#92400e" stroke="#fbbf24" stroke-width="1"/>
+          <path d="M16 8H24L31 18C33 24 29 35 20 35C11 35 7 24 9 18L16 8Z" fill="#78350f" stroke="#d97706" stroke-width="1.4"/>
+          <path d="M12 23C14 27 26 27 28 23" fill="none" stroke="#38bdf8" stroke-width="1.6" opacity="${Math.max(0.2, pct / 100)}"/>
         `,
-        pants: `
-          <defs>
-            <linearGradient id="${g}_pnt" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#78350f"/>
-              <stop offset="100%" stop-color="#3b2314"/>
-            </linearGradient>
-          </defs>
-          <path d="M12 6H28L31 34H23L20 18L17 34H9L12 6Z" fill="url(#${g}_pnt)" stroke="#a16207" stroke-width="1.3"/>
-          <rect x="12" y="6" width="16" height="3.5" fill="#451a03" stroke="#fbbf24" stroke-width="1"/>
-          <rect x="18.5" y="6" width="3" height="3.5" fill="#fbbf24"/>
+        claws: `
+          <path d="M8 28C11 16 17 9 22 6C19 14 17 21 15 30Z" fill="#f1f5f9" stroke="#475569" stroke-width="1.2"/>
+          <path d="M15 30C18 18 24 11 30 8C26 16 24 23 21 32Z" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+          <path d="M21 32C24 22 30 16 35 14C31 21 29 27 26 34Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>
+          <path d="M7 30H29" stroke="#92400e" stroke-width="3"/>
         `,
-        boots: `
-          <defs>
-            <linearGradient id="${g}_bt" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#92400e"/>
-              <stop offset="100%" stop-color="#3b1d0c"/>
-            </linearGradient>
-          </defs>
-          <path d="M11 7H21V23L30 27C31.5 27.7 32 29 32 31V33H9V7H11Z" fill="url(#${g}_bt)" stroke="#d97706" stroke-width="1.3"/>
-          <rect x="10" y="7" width="11" height="4" fill="#b45309" stroke="#fbbf24" stroke-width="1"/>
-          <line x1="9" y1="31" x2="32" y2="31" stroke="#1c1917" stroke-width="2"/>
+        skin_wolf: `
+          <path d="M9 12C15 8 26 8 32 13L30 29C23 33 17 33 10 29Z" fill="#64748b" stroke="#cbd5e1" stroke-width="1.3"/>
+          <path d="M13 15L17 21M22 14L19 23M26 18L23 26" stroke="#334155" stroke-width="1.4"/>
         `,
-        cloak: `
-          <defs>
-            <linearGradient id="${g}_clk" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#15803d"/>
-              <stop offset="60%" stop-color="#14532d"/>
-              <stop offset="100%" stop-color="#052e16"/>
-            </linearGradient>
-          </defs>
-          <path d="M20 5L11 10L7 34H33L29 10L20 5Z" fill="url(#${g}_clk)" stroke="#4ade80" stroke-width="1.2"/>
-          <path d="M15 9Q20 14 25 9" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
-          <circle cx="15" cy="9" r="1.8" fill="#fbbf24"/>
-          <circle cx="25" cy="9" r="1.8" fill="#fbbf24"/>
+        skin_bear: `
+          <path d="M8 13C14 7 26 7 32 13L31 30C24 34 16 34 9 30Z" fill="#5c3a21" stroke="#d97706" stroke-width="1.4"/>
+          <path d="M12 16L16 24M20 13V26M28 16L24 24" stroke="#3b2314" stroke-width="1.6"/>
         `,
-        potion: `
-          <defs>
-            <linearGradient id="${g}_liq" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f43f5e"/>
-              <stop offset="100%" stop-color="#881337"/>
-            </linearGradient>
-          </defs>
-          <rect x="17" y="4" width="6" height="4" rx="1" fill="#b45309" stroke="#78350f" stroke-width="1"/>
-          <path d="M16 8H24V12L30 20C32 23 31 34 25 35H15C9 34 8 23 10 20L16 12V8Z" fill="#1e293b" fill-opacity="0.55" stroke="#94a3b8" stroke-width="1.4"/>
-          <path d="M11 23C10 26 11 33 15.5 34H24.5C29 33 30 26 29 23Z" fill="url(#${g}_liq)" opacity="${Math.max(0.2, pct / 100)}"/>
-          <path d="M13 21C12 24 12 28 14 31" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
-          <circle cx="22" cy="28" r="1.3" fill="#fda4af"/>
+        skin_deer: `
+          <path d="M9 12C15 8 25 8 31 12L30 29C23 33 17 33 10 29Z" fill="#b45309" stroke="#fde68a" stroke-width="1.3"/>
+          <circle cx="15" cy="18" r="1.6" fill="#fef3c7"/>
+          <circle cx="22" cy="16" r="1.6" fill="#fef3c7"/>
+          <circle cx="19" cy="23" r="1.6" fill="#fef3c7"/>
         `,
-        wine: `
-          <defs>
-            <linearGradient id="${g}_btl" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#14532d"/>
-              <stop offset="50%" stop-color="#166534"/>
-              <stop offset="100%" stop-color="#052e16"/>
-            </linearGradient>
-          </defs>
-          <rect x="17.5" y="3" width="5" height="3.5" rx="1" fill="#d97706"/>
-          <path d="M17 6.5H23V12L27 16.5V34C27 35.5 25.8 36.5 24.3 36.5H15.7C14.2 36.5 13 35.5 13 34V16.5L17 12V6.5Z" fill="url(#${g}_btl)" stroke="#86efac" stroke-width="1.2"/>
-          <rect x="14.5" y="20" width="11" height="9" rx="1" fill="#fef3c7" stroke="#b45309" stroke-width="0.9"/>
-          <line x1="16.5" y1="23" x2="23.5" y2="23" stroke="#991b1b" stroke-width="1.3"/>
-          <line x1="17" y1="26" x2="23" y2="26" stroke="#78350f" stroke-width="1"/>
-          <line x1="15" y1="17" x2="15" y2="33" stroke="#ffffff" stroke-width="1.2" opacity="0.55"/>
+        skin_boar: `
+          <path d="M8 12C15 7 25 7 32 12L31 30C24 34 16 34 9 30Z" fill="#3f3f46" stroke="#a1a1aa" stroke-width="1.4"/>
+          <path d="M11 14L15 27M17 12L20 29M24 13L26 28M29 15L29 26" stroke="#18181b" stroke-width="1.6"/>
         `,
-        lantern: `
-          <defs>
-            <radialGradient id="${g}_glow" cx="50%" cy="55%" r="50%">
-              <stop offset="0%" stop-color="#fef08a"/>
-              <stop offset="60%" stop-color="#f59e0b"/>
-              <stop offset="100%" stop-color="#b45309"/>
-            </radialGradient>
-          </defs>
-          <path d="M16 6A4 4 0 0 1 24 6" fill="none" stroke="#d97706" stroke-width="1.8"/>
-          <path d="M13 10H27L29 13H11L13 10Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.1"/>
-          <polygon points="13,13 27,13 25,30 15,30" fill="url(#${g}_glow)" stroke="#fbbf24" stroke-width="1.3"/>
-          <path d="M20 17C22 20 22.5 23 20 26C17.5 23 18 20 20 17Z" fill="#ffffff" opacity="0.9"/>
-          <rect x="12" y="30" width="16" height="4" rx="1" fill="#78350f" stroke="#fbbf24" stroke-width="1.1"/>
+        skin_generic: `
+          <path d="M9 12C15 8 25 8 31 12L30 29C23 33 17 33 10 29Z" fill="#92400e" stroke="#fbbf24" stroke-width="1.3"/>
         `,
-        food: `
-          <defs>
-            <linearGradient id="${g}_brd" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f59e0b"/>
-              <stop offset="100%" stop-color="#92400e"/>
-            </linearGradient>
-          </defs>
-          <path d="M7 22C7 14 13 10 20 10C27 10 33 14 33 22C33 26 30 29 26 29H14C10 29 7 26 7 22Z" fill="url(#${g}_brd)" stroke="#451a03" stroke-width="1.3"/>
-          <path d="M14 14L17 19M20 13L22 18M25 14L27 19" stroke="#fef3c7" stroke-width="1.5" stroke-linecap="round"/>
-          <ellipse cx="27" cy="27" rx="7" ry="4.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.2"/>
-          <circle cx="25" cy="26.5" r="1" fill="#ca8a04"/>
-          <circle cx="29" cy="27.5" r="0.9" fill="#ca8a04"/>
+        flute: `
+          <path d="M8 31L31 8L35 12L12 35Z" fill="#eab308" stroke="#713f12" stroke-width="1.3"/>
+          <circle cx="17" cy="23" r="1.3" fill="#422006"/>
+          <circle cx="21" cy="19" r="1.3" fill="#422006"/>
+          <circle cx="25" cy="15" r="1.3" fill="#422006"/>
+        `,
+        lute: `
+          <ellipse cx="16" cy="25" rx="9" ry="8" fill="#c26d1f" stroke="#fbbf24" stroke-width="1.3"/>
+          <circle cx="16" cy="25" r="3.2" fill="#291507"/>
+          <line x1="22" y1="19" x2="32" y2="9" stroke="#92400e" stroke-width="3.2"/>
+          <polygon points="30,7 35,6 34,11" fill="#fbbf24"/>
+        `,
+        drum: `
+          <ellipse cx="20" cy="13" rx="12" ry="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+          <path d="M8 13V28C8 31 32 31 32 28V13" fill="#9a3412" stroke="#fbbf24" stroke-width="1.2"/>
+          <path d="M8 14L32 27M32 14L8 27" stroke="#fbbf24" stroke-width="1.1"/>
+        `,
+        bomb: `
+          <circle cx="18" cy="23" r="10" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
+          <rect x="23" y="10" width="5" height="5" rx="1" transform="rotate(35 23 10)" fill="#64748b"/>
+          <path d="M27 11C30 8 33 8 34 11" fill="none" stroke="#facc15" stroke-width="1.6"/>
+          <circle cx="34" cy="11" r="2.2" fill="#f97316"/>
+        `,
+        grenade: `
+          <ellipse cx="20" cy="22" rx="8" ry="11" fill="#3f6212" stroke="#bef264" stroke-width="1.3"/>
+          <path d="M13 18H27M12 22H28M13 26H27" stroke="#1a2e05" stroke-width="1.3"/>
+          <rect x="17" y="7" width="6" height="4" rx="1" fill="#94a3b8"/>
+          <circle cx="26" cy="9" r="2.5" fill="none" stroke="#e2e8f0" stroke-width="1.4"/>
+        `,
+        herb: `
+          <path d="M20 34V12" stroke="#22c55e" stroke-width="2.2"/>
+          <path d="M20 26C13 26 10 21 10 18C15 18 20 21 20 26Z" fill="#4ade80" stroke="#15803d" stroke-width="1"/>
+          <path d="M20 21C27 21 30 16 30 13C25 13 20 16 20 21Z" fill="#22c55e" stroke="#15803d" stroke-width="1"/>
+          <circle cx="20" cy="10" r="3" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+        `,
+        raspberries: `
+          <circle cx="14" cy="22" r="6.5" fill="#e11d48" stroke="#fda4af" stroke-width="1.1"/>
+          <circle cx="25" cy="25" r="6" fill="#be123c" stroke="#fda4af" stroke-width="1.1"/>
+          <path d="M14 15V10M25 19V14" stroke="#4ade80" stroke-width="1.6"/>
+        `,
+        blueberries: `
+          <circle cx="14" cy="23" r="6" fill="#2563eb" stroke="#93c5fd" stroke-width="1.2"/>
+          <circle cx="25" cy="21" r="6.5" fill="#1d4ed8" stroke="#bfdbfe" stroke-width="1.2"/>
+          <path d="M14 17L12 14M14 17L16 14M25 14L23 11M25 14L27 11" stroke="#60a5fa" stroke-width="1.2"/>
+        `,
+        strawberries: `
+          <path d="M14 14C19 14 21 20 14 31C7 20 9 14 14 14Z" fill="#ef4444" stroke="#fecaca" stroke-width="1.1"/>
+          <path d="M26 17C31 17 32 22 26 32C20 22 21 17 26 17Z" fill="#dc2626" stroke="#fecaca" stroke-width="1.1"/>
+          <path d="M11 14L14 11L17 14M23 17L26 14L29 17" stroke="#4ade80" stroke-width="1.5"/>
+        `,
+        needle_thread: `
+          <line x1="8" y1="32" x2="31" y2="9" stroke="#f8fafc" stroke-width="2"/>
+          <ellipse cx="29" cy="11" rx="2" ry="1" transform="rotate(-45 29 11)" fill="#0f172a"/>
+          <path d="M29 11C35 15 34 25 26 27C20 28 19 34 25 35" fill="none" stroke="#ef4444" stroke-width="1.6"/>
         `,
         rope: `
-          <defs>
-            <linearGradient id="${g}_rp" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#eab308"/>
-              <stop offset="100%" stop-color="#854d0e"/>
-            </linearGradient>
-          </defs>
-          <circle cx="20" cy="20" r="12" fill="none" stroke="url(#${g}_rp)" stroke-width="4.5"/>
-          <circle cx="20" cy="20" r="12" fill="none" stroke="#422006" stroke-width="1.2" stroke-dasharray="3 3"/>
-          <circle cx="20" cy="20" r="7" fill="none" stroke="#ca8a04" stroke-width="2.5"/>
-          <path d="M28 28L35 35" stroke="#eab308" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="11" fill="none" stroke="#eab308" stroke-width="4.2"/>
+          <circle cx="20" cy="20" r="11" fill="none" stroke="#713f12" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <path d="M28 28L35 35" stroke="#ca8a04" stroke-width="3.2"/>
+        `,
+        chalk: `
+          <polygon points="9,28 28,9 33,14 14,33" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M11 30L12 31" stroke="#cbd5e1" stroke-width="2"/>
+        `,
+        food: `
+          <path d="M7 22C7 14 13 10 20 10C27 10 33 14 33 22C33 26 30 29 26 29H14C10 29 7 26 7 22Z" fill="#d97706" stroke="#451a03" stroke-width="1.3"/>
+          <path d="M14 14L17 19M20 13L22 18M25 14L27 19" stroke="#fef3c7" stroke-width="1.5"/>
+        `,
+        food_grilled: `
+          <ellipse cx="20" cy="22" rx="13" ry="8" fill="#9a3412" stroke="#fdba74" stroke-width="1.4"/>
+          <path d="M11 19L15 25M18 17L22 26M25 18L28 24" stroke="#fef08a" stroke-width="1.8"/>
+          <path d="M14 8C13 5 15 4 15 4M20 7C19 4 21 3 21 3M26 8C25 5 27 4 27 4" stroke="#e2e8f0" stroke-width="1.3"/>
+        `,
+        food_boiled: `
+          <path d="M7 19H33C33 28 27 33 20 33C13 33 7 28 7 19Z" fill="#b45309" stroke="#fbbf24" stroke-width="1.3"/>
+          <ellipse cx="20" cy="19" rx="13" ry="3.5" fill="#f59e0b" stroke="#fef3c7" stroke-width="1"/>
+          <circle cx="17" cy="19" r="1.5" fill="#4ade80"/>
+          <circle cx="23" cy="19" r="1.5" fill="#ef4444"/>
+        `,
+        food_exquisite: `
+          <defs><linearGradient id="${g}_exq" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
+          <ellipse cx="20" cy="24" rx="13" ry="7" fill="url(#${g}_exq)" stroke="#fef9c3" stroke-width="1.4"/>
+          <path d="M13 22L17 16L20 21L23 15L27 22" fill="none" stroke="#fef9c3" stroke-width="1.6"/>
+          <circle cx="20" cy="9" r="2.2" fill="#fde047"/>
+          <path d="M20 5V13M16 9H24" stroke="#fef08a" stroke-width="1.2"/>
+        `,
+        hardtack: `
+          <rect x="9" y="11" width="22" height="18" rx="2" fill="#92400e" stroke="#d97706" stroke-width="1.3"/>
+          <path d="M11 13L29 27M29 13L11 27" stroke="#451a03" stroke-width="1.3"/>
+          <circle cx="15" cy="16" r="1" fill="#451a03"/>
+          <circle cx="25" cy="16" r="1" fill="#451a03"/>
+          <circle cx="15" cy="24" r="1" fill="#451a03"/>
+          <circle cx="25" cy="24" r="1" fill="#451a03"/>
+        `,
+        meat_raw_chicken: `
+          <ellipse cx="21" cy="19" rx="9" ry="6.5" transform="rotate(-25 21 19)" fill="#fda4af" stroke="#f43f5e" stroke-width="1.3"/>
+          <path d="M13 24L8 29" stroke="#f8fafc" stroke-width="3"/>
+          <circle cx="7" cy="28" r="2" fill="#f8fafc"/>
+          <circle cx="9" cy="31" r="2" fill="#f8fafc"/>
+        `,
+        meat_raw_wolf: `
+          <path d="M9 17C14 12 26 12 31 18C32 24 27 30 19 30C12 30 8 24 9 17Z" fill="#991b1b" stroke="#fca5a5" stroke-width="1.3"/>
+          <ellipse cx="22" cy="21" rx="4" ry="2.5" fill="#fef3c7"/>
+        `,
+        meat_raw_bear: `
+          <path d="M8 16C14 10 27 10 32 17C33 25 27 31 19 31C11 31 7 24 8 16Z" fill="#7f1d1d" stroke="#f87171" stroke-width="1.4"/>
+          <ellipse cx="23" cy="21" rx="4.5" ry="3" fill="#fde68a"/>
+        `,
+        meat_raw_other: `
+          <path d="M9 17C14 12 26 12 31 18C32 24 27 30 19 30C12 30 8 24 9 17Z" fill="#b91c1c" stroke="#fecaca" stroke-width="1.3"/>
+          <circle cx="22" cy="21" r="3" fill="#fef3c7"/>
+        `,
+        fish_pike: `
+          <path d="M5 20C13 13 25 14 35 20C25 26 13 27 5 20Z" fill="#65a30d" stroke="#bef264" stroke-width="1.2"/>
+          <polygon points="8,20 3,14 4,26" fill="#84cc16"/>
+          <circle cx="29" cy="19" r="1.4" fill="#fef08a"/>
+        `,
+        fish_carp: `
+          <path d="M8 20C14 12 25 12 31 20C25 28 14 28 8 20Z" fill="#d97706" stroke="#fde68a" stroke-width="1.2"/>
+          <polygon points="9,20 4,15 4,25" fill="#f59e0b"/>
+          <circle cx="26" cy="19" r="1.4" fill="#1e293b"/>
+        `,
+        fish_catfish: `
+          <path d="M7 21C13 14 25 14 32 21C25 27 13 27 7 21Z" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M31 20C35 16 36 14 36 14M31 22C35 26 36 28 36 28" stroke="#cbd5e1" stroke-width="1.3"/>
+          <polygon points="8,21 3,16 3,26" fill="#475569"/>
+        `,
+        fish_tuna: `
+          <path d="M6 20C14 12 26 13 35 20C26 27 14 28 6 20Z" fill="#0369a1" stroke="#7dd3fc" stroke-width="1.2"/>
+          <polygon points="7,20 3,15 3,25" fill="#0284c7"/>
+          <circle cx="30" cy="19" r="1.4" fill="#ffffff"/>
+        `,
+        fish_generic: `
+          <path d="M7 20C14 13 25 13 32 20C25 27 14 27 7 20Z" fill="#0284c7" stroke="#bae6fd" stroke-width="1.2"/>
+          <polygon points="8,20 3,15 3,25" fill="#38bdf8"/>
+          <circle cx="27" cy="19" r="1.3" fill="#ffffff"/>
+        `,
+        potion_green: makePotion('#4ade80', '#14532d', '#86efac'),
+        potion_blue: makePotion('#38bdf8', '#1e3a8a', '#7dd3fc'),
+        potion_purple: makePotion('#c084fc', '#4c1d95', '#e9d5ff'),
+        potion_red: makePotion('#f87171', '#7f1d1d', '#fecaca'),
+        potion: makePotion('#f43f5e', '#881337', '#fda4af'),
+        ring: `
+          <circle cx="20" cy="23" r="9" fill="none" stroke="#fbbf24" stroke-width="3.5"/>
+          <polygon points="16,13 24,13 22,8 18,8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.1"/>
+        `,
+        necklace: `
+          <path d="M10 10C10 22 30 22 30 10" fill="none" stroke="#fbbf24" stroke-width="2.4"/>
+          <polygon points="20,21 25,27 20,34 15,27" fill="#e11d48" stroke="#fde047" stroke-width="1.3"/>
+        `,
+        entrails: `
+          <path d="M12 12C22 10 28 14 15 18C9 20 28 22 24 26C20 30 11 28 16 33" fill="none" stroke="#f43f5e" stroke-width="3.6"/>
+          <path d="M12 12C22 10 28 14 15 18C9 20 28 22 24 26C20 30 11 28 16 33" fill="none" stroke="#fda4af" stroke-width="1.1"/>
+        `,
+        eye: `
+          <path d="M5 20C11 11 29 11 35 20C29 29 11 29 5 20Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+          <circle cx="20" cy="20" r="6" fill="#0284c7" stroke="#0f172a" stroke-width="1"/>
+          <circle cx="20" cy="20" r="2.6" fill="#090d16"/>
+          <circle cx="18" cy="18" r="1.2" fill="#ffffff"/>
+        `,
+        ear: `
+          <path d="M14 13C14 7 27 7 28 17C29 25 23 33 18 33C14 33 13 29 15 27" fill="#eab69f" stroke="#9a5b46" stroke-width="1.5"/>
+          <path d="M18 15C22 15 23 21 19 24" fill="none" stroke="#9a5b46" stroke-width="1.4"/>
+        `,
+        hand: `
+          <path d="M13 18V9A1.7 1.7 0 0 1 16.4 9V17M16.4 16V7.5A1.7 1.7 0 0 1 19.8 7.5V16M19.8 16V9A1.7 1.7 0 0 1 23.2 9V17M23.2 17V12A1.6 1.6 0 0 1 26.4 12V24L29 21A1.7 1.7 0 0 1 31.3 23.5L25 33H13L10 23V19A1.7 1.7 0 0 1 13 18Z" fill="#eab69f" stroke="#854d3b" stroke-width="1.3"/>
+        `,
+        leg: `
+          <path d="M14 6H24V21L32 27C34 28.5 33 32 30 32H14V6Z" fill="#eab69f" stroke="#854d3b" stroke-width="1.4"/>
+          <path d="M14 27H31" stroke="#b91c1c" stroke-width="1.4"/>
+        `,
+        brain: `
+          <path d="M11 20C8 15 13 9 20 10C27 9 32 15 29 20C32 25 27 31 20 30C13 31 8 25 11 20Z" fill="#f472b6" stroke="#be185d" stroke-width="1.4"/>
+          <path d="M20 10V30M13 16C16 15 17 18 14 20M27 16C24 15 23 18 26 20M14 24C17 23 17 26 15 28M26 24C23 23 23 26 25 28" fill="none" stroke="#9d174d" stroke-width="1.2"/>
+        `,
+        heart: `
+          <path d="M20 34C20 34 6 24 6 14C6 9.5 10 6 14.5 6C17.2 6 19 7.5 20 9.5C21 7.5 22.8 6 25.5 6C30 6 34 9.5 34 14C34 24 20 34 20 34Z" fill="#dc2626" stroke="#fecaca" stroke-width="1.4"/>
+          <path d="M11 12C12 10 14 10 15 10" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+        `,
+        skull_head: `
+          <path d="M10 18C10 10 14 6 20 6C26 6 30 10 30 18C30 22 28 25 26 26V32H14V26C12 25 10 22 10 18Z" fill="#f1f5f9" stroke="#475569" stroke-width="1.4"/>
+          <circle cx="15.5" cy="18" r="2.8" fill="#0f172a"/>
+          <circle cx="24.5" cy="18" r="2.8" fill="#0f172a"/>
+          <polygon points="20,21 18.2,25 21.8,25" fill="#334155"/>
+          <line x1="17" y1="29" x2="17" y2="32" stroke="#475569" stroke-width="1.2"/>
+          <line x1="20" y1="29" x2="20" y2="32" stroke="#475569" stroke-width="1.2"/>
+          <line x1="23" y1="29" x2="23" y2="32" stroke="#475569" stroke-width="1.2"/>
+        `,
+        sword: `
+          <defs><linearGradient id="${g}_blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs>
+          <path d="M27 5L35 5L35 13L17 31L13 27Z" fill="url(#${g}_blade)" stroke="#334155" stroke-width="1.2"/>
+          <path d="M9 23L21 35L19 37L7 25Z" fill="#eab308" stroke="#78350f" stroke-width="1.1"/>
+          <path d="M12 29L6 35L9 38L15 32Z" fill="#7c2d12"/>
+        `,
+        bow: `
+          <path d="M13 5C29 10 31 30 13 35C24 28 24 12 13 5Z" fill="#b45309" stroke="#451a03" stroke-width="1.2"/>
+          <line x1="13" y1="5" x2="13" y2="35" stroke="#e2e8f0" stroke-width="1.1" stroke-dasharray="2 1"/>
+          <line x1="7" y1="20" x2="34" y2="20" stroke="#cbd5e1" stroke-width="1.6"/>
+          <polygon points="36,20 30,17 31.5,20 30,23" fill="#f1f5f9"/>
+        `,
+        shield: `
+          <path d="M20 4L33 9V19C33 27.5 27.3 33.5 20 36C12.7 33.5 7 27.5 7 19V9L20 4Z" fill="#7f1d1d" stroke="#fbbf24" stroke-width="2.2"/>
+          <circle cx="20" cy="18" r="4.2" fill="#fbbf24"/>
+        `,
+        armor: `
+          <path d="M12 6L16 9H24L28 6L34 11L31 18L29 17V33H11V17L9 18L6 11L12 6Z" fill="#64748b" stroke="#fbbf24" stroke-width="1.3"/>
+          <path d="M15 9L20 15L25 9" fill="none" stroke="#fbbf24" stroke-width="1.6"/>
+        `,
+        head: `
+          <path d="M9 23C9 12 14 7 20 7C26 7 31 12 31 23L33 28H7L9 23Z" fill="#64748b" stroke="#fbbf24" stroke-width="1.4"/>
+          <path d="M20 7V28M11 21H29" stroke="#fbbf24" stroke-width="1.4"/>
+        `,
+        gloves: `
+          <path d="M13 17V9A1.8 1.8 0 0 1 16.5 9V16M16.5 15V8A1.8 1.8 0 0 1 20 8V16M20 15V9.5A1.8 1.8 0 0 1 23.5 9.5V17M23.5 16V12A1.7 1.7 0 0 1 27 12V23L29 21A1.8 1.8 0 0 1 31.5 23.5L25 32H13L10 23V18A1.8 1.8 0 0 1 13 17Z" fill="#b45309" stroke="#fbbf24" stroke-width="1.2"/>
+        `,
+        pants: `
+          <path d="M12 6H28L31 34H23L20 18L17 34H9L12 6Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.3"/>
+        `,
+        boots: `
+          <path d="M11 7H21V23L30 27C31.5 27.7 32 29 32 31V33H9V7H11Z" fill="#92400e" stroke="#fbbf24" stroke-width="1.3"/>
+        `,
+        cloak: `
+          <path d="M20 5L11 10L7 34H33L29 10L20 5Z" fill="#15803d" stroke="#fbbf24" stroke-width="1.2"/>
+        `,
+        wine: `
+          <path d="M17 6.5H23V12L27 16.5V34C27 35.5 25.8 36.5 24.3 36.5H15.7C14.2 36.5 13 35.5 13 34V16.5L17 12V6.5Z" fill="#166534" stroke="#86efac" stroke-width="1.2"/>
+          <rect x="14.5" y="20" width="11" height="9" rx="1" fill="#fef3c7"/>
+        `,
+        lantern: `
+          <path d="M13 10H27L29 13H11L13 10Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.1"/>
+          <polygon points="13,13 27,13 25,30 15,30" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.3"/>
+          <rect x="12" y="30" width="16" height="4" rx="1" fill="#78350f"/>
         `,
         book: `
-          <defs>
-            <linearGradient id="${g}_bk" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#6d28d9"/>
-              <stop offset="100%" stop-color="#3b0764"/>
-            </linearGradient>
-          </defs>
-          <path d="M9 6H29C30.5 6 31.5 7 31.5 8.5V32C31.5 33.5 30.5 34.5 29 34.5H11C9.5 34.5 8.5 33.5 8.5 32V8.5C8.5 7 9.5 6 9 6Z" fill="url(#${g}_bk)" stroke="#fbbf24" stroke-width="1.4"/>
-          <rect x="8.5" y="6" width="4" height="28.5" fill="#4c1d95" stroke="#fbbf24" stroke-width="1"/>
-          <polygon points="21,13 24,19 21,25 18,19" fill="#fbbf24" stroke="#fef3c7" stroke-width="0.9"/>
-          <line x1="15" y1="29" x2="27" y2="29" stroke="#fde68a" stroke-width="1.2"/>
+          <path d="M9 6H29C30.5 6 31.5 7 31.5 8.5V32C31.5 33.5 30.5 34.5 29 34.5H11C9.5 34.5 8.5 33.5 8.5 32V8.5C8.5 7 9.5 6 9 6Z" fill="#6d28d9" stroke="#fbbf24" stroke-width="1.4"/>
+          <polygon points="21,13 24,19 21,25 18,19" fill="#fbbf24"/>
         `,
         gem: `
-          <defs>
-            <linearGradient id="${g}_gm" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#67e8f9"/>
-              <stop offset="50%" stop-color="#0284c7"/>
-              <stop offset="100%" stop-color="#1e3a8a"/>
-            </linearGradient>
-          </defs>
-          <polygon points="13,7 27,7 34,15 20,34 6,15" fill="url(#${g}_gm)" stroke="#e0f2fe" stroke-width="1.3"/>
-          <polygon points="13,7 27,7 24,15 16,15" fill="#bae6fd" opacity="0.65"/>
-          <line x1="6" y1="15" x2="34" y2="15" stroke="#e0f2fe" stroke-width="1"/>
-          <line x1="16" y1="15" x2="20" y2="34" stroke="#bae6fd" stroke-width="1"/>
-          <line x1="24" y1="15" x2="20" y2="34" stroke="#bae6fd" stroke-width="1"/>
+          <polygon points="13,7 27,7 34,15 20,34 6,15" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.3"/>
         `,
         bag: `
-          <defs>
-            <linearGradient id="${g}_bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#b45309"/>
-              <stop offset="60%" stop-color="#78350f"/>
-              <stop offset="100%" stop-color="#451a03"/>
-            </linearGradient>
-          </defs>
-          <path d="M14 7L17 12H23L26 7L23 5H17L14 7Z" fill="#92400e" stroke="#fbbf24" stroke-width="1.1"/>
-          <path d="M15 12H25L32 22C33.5 26 32 34 26 35H14C8 34 6.5 26 8 22L15 12Z" fill="url(#${g}_bg)" stroke="#d97706" stroke-width="1.3"/>
-          <path d="M13 13H27" stroke="#fbbf24" stroke-width="2"/>
-          <circle cx="20" cy="24" r="3" fill="#fbbf24" stroke="#78350f" stroke-width="0.9"/>
+          <path d="M15 12H25L32 22C33.5 26 32 34 26 35H14C8 34 6.5 26 8 22L15 12Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.3"/>
+          <circle cx="20" cy="24" r="3" fill="#fbbf24"/>
         `
       };
 
@@ -2295,7 +2528,6 @@
           <div data-inv-idx="${idx}" data-reorderable="${isFiltered ? '0' : '1'}"
             class="inv-tile relative bg-parchmentDark hover:bg-parchmentCard border ${item.equipped ? 'border-gold shadow-[inset_0_0_12px_rgba(212,163,72,0.16)]' : 'border-borderWarm'} rounded-xl p-1.5 sm:p-2 flex flex-col items-center text-center cursor-pointer print-break-avoid">
 
-            <!-- Horni lista karticky: nasazeni & poznamka -->
             <div class="w-full flex items-center justify-between gap-1 mb-0.5 min-h-[16px]">
               ${item.equipped
                 ? `<span class="px-1.5 py-0.2 rounded bg-gold text-obsidian text-[9px] font-bold uppercase tracking-tight leading-tight">Nasazeno</span>`
@@ -2309,7 +2541,6 @@
               </button>
             </div>
 
-            <!-- Barevny obrazek -->
             <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-obsidian/90 border ${item.equipped ? 'border-gold/50' : 'border-borderWarm/80'} flex items-center justify-center my-0.5 relative">
               ${getItemIconSVG(iconKey, 'w-8 h-8 sm:w-9 sm:h-9', fillable ? pct : null)}
               ${fillable ? `
@@ -2319,12 +2550,10 @@
               ` : ''}
             </div>
 
-            <!-- Nazev (max 2 radky) -->
             <div class="w-full font-semibold text-[11px] sm:text-xs text-inkLight leading-tight line-clamp-2 min-h-[28px] flex items-center justify-center px-0.5 mt-0.5">
               ${escapeHTML(item.name || 'Bez názvu')}
             </div>
 
-            <!-- Spodni stitek: pocet + vaha -->
             <div class="w-full mt-1 pt-1 border-t border-borderWarm/50 flex items-center justify-between gap-1 text-[10px] leading-none">
               <span class="px-1.5 py-0.5 rounded bg-obsidian text-inkLight font-medium truncate">${escapeHTML(qtyLabel)}</span>
               <span class="text-goldBright font-semibold shrink-0">${escapeHTML(weightLabel)}</span>
@@ -2470,7 +2699,7 @@
     }
 
     // =========================================================
-    // MODAL PRO DETAIL & UPRAVU PREDMETU
+    // MODAL PRO DETAIL, UPRAVU A PRIRAZENI NASAZENEHO ITEMU
     // =========================================================
     function openItemModal(idx) {
       const item = state.inventory[idx];
@@ -2643,8 +2872,9 @@
 
     function toggleEquipInModal() {
       if (activeModalItemIndex === null) return;
-      toggleEquipItem(activeModalItemIndex);
-      const item = state.inventory[activeModalItemIndex];
+      const idx = activeModalItemIndex;
+      toggleEquipItem(idx);
+      const item = state.inventory[idx];
       if (item) syncModalEquipButton(item);
     }
 
@@ -2655,12 +2885,94 @@
       removeInventoryItem(idx);
     }
 
+    function openEquipAssignModal(idx) {
+      const item = state.inventory[idx];
+      if (!item) return;
+      pendingEquipItemIndex = idx;
+      const titleEl = document.getElementById('equip-assign-title');
+      if (titleEl) titleEl.textContent = item.name || 'Předmět';
+      const modal = document.getElementById('equip-assign-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeEquipAssignModal() {
+      const modal = document.getElementById('equip-assign-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      pendingEquipItemIndex = null;
+    }
+
+    function applyEquippedAssignment(targetType) {
+      if (pendingEquipItemIndex === null) return;
+      const item = state.inventory[pendingEquipItemIndex];
+      closeEquipAssignModal();
+      if (!item) return;
+
+      const name = (item.name || '').trim();
+      const noteText = (item.note || '').trim();
+      const numMatch = (name + ' ' + noteText).match(/(?:^|\s)[+]?(\d+)\b/);
+
+      if (targetType === 'armor') {
+        state.character.armorName = name;
+        if (numMatch && !String(state.character.armorQuality ?? '').trim()) {
+          state.character.armorQuality = numMatch[1];
+        }
+        const armNameInput = document.querySelector('[data-char="armorName"]');
+        const armQualInput = document.querySelector('[data-char="armorQuality"]');
+        if (armNameInput) armNameInput.value = state.character.armorName;
+        if (armQualInput) armQualInput.value = state.character.armorQuality;
+        syncZoDisplay();
+        syncWeaponUcOcInputs();
+        saveState();
+        showToast(`Nastavena zbroj v přehledu: ${name}`);
+      } else if (targetType === 'shield') {
+        state.character.shieldName = name;
+        if (numMatch && !String(state.character.shieldQuality ?? '').trim()) {
+          state.character.shieldQuality = numMatch[1];
+        }
+        const shNameInput = document.querySelector('[data-char="shieldName"]');
+        const shQualInput = document.querySelector('[data-char="shieldQuality"]');
+        if (shNameInput) shNameInput.value = state.character.shieldName;
+        if (shQualInput) shQualInput.value = state.character.shieldQuality;
+        syncZoDisplay();
+        syncWeaponUcOcInputs();
+        saveState();
+        showToast(`Nastaven štít v přehledu: ${name}`);
+      } else if (targetType === 'weapon') {
+        const meta = detectItemMeta(name, item.chosenIcon);
+        const defaultAttr = meta.icon === 'bow' || meta.icon === 'arrows' ? 'OBR' : 'SIL';
+        state.weapons.push({
+          id: uid(),
+          name,
+          attr: defaultAttr,
+          attack: '',
+          damage: '',
+          defense: '',
+          uc: '',
+          oc: ''
+        });
+        recalculateAllWeaponsUcOc();
+        saveState();
+        renderWeapons();
+        showToast(`Přidána zbraň do přehledu: ${name}`);
+      }
+    }
+
     function toggleEquipItem(idx) {
       if (!state.inventory[idx]) return;
-      state.inventory[idx].equipped = !state.inventory[idx].equipped;
+      const willEquip = !state.inventory[idx].equipped;
+      state.inventory[idx].equipped = willEquip;
       saveState();
       renderInventory();
       updatePaperDoll();
+      if (willEquip) {
+        openEquipAssignModal(idx);
+      }
     }
 
     function removeInventoryItem(idx) {
@@ -2926,6 +3238,7 @@
     }
 
     function renderAll() {
+      populateIconSelects();
       bindCharacterInputs();
       renderAttributes();
       renderWeapons();
