@@ -108,9 +108,10 @@
       min-height: 52px;
     }
 
-    .inv-tile {
+   .inv-tile {
       user-select: none;
       -webkit-user-select: none;
+      touch-action: none;
       transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
     }
     .inv-tile.is-dragging {
@@ -689,7 +690,7 @@
           <form id="add-item-form" onsubmit="handleAddItem(event)" class="hidden sm:grid grid-cols-12 gap-1.5 sm:gap-2 items-end bg-parchmentDark p-1.5 sm:p-2.5 rounded-xl border border-borderWarm">
             <div class="col-span-12 sm:col-span-4">
               <label for="new-item-name" class="block text-[10px] sm:text-[11px] text-inkMuted mb-0.5">Předmět</label>
-              <input type="text" id="new-item-name" placeholder="Např. olej, mouka, vejce, past..."
+              <input type="text" id="new-item-name" placeholder="Např. Sedmička vína, obvazy, vlčí kůže..."
                 oninput="handleNewItemNameInput(this.value)"
                 class="w-full px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight" required />
             </div>
@@ -901,6 +902,17 @@
           <input type="range" id="modal-item-fill" min="0" max="100" step="5" value="100"
             oninput="handleModalItemFillChange(this.value)"
             class="w-full fluid-slider" />
+        </div>
+
+        <div id="modal-potion-action-section" class="hidden bg-parchmentDark border border-emerald-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="text-xs">
+            <div class="font-semibold text-emerald-300">Lektvar v báglu</div>
+            <div class="text-[11px] text-inkMuted">Vypitím ubude 1 ks a přidá se prázdný flakon (0,05 kg).</div>
+          </div>
+          <button type="button" onclick="drinkPotionInModal()"
+            class="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/50 text-xs font-bold text-emerald-50 shrink-0 transition cursor-pointer">
+            Vypít
+          </button>
         </div>
 
         <div>
@@ -1221,6 +1233,8 @@
       { value: 'bell', label: 'Zvonek' },
       { value: 'quill', label: 'Brk' },
       { value: 'inkwell', label: 'Kalamář' },
+      { value: 'ink_flakon', label: 'Flakon od inkoustu' },
+      { value: 'potion_flakon_empty', label: 'Flakon (prázdný)' },
       { value: 'fletching', label: 'Letky / Peří' },
       { value: 'cage_empty', label: 'Klec na malé zvíře' },
       { value: 'cage_bird', label: 'Ptáček v kleci' },
@@ -1794,7 +1808,7 @@
       { keywords: ['sud'], weight: 5.0, label: 'sud' },
       { keywords: ['pullitr', 'korbel', 'pivo', 'medovina', 'rum', 'palenka'], weight: 0.5, label: 'nápoj / nádoba' },
       { keywords: ['mech na vodu', 'cutora', 'voda'], weight: 1.0, label: 'měch na vodu' },
-      { keywords: ['lektvar', 'elixir', 'odvar', 'mast', 'balzam', 'jed', 'protijed', 'kyselina', 'alchymisticka smes'], weight: 0.25, label: 'lektvar / mast' },
+      { keywords: ['lektvar zdravi', 'lecivy lektvar', 'lektvar leceni', 'lektvar', 'elixir', 'odvar', 'mast', 'balzam', 'jed', 'protijed', 'kyselina', 'alchymisticka smes'], weight: 0.25, label: 'lektvar / mast (0,25 kg)' },
       { keywords: ['runa'], weight: 0.05, label: 'magická runa' },
       { keywords: ['lucerna', 'svitilna', 'lampa'], weight: 0.8, label: 'lucerna' },
       { keywords: ['pochoden', 'louc'], weight: 0.4, label: 'pochodeň' },
@@ -1803,7 +1817,9 @@
       { keywords: ['krida'], weight: 0.05, label: 'křída' },
       { keywords: ['jehla a nit', 'jehla', 'nit'], weight: 0.03, label: 'jehla a nit' },
       { keywords: ['obvaz', 'obvazy', 'bandaz'], weight: 0.12, label: 'obvazy' },
-      { keywords: ['ranhojic'], weight: 0.8, label: 'ranhojičská výbava' },
+      { keywords: ['flakon od inkoustu', 'flakon inkoustu'], weight: 0.02, label: 'flakon od inkoustu (0,02 kg)' },
+      { keywords: ['flakon od lektvaru', 'prazdny flakon', 'flakon'], weight: 0.05, label: 'flakon (0,05 kg)' },
+      { keywords: ['ranhojic'], weight: 0.25, label: 'ranhojič / léčivý lektvar (0,25 kg)' },
       { keywords: ['bylinka', 'bylinky'], weight: 0.01, label: 'bylinky (0,01 kg)' },
       { keywords: ['maliny', 'boruvky', 'jahody'], weight: 0.1, label: 'bobule' },
       { keywords: ['fletna'], weight: 0.2, label: 'flétna' },
@@ -1837,6 +1853,7 @@
       { keywords: ['dyka'], weight: 0.45, label: 'dýka' },
       { keywords: ['nuz', 'nozik'], weight: 0.25, label: 'nůž' },
       { keywords: ['kouzelna hul', 'kouzelne hole', 'hul ohne', 'hul ledu', 'hulka', 'hul'], weight: 0.9, label: 'hůl / hůlka' },
+      { keywords: ['mech na vodu', 'mech', 'mechy', 'cutora'], weight: 1.0, label: 'měch na vodu' },
       { keywords: ['mec', 'sekera', 'palcat', 'kopi', 'savle', 'kladivo', 'halapartna', 'zbran'], weight: 1.4, label: 'zbraň' },
       { keywords: ['luk', 'kuse'], weight: 1.6, label: 'luk / kuše' },
       { keywords: ['sip', 'sipy', 'sipka', 'sipky', 'toulec'], weight: 0.05, label: 'šíp' },
@@ -2104,6 +2121,10 @@
       const words = clean.split(/[^a-z0-9]+/).filter(Boolean);
       for (const kw of keywords) {
         const kwNorm = normalizeText(kw);
+        if (kwNorm.length <= 3) {
+          if (words.includes(kwNorm)) return true;
+          continue;
+        }
         if (clean.includes(kwNorm)) return true;
         if (kwNorm.length >= 6) {
           for (const w of words) {
@@ -2188,6 +2209,9 @@
         else if (matchesKeywordFuzzy(n, ['zvonek'])) icon = 'bell';
         else if (matchesKeywordFuzzy(n, ['brk'])) icon = 'quill';
         else if (matchesKeywordFuzzy(n, ['kalamar'])) icon = 'inkwell';
+        else if (matchesKeywordFuzzy(n, ['flakon od inkoustu', 'flakon inkoustu', 'inkoust'])) icon = 'ink_flakon';
+        else if (matchesKeywordFuzzy(n, ['flakon od lektvaru', 'prazdny flakon', 'flakon'])) icon = 'potion_flakon_empty';
+        else if (matchesKeywordFuzzy(n, ['ranhojic', 'lektvar zdravi', 'lecivy lektvar', 'lektvar leceni'])) icon = 'potion_red';
         else if (matchesKeywordFuzzy(n, ['svate symboly', 'svaty symbol'])) icon = 'sacred_symbol';
         else if (matchesKeywordFuzzy(n, ['stare mince'])) icon = 'old_coins';
         else if (matchesKeywordFuzzy(n, ['nenapadne obleceni'])) icon = 'stealth_clothes';
@@ -2278,6 +2302,7 @@
           else if (matchesKeywordFuzzy(n, ['epick', 'legend', 'mytick', 'unikat'])) icon = 'dagger_epic';
           else icon = 'dagger';
         }
+        else if (matchesKeywordFuzzy(n, ['mech na vodu', 'mech', 'mechy', 'cutora'])) icon = 'waterskin';
         else if (matchesKeywordFuzzy(n, ['nuz', 'noze', 'nozik'])) icon = 'knife';
         else if (matchesKeywordFuzzy(n, ['mec', 'mece', 'savle', 'tesak', 'kord', 'rapir'])) {
           if (matchesKeywordFuzzy(n, ['ohniv', 'ogen', 'plamen'])) icon = 'sword_fire';
@@ -2308,6 +2333,7 @@
         else if (matchesKeywordFuzzy(n, ['pytel', 'pytlik', 'vrec'])) icon = 'sack';
         else if (matchesKeywordFuzzy(n, ['truhla', 'truhlicka', 'kufr'])) icon = 'chest';
         else if (matchesKeywordFuzzy(n, ['bedna', 'bedny', 'skrinka'])) icon = 'crate';
+        else if (matchesKeywordFuzzy(n, ['obvaz', 'obvazy', 'bandaz'])) icon = 'bandage';
         else if (matchesKeywordFuzzy(n, ['vaza', 'vazy', 'amfora', 'dzban'])) icon = 'vase';
         else if (matchesKeywordFuzzy(n, ['socha', 'sochy', 'sochou', 'bust'])) icon = 'statue';
         else if (matchesKeywordFuzzy(n, ['obraz', 'obrazy', 'malba', 'platno'])) icon = 'painting';
@@ -2322,8 +2348,6 @@
         else if (matchesKeywordFuzzy(n, ['pochoden', 'louc'])) icon = 'torch';
         else if (matchesKeywordFuzzy(n, ['svicka', 'svicky'])) icon = 'candle';
         else if (matchesKeywordFuzzy(n, ['kresadlo', 'ocilka'])) icon = 'flint';
-        else if (matchesKeywordFuzzy(n, ['obvaz', 'obvazy', 'bandaz'])) icon = 'bandage';
-        else if (matchesKeywordFuzzy(n, ['ranhojic', 'lektvar leceni', 'lektvar zdravi'])) icon = 'potion_red';
         else if (matchesKeywordFuzzy(n, ['pavouci ichor', 'pavouci stava', 'ichor'])) icon = 'spider_ichor';
         else if (matchesKeywordFuzzy(n, ['susene maso'])) icon = 'dried_meat';
         else if (matchesKeywordFuzzy(n, ['vacek s penezi', 'vacek'])) icon = 'money_pouch';
@@ -2424,7 +2448,8 @@
         else if (matchesKeywordFuzzy(n, ['vlci maso', 'maso z vlka'])) icon = 'meat_raw_wolf';
         else if (matchesKeywordFuzzy(n, ['medvedi maso', 'maso z medveda'])) icon = 'meat_raw_bear';
         else if (matchesKeywordFuzzy(n, ['maso'])) icon = 'hardtack';
-        else if (matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'vina', 'lahev', 'flaska', 'mech', 'korbel', 'pivo', 'rum', 'palenka', 'sud'])) icon = 'wine';
+        else if (matchesKeywordFuzzy(n, ['mech na vodu', 'mech'])) icon = 'waterskin';
+        else if (matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'vina', 'lahev', 'flaska', 'korbel', 'pivo', 'rum', 'palenka', 'sud'])) icon = 'wine';
         else if (matchesKeywordFuzzy(n, ['lucerna', 'lampa'])) icon = 'lantern';
         else if (matchesKeywordFuzzy(n, ['toulec'])) icon = 'arrows';
         else if (matchesKeywordFuzzy(n, ['luk', 'kuse', 'prak', 'ostep'])) icon = 'bow';
@@ -3017,6 +3042,18 @@
           <rect x="17" y="5" width="6" height="4" rx="1" fill="#64748b"/>
           <path d="M17 9H23V13L27 17V34C27 35.5 25.5 36.5 24 36.5H16C14.5 36.5 13 35.5 13 34V17L17 13V9Z" fill="#1e293b" fill-opacity="0.45" stroke="#cbd5e1" stroke-width="1.3"/>
           <line x1="16" y1="19" x2="16" y2="32" stroke="#f8fafc" stroke-width="1.3" opacity="0.5"/>
+        `,
+        potion_flakon_empty: `
+          <rect x="17.5" y="6" width="5" height="3.5" rx="1" fill="#94a3b8" stroke="#cbd5e1" stroke-width="0.9"/>
+          <path d="M17.5 9.5H22.5V13.5L26.5 18V33.5C26.5 35 25.2 36 23.6 36H16.4C14.8 36 13.5 35 13.5 33.5V18L17.5 13.5V9.5Z" fill="#0f172a" fill-opacity="0.55" stroke="#e2e8f0" stroke-width="1.35"/>
+          <path d="M16.2 19.5V32.5" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
+          <circle cx="23.5" cy="28" r="1.4" fill="#94a3b8" opacity="0.45"/>
+        `,
+        ink_flakon: `
+          <rect x="17.5" y="6" width="5" height="4" rx="1" fill="#334155" stroke="#94a3b8" stroke-width="0.9"/>
+          <path d="M17.5 10H22.5V14L27 19V33.5C27 35 25.7 36 24 36H16C14.3 36 13 35 13 33.5V19L17.5 14V10Z" fill="#090d16" stroke="#64748b" stroke-width="1.35"/>
+          <path d="M14 23H26V33.5C26 34.4 25.2 35 24 35H16C14.8 35 14 34.4 14 33.5Z" fill="#1e1b4b" opacity="0.9"/>
+          <path d="M16.5 20L15.5 32" stroke="#818cf8" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
         `,
         urine_bottle: `
           <rect x="17" y="5" width="6" height="4" rx="1" fill="#92400e"/>
@@ -4624,13 +4661,23 @@
       const totalW = computeItemTotalWeight(item);
       document.getElementById('modal-item-total-weight').textContent = `${formatWeightNumber(totalW)} kg`;
 
+      const potionActionSection = document.getElementById('modal-potion-action-section');
+      const isPotion = isPotionItem(item, meta);
       const fillSection = document.getElementById('modal-fill-section');
-      if (meta.isFillable) {
+      if (meta.isFillable && !isPotion) {
         fillSection.classList.remove('hidden');
         document.getElementById('modal-item-fill').value = fillVal;
         document.getElementById('modal-item-fill-label').textContent = `${fillVal}%`;
       } else {
         fillSection.classList.add('hidden');
+      }
+
+      if (potionActionSection) {
+        if (isPotion) {
+          potionActionSection.classList.remove('hidden');
+        } else {
+          potionActionSection.classList.add('hidden');
+        }
       }
 
       const equipBtn = document.getElementById('modal-equip-btn');
@@ -4641,6 +4688,75 @@
         equipBtn.textContent = 'Nasadit na postavu';
         equipBtn.className = 'min-h-[40px] px-3 py-2 rounded-xl bg-parchmentCard hover:bg-borderWarm/80 border border-gold/50 text-xs font-semibold text-goldBright flex items-center justify-center gap-1.5 transition cursor-pointer';
       }
+    }
+
+    function isPotionItem(item, meta) {
+      const icon = item?.icon || meta?.icon || '';
+      const n = normalizeText(item?.name || '');
+      return (
+        ['potion', 'potion_red', 'potion_blue', 'potion_green', 'potion_purple'].includes(icon) ||
+        matchesKeywordFuzzy(n, ['lektvar', 'elixir', 'odvar', 'ranhojic'])
+      );
+    }
+
+    function drinkPotionInModal() {
+      if (activeModalItemIndex === null || !state.inventory[activeModalItemIndex]) return;
+      const item = state.inventory[activeModalItemIndex];
+      const currentCount = Math.max(1, Math.round(parseItemQuantityMultiplier(item.qty)));
+      const currentStr = String(item.qty || '').trim();
+      const unitMatch = currentStr.match(/^\d+(?:[.,]\d+)?\s*(.*)$/);
+      const suffix = unitMatch && unitMatch[1] ? ` ${unitMatch[1].trim()}` : ' ks';
+
+      const wasLastOne = currentCount <= 1;
+      if (wasLastOne) {
+        state.inventory.splice(activeModalItemIndex, 1);
+      } else {
+        item.qty = `${currentCount - 1}${suffix}`;
+      }
+
+      const existingFlakon = state.inventory.find(
+        it => normalizeText(it.name) === 'flakon' || it.icon === 'potion_flakon_empty'
+      );
+
+      if (existingFlakon) {
+        const flakonCount = Math.max(0, Math.round(parseItemQuantityMultiplier(existingFlakon.qty)));
+        const flakonStr = String(existingFlakon.qty || '').trim();
+        const flakonUnitMatch = flakonStr.match(/^\d+(?:[.,]\d+)?\s*(.*)$/);
+        const flakonSuffix = flakonUnitMatch && flakonUnitMatch[1] ? ` ${flakonUnitMatch[1].trim()}` : ' ks';
+        existingFlakon.qty = `${flakonCount + 1}${flakonSuffix}`;
+        if (!existingFlakon.weight && existingFlakon.weight !== 0) {
+          existingFlakon.weight = '0.05';
+        }
+      } else {
+        state.inventory.push({
+          id: uid(),
+          name: 'Flakon',
+          qty: '1 ks',
+          weight: '0.05',
+          note: 'Prázdný flakon od lektvaru',
+          icon: 'potion_flakon_empty',
+          fill: null,
+          equipped: false
+        });
+      }
+
+      renderInventory();
+      renderPaperDoll();
+      saveState();
+
+      if (wasLastOne) {
+        closeItemModal();
+      } else {
+        const idxToShow = state.inventory.indexOf(item);
+        if (idxToShow !== -1) {
+          activeModalItemIndex = idxToShow;
+          syncModalContent(idxToShow);
+        } else {
+          closeItemModal();
+        }
+      }
+
+      showToast('Lektvar vypit, do báglu přidán flakon (0,05 kg).', 'success');
     }
 
     function handleModalItemFieldChange(field, val) {
@@ -4815,7 +4931,7 @@
       }
 
       if (!dragState.active) return;
-      e.preventDefault();
+      if (e.cancelable) e.preventDefault();
 
       if (dragState.ghostEl) {
         dragState.ghostEl.style.left = `${e.clientX}px`;
