@@ -1152,6 +1152,7 @@
       { value: 'gunpowder_pouch', label: 'Sáček střelného prachu' },
       { value: 'gunpowder_barrel', label: 'Barel střelného prachu' },
       { value: 'stealth_clothes', label: 'Nenápadné oblečení' },
+      { value: 'wand_generic', label: 'Kouzelná hůl / hůlka (obecná)' },
       { value: 'wand_fire', label: 'Kouzelná hůl – oheň' },
       { value: 'wand_water', label: 'Kouzelná hůl – voda / led' },
       { value: 'wand_earth', label: 'Kouzelná hůl – země' },
@@ -1252,6 +1253,7 @@
       { value: 'dagger_poison', label: 'Dýka – jedovatá' },
       { value: 'dagger_epic', label: 'Dýka – epická' },
       { value: 'dagger', label: 'Dýka (obecná)' },
+      { value: 'knife', label: 'Nůž' },
       { value: 'torch', label: 'Pochodeň' },
       { value: 'candle', label: 'Svíčka' },
       { value: 'flint', label: 'Křesadlo' },
@@ -1261,9 +1263,21 @@
       { value: 'arrow_poison', label: 'Šípy – jedovaté' },
       { value: 'arrow_magic', label: 'Šípy – magické' },
       { value: 'arrow_explosive', label: 'Šípy – výbušné' },
-      { value: 'bandage', label: 'Obvazy' },
-      { value: 'healer', label: 'Ranhojič' },
+      { value: 'bandage', label: 'Obvazy / Obvaz' },
       { value: 'blanket', label: 'Deka' },
+      { value: 'spider_ichor', label: 'Pavoučí ichor / šťáva' },
+      { value: 'dried_meat', label: 'Sušené maso' },
+      { value: 'money_pouch', label: 'Váček s penězi' },
+      { value: 'treasure', label: 'Poklad' },
+      { value: 'travel_clothes', label: 'Cestovní šaty' },
+      { value: 'clothes_generic', label: 'Oblečení / Šaty (obecné)' },
+      { value: 'coal', label: 'Uhlí' },
+      { value: 'knapsack', label: 'Torna' },
+      { value: 'material_bundle', label: 'Surovina (bylinka, dřevo, látka)' },
+      { value: 'wood', label: 'Dřevo' },
+      { value: 'kindling', label: 'Dřevo na podpal' },
+      { value: 'tent', label: 'Stan' },
+      { value: 'tarp', label: 'Plachta' },
       { value: 'waterskin', label: 'Měch na vodu' },
       { value: 'rope', label: 'Provaz' },
       { value: 'chalk', label: 'Křída' },
@@ -1320,7 +1334,30 @@
       { value: 'potion', label: 'Lektvar (obecný)' },
       { value: 'ring', label: 'Šperk – prsten' },
       { value: 'necklace', label: 'Šperk – náhrdelník' },
-      { value: 'gem', label: 'Šperk / Drahokam' },
+      { value: 'gem', label: 'Šperk / Drahokam (obecný)' },
+      { value: 'crystal_generic', label: 'Krystal – čirý / bílý' },
+      { value: 'crystal_red', label: 'Krystal – červený' },
+      { value: 'crystal_blue', label: 'Krystal – modrý' },
+      { value: 'crystal_green', label: 'Krystal – zelený' },
+      { value: 'crystal_yellow', label: 'Krystal – žlutý' },
+      { value: 'crystal_purple', label: 'Krystal – fialový' },
+      { value: 'crystal_black', label: 'Krystal – černý' },
+      { value: 'stone_generic', label: 'Kámen – šedý / obecný' },
+      { value: 'stone_red', label: 'Kámen – červený' },
+      { value: 'stone_blue', label: 'Kámen – modrý' },
+      { value: 'stone_green', label: 'Kámen – zelený' },
+      { value: 'stone_yellow', label: 'Kámen – žlutý' },
+      { value: 'stone_purple', label: 'Kámen – fialový' },
+      { value: 'stone_white', label: 'Kámen – bílý' },
+      { value: 'stone_black', label: 'Kámen – černý' },
+      { value: 'gem_sapphire', label: 'Drahokam – Safír' },
+      { value: 'gem_diamond', label: 'Drahokam – Diamant' },
+      { value: 'gem_ruby', label: 'Drahokam – Rubín' },
+      { value: 'gem_emerald', label: 'Drahokam – Smaragd' },
+      { value: 'gem_opal', label: 'Drahokam – Opál' },
+      { value: 'gem_aquamarine', label: 'Drahokam – Akvamarín' },
+      { value: 'gem_topaz', label: 'Drahokam – Topaz' },
+      { value: 'gem_amethyst', label: 'Drahokam – Ametyst' },
       { value: 'entrails', label: 'Vnitřnosti' },
       { value: 'eye', label: 'Oči' },
       { value: 'ear', label: 'Uši' },
@@ -1698,21 +1735,39 @@
       { keywords: ['kuze', 'kozesina', 'vlk', 'medved', 'jelen', 'divocak'], weight: 1.5, label: 'kůže / kožešina' },
       { keywords: ['drapy', 'drap'], weight: 0.25, label: 'drápy' },
       { keywords: ['vnitrnosti', 'mozek', 'srdce', 'hlava', 'ruka', 'noha', 'oci', 'oko', 'usi', 'ucho'], weight: 0.4, label: 'ostatky / orgány' },
+      { keywords: ['cestovni saty'], weight: 1.3, label: 'cestovní šaty' },
+      { keywords: ['obleceni', 'saty', 'tunika', 'kosile', 'odev'], weight: 1.0, label: 'oblečení / šaty' },
       { keywords: ['roucho'], weight: 1.2, label: 'magické roucho' },
-      { keywords: ['zbroj', 'kyrys', 'krouzkova', 'platova', 'kozena', 'prosite', 'brneni'], weight: 12.0, label: 'zbroj' },
+      { keywords: ['kozena zbroj', 'kozeny kyrys', 'kozeny kabatec', 'prosivana zbroj', 'prosite brneni'], weight: 5.5, label: 'kožená zbroj' },
+      { keywords: ['zbroj', 'kyrys', 'krouzkova', 'platova', 'brneni'], weight: 12.0, label: 'zbroj' },
       { keywords: ['prilba', 'helma', 'kape', 'kapuce'], weight: 1.5, label: 'pokrývka hlavy' },
       { keywords: ['plast', 'pelerina'], weight: 1.2, label: 'plášť' },
       { keywords: ['rukavice'], weight: 0.4, label: 'rukavice' },
       { keywords: ['boty', 'skorne', 'obuv'], weight: 1.1, label: 'boty' },
       { keywords: ['kalhoty', 'nohavice'], weight: 0.8, label: 'kalhoty' },
       { keywords: ['stit', 'pukler', 'paveza'], weight: 3.5, label: 'štít' },
-      { keywords: ['dyka', 'nuz'], weight: 0.45, label: 'dýka' },
-      { keywords: ['mec', 'sekera', 'palcat', 'kopi', 'hul', 'savle', 'kladivo', 'halapartna', 'zbran'], weight: 1.4, label: 'zbraň' },
+      { keywords: ['dyka'], weight: 0.45, label: 'dýka' },
+      { keywords: ['nuz', 'nozik'], weight: 0.25, label: 'nůž' },
+      { keywords: ['kouzelna hul', 'kouzelne hole', 'hul ohne', 'hul ledu', 'hulka', 'hul'], weight: 0.9, label: 'hůl / hůlka' },
+      { keywords: ['mec', 'sekera', 'palcat', 'kopi', 'savle', 'kladivo', 'halapartna', 'zbran'], weight: 1.4, label: 'zbraň' },
       { keywords: ['luk', 'kuse'], weight: 1.6, label: 'luk / kuše' },
       { keywords: ['sip', 'sipy', 'sipka', 'sipky', 'toulec'], weight: 0.05, label: 'šíp' },
       { keywords: ['lano', 'provaz'], weight: 1.5, label: 'provaz / lano' },
+      { keywords: ['stan'], weight: 4.5, label: 'stan' },
+      { keywords: ['plachta', 'celta'], weight: 1.4, label: 'plachta' },
       { keywords: ['deka', 'spacak'], weight: 1.6, label: 'deka' },
+      { keywords: ['torna'], weight: 1.4, label: 'torna' },
       { keywords: ['batoh'], weight: 1.3, label: 'batoh' },
+      { keywords: ['vacek s penezi', 'vacek'], weight: 0.35, label: 'váček s penězi' },
+      { keywords: ['poklad'], weight: 3.5, label: 'poklad' },
+      { keywords: ['pavouci ichor', 'pavouci stava', 'ichor'], weight: 0.2, label: 'pavoučí ichor' },
+      { keywords: ['susene maso'], weight: 0.35, label: 'sušené maso' },
+      { keywords: ['uhli', 'drevene uhli'], weight: 1.0, label: 'uhlí' },
+      { keywords: ['drevo na podpal', 'podpal', 'triesky'], weight: 0.8, label: 'dřevo na podpal' },
+      { keywords: ['drevo', 'poleno', 'kulatina'], weight: 2.0, label: 'dřevo' },
+      { keywords: ['surovina', 'suroviny'], weight: 0.4, label: 'surovina' },
+      { keywords: ['safir', 'diamant', 'rubin', 'smaragd', 'opal', 'akvamarin', 'topaz', 'ametyst', 'krystal', 'drahokam'], weight: 0.08, label: 'krystal / drahokam' },
+      { keywords: ['kamen', 'kameny', 'oblazek'], weight: 0.5, label: 'kámen' },
       { keywords: ['brasna', 'taska', 'pytel', 'balicek'], weight: 0.5, label: 'brašna / taška / pytel / balíček' },
       { keywords: ['bedna', 'truhla'], weight: 6.0, label: 'bedna / truhla' },
       { keywords: ['kotlik'], weight: 3.2, label: 'kotlík' },
@@ -1958,7 +2013,7 @@
       for (const kw of keywords) {
         const kwNorm = normalizeText(kw);
         if (clean.includes(kwNorm)) return true;
-        if (kwNorm.length >= 4) {
+        if (kwNorm.length >= 6) {
           for (const w of words) {
             if (Math.abs(w.length - kwNorm.length) <= 1 && levenshtein(w, kwNorm) <= 1) return true;
           }
@@ -2043,11 +2098,12 @@
         else if (matchesKeywordFuzzy(n, ['svate symboly', 'svaty symbol'])) icon = 'sacred_symbol';
         else if (matchesKeywordFuzzy(n, ['stare mince'])) icon = 'old_coins';
         else if (matchesKeywordFuzzy(n, ['nenapadne obleceni'])) icon = 'stealth_clothes';
-        else if (matchesKeywordFuzzy(n, ['kouzelne hole', 'kouzelna hul'])) {
+        else if (matchesKeywordFuzzy(n, ['kouzelne hole', 'kouzelna hul', 'hulka', 'hul'])) {
           if (matchesKeywordFuzzy(n, ['ohn', 'ogen', 'plamen'])) icon = 'wand_fire';
           else if (matchesKeywordFuzzy(n, ['vod', 'led', 'mraz'])) icon = 'wand_water';
           else if (matchesKeywordFuzzy(n, ['zem', 'kamen'])) icon = 'wand_earth';
-          else icon = 'wand_air';
+          else if (matchesKeywordFuzzy(n, ['vzduch', 'vitr', 'blesk'])) icon = 'wand_air';
+          else icon = 'wand_generic';
         }
 
         else if (matchesKeywordFuzzy(n, ['kluzky olej', 'kuchynsky olej'])) icon = 'pantry_oil';
@@ -2122,13 +2178,14 @@
           else if (matchesKeywordFuzzy(n, ['zelez', 'ocel', 'platov', 'krouzkov', 'kovov'])) icon = 'armor_iron';
           else icon = 'armor_iron';
         }
-        else if (matchesKeywordFuzzy(n, ['dyka', 'dyky', 'nuz', 'noze', 'stilet'])) {
+        else if (matchesKeywordFuzzy(n, ['dyka', 'dyky', 'stilet'])) {
           if (matchesKeywordFuzzy(n, ['ohniv', 'ogen', 'plamen'])) icon = 'dagger_fire';
           else if (matchesKeywordFuzzy(n, ['ledov', 'mraz', 'led'])) icon = 'dagger_ice';
           else if (matchesKeywordFuzzy(n, ['jedovat', 'jed', 'otrav'])) icon = 'dagger_poison';
           else if (matchesKeywordFuzzy(n, ['epick', 'legend', 'mytick', 'unikat'])) icon = 'dagger_epic';
           else icon = 'dagger';
         }
+        else if (matchesKeywordFuzzy(n, ['nuz', 'noze', 'nozik'])) icon = 'knife';
         else if (matchesKeywordFuzzy(n, ['mec', 'mece', 'savle', 'tesak', 'kord', 'rapir'])) {
           if (matchesKeywordFuzzy(n, ['ohniv', 'ogen', 'plamen'])) icon = 'sword_fire';
           else if (matchesKeywordFuzzy(n, ['ledov', 'mraz', 'led'])) icon = 'sword_ice';
@@ -2173,7 +2230,20 @@
         else if (matchesKeywordFuzzy(n, ['svicka', 'svicky'])) icon = 'candle';
         else if (matchesKeywordFuzzy(n, ['kresadlo', 'ocilka'])) icon = 'flint';
         else if (matchesKeywordFuzzy(n, ['obvaz', 'obvazy', 'bandaz'])) icon = 'bandage';
-        else if (matchesKeywordFuzzy(n, ['ranhojic'])) icon = 'healer';
+        else if (matchesKeywordFuzzy(n, ['ranhojic', 'lektvar leceni', 'lektvar zdravi'])) icon = 'potion_red';
+        else if (matchesKeywordFuzzy(n, ['pavouci ichor', 'pavouci stava', 'ichor'])) icon = 'spider_ichor';
+        else if (matchesKeywordFuzzy(n, ['susene maso'])) icon = 'dried_meat';
+        else if (matchesKeywordFuzzy(n, ['vacek s penezi', 'vacek'])) icon = 'money_pouch';
+        else if (matchesKeywordFuzzy(n, ['poklad'])) icon = 'treasure';
+        else if (matchesKeywordFuzzy(n, ['cestovni saty'])) icon = 'travel_clothes';
+        else if (matchesKeywordFuzzy(n, ['obleceni', 'saty', 'tunika', 'kosile', 'odev'])) icon = 'clothes_generic';
+        else if (matchesKeywordFuzzy(n, ['uhli', 'drevene uhli'])) icon = 'coal';
+        else if (matchesKeywordFuzzy(n, ['torna'])) icon = 'knapsack';
+        else if (matchesKeywordFuzzy(n, ['surovina', 'suroviny'])) icon = 'material_bundle';
+        else if (matchesKeywordFuzzy(n, ['drevo na podpal', 'podpal', 'triesky'])) icon = 'kindling';
+        else if (matchesKeywordFuzzy(n, ['drevo', 'poleno', 'kulatina'])) icon = 'wood';
+        else if (matchesKeywordFuzzy(n, ['stan'])) icon = 'tent';
+        else if (matchesKeywordFuzzy(n, ['plachta', 'celta'])) icon = 'tarp';
         else if (matchesKeywordFuzzy(n, ['deka', 'prikryvka'])) icon = 'blanket';
         else if (matchesKeywordFuzzy(n, ['mech na vodu', 'mech'])) icon = 'waterskin';
         else if (matchesKeywordFuzzy(n, ['jehla a nit', 'jehla', 'nit'])) icon = 'needle_thread';
@@ -2237,7 +2307,7 @@
         else if (matchesKeywordFuzzy(n, ['lucerna', 'lampa'])) icon = 'lantern';
         else if (matchesKeywordFuzzy(n, ['toulec'])) icon = 'arrows';
         else if (matchesKeywordFuzzy(n, ['luk', 'kuse', 'prak', 'ostep'])) icon = 'bow';
-        else if (matchesKeywordFuzzy(n, ['sekera', 'palcat', 'kopi', 'hul', 'halapartna', 'zbran'])) icon = 'sword';
+        else if (matchesKeywordFuzzy(n, ['sekera', 'palcat', 'kopi', 'halapartna', 'zbran'])) icon = 'sword';
         else if (matchesKeywordFuzzy(n, ['stit', 'pukler', 'paveza'])) icon = 'shield';
         else if (matchesKeywordFuzzy(n, ['kape', 'kapuce', 'prilba', 'helma', 'klobouk', 'cepec', 'koruna'])) icon = 'head';
         else if (matchesKeywordFuzzy(n, ['rukavice', 'pestnice', 'naramky'])) icon = 'gloves';
@@ -2245,20 +2315,47 @@
         else if (matchesKeywordFuzzy(n, ['boty', 'skorne', 'sandaly', 'obuv', 'holinky'])) icon = 'boots';
         else if (matchesKeywordFuzzy(n, ['plast', 'pelerina', 'kaban'])) icon = 'cloak';
         else if (matchesKeywordFuzzy(n, ['jidlo', 'chleba', 'syr', 'proviant', 'klobasa'])) icon = 'food';
-        else if (matchesKeywordFuzzy(n, ['kotvicka', 'pouta', 'stan', 'spacak'])) icon = 'rope';
+        else if (matchesKeywordFuzzy(n, ['kotvicka', 'pouta', 'spacak'])) icon = 'rope';
         else if (matchesKeywordFuzzy(n, ['kniha', 'svitek', 'mapa', 'denik', 'pergamen', 'grimoar', 'inkoust'])) icon = 'book';
-        else if (matchesKeywordFuzzy(n, ['drahokam', 'krystal', 'artefakt', 'relikvie', 'unikat', 'sperk'])) icon = 'gem';
+        else if (matchesKeywordFuzzy(n, ['safir'])) icon = 'gem_sapphire';
+        else if (matchesKeywordFuzzy(n, ['diamant'])) icon = 'gem_diamond';
+        else if (matchesKeywordFuzzy(n, ['rubin'])) icon = 'gem_ruby';
+        else if (matchesKeywordFuzzy(n, ['smaragd'])) icon = 'gem_emerald';
+        else if (matchesKeywordFuzzy(n, ['opal'])) icon = 'gem_opal';
+        else if (matchesKeywordFuzzy(n, ['akvamarin'])) icon = 'gem_aquamarine';
+        else if (matchesKeywordFuzzy(n, ['topaz'])) icon = 'gem_topaz';
+        else if (matchesKeywordFuzzy(n, ['ametyst'])) icon = 'gem_amethyst';
+        else if (matchesKeywordFuzzy(n, ['krystal', 'krystaly'])) {
+          if (matchesKeywordFuzzy(n, ['cerven', 'rud'])) icon = 'crystal_red';
+          else if (matchesKeywordFuzzy(n, ['modr', 'azur'])) icon = 'crystal_blue';
+          else if (matchesKeywordFuzzy(n, ['zelen'])) icon = 'crystal_green';
+          else if (matchesKeywordFuzzy(n, ['zlut', 'zlat'])) icon = 'crystal_yellow';
+          else if (matchesKeywordFuzzy(n, ['fialov', 'purpur'])) icon = 'crystal_purple';
+          else if (matchesKeywordFuzzy(n, ['cern', 'tmav'])) icon = 'crystal_black';
+          else icon = 'crystal_generic';
+        }
+        else if (matchesKeywordFuzzy(n, ['kamen', 'kameny', 'oblazek'])) {
+          if (matchesKeywordFuzzy(n, ['cerven', 'rud'])) icon = 'stone_red';
+          else if (matchesKeywordFuzzy(n, ['modr', 'azur'])) icon = 'stone_blue';
+          else if (matchesKeywordFuzzy(n, ['zelen'])) icon = 'stone_green';
+          else if (matchesKeywordFuzzy(n, ['zlut', 'zlat'])) icon = 'stone_yellow';
+          else if (matchesKeywordFuzzy(n, ['fialov', 'purpur'])) icon = 'stone_purple';
+          else if (matchesKeywordFuzzy(n, ['bil', 'svetl'])) icon = 'stone_white';
+          else if (matchesKeywordFuzzy(n, ['cern', 'tmav'])) icon = 'stone_black';
+          else icon = 'stone_generic';
+        }
+        else if (matchesKeywordFuzzy(n, ['drahokam', 'artefakt', 'relikvie', 'unikat', 'sperk'])) icon = 'gem';
       }
 
       const isFillable = [
         'wine', 'lantern', 'waterskin', 'pantry_oil', 'pantry_water', 'pantry_milk', 'pantry_vinegar',
-        'flammable_oil', 'urine_bottle',
+        'flammable_oil', 'urine_bottle', 'spider_ichor',
         'potion', 'potion_green', 'potion_blue', 'potion_purple', 'potion_red',
         'pot_water', 'pot_food', 'cauldron_water', 'cauldron_food', 'cauldron_potion'
       ].includes(icon);
 
       let equipSlot = null;
-      if (['sword', 'sword_fire', 'sword_ice', 'sword_poison', 'sword_epic', 'dagger', 'dagger_fire', 'dagger_ice', 'dagger_poison', 'dagger_epic', 'harpoon'].includes(icon)) {
+      if (['sword', 'sword_fire', 'sword_ice', 'sword_poison', 'sword_epic', 'dagger', 'dagger_fire', 'dagger_ice', 'dagger_poison', 'dagger_epic', 'knife', 'wand_generic', 'wand_fire', 'wand_water', 'wand_earth', 'wand_air', 'harpoon'].includes(icon)) {
         equipSlot = 'melee';
       } else if (icon === 'bow') {
         equipSlot = 'ranged';
@@ -2266,7 +2363,7 @@
         equipSlot = 'quiver';
       } else if (icon === 'shield') {
         equipSlot = 'shield';
-      } else if (['armor', 'armor_leather', 'armor_iron', 'armor_magic', 'robe_fire', 'robe_water', 'robe_earth', 'robe_air', 'robe_shadow', 'robe_magic', 'stealth_clothes'].includes(icon)) {
+      } else if (['armor', 'armor_leather', 'armor_iron', 'armor_magic', 'robe_fire', 'robe_water', 'robe_earth', 'robe_air', 'robe_shadow', 'robe_magic', 'stealth_clothes', 'travel_clothes', 'clothes_generic'].includes(icon)) {
         equipSlot = 'armor';
       } else if (icon === 'head') {
         equipSlot = 'head';
@@ -2283,11 +2380,12 @@
       let category = 'gear';
       if ([
         'sword', 'sword_fire', 'sword_ice', 'sword_poison', 'sword_epic',
-        'dagger', 'dagger_fire', 'dagger_ice', 'dagger_poison', 'dagger_epic',
+        'dagger', 'dagger_fire', 'dagger_ice', 'dagger_poison', 'dagger_epic', 'knife',
+        'wand_generic', 'wand_fire', 'wand_water', 'wand_earth', 'wand_air',
         'bow', 'arrows', 'arrow_fire', 'arrow_ice', 'arrow_poison', 'arrow_magic', 'arrow_explosive',
         'shield', 'armor', 'armor_leather', 'armor_iron', 'armor_magic',
         'robe_fire', 'robe_water', 'robe_earth', 'robe_air', 'robe_shadow', 'robe_magic',
-        'stealth_clothes', 'head', 'gloves', 'pants', 'boots', 'cloak',
+        'stealth_clothes', 'travel_clothes', 'clothes_generic', 'head', 'gloves', 'pants', 'boots', 'cloak',
         'bomb', 'grenade', 'claws', 'harpoon', 'trap', 'gunpowder_pouch', 'gunpowder_barrel'
       ].includes(icon)) {
         category = 'combat';
@@ -2295,7 +2393,7 @@
         'potion', 'potion_green', 'potion_blue', 'potion_purple', 'potion_red',
         'wine', 'waterskin', 'food', 'food_grilled', 'food_boiled', 'boiled_veggies',
         'pot_water', 'pot_food', 'cauldron_water', 'cauldron_food', 'cauldron_potion',
-        'food_exquisite', 'hardtack',
+        'food_exquisite', 'hardtack', 'dried_meat',
         'meat_raw_chicken', 'meat_raw_wolf', 'meat_raw_bear', 'meat_raw_other',
         'fish_pike', 'fish_carp', 'fish_catfish', 'fish_tuna', 'fish_generic',
         'herb', 'raspberries', 'blueberries', 'strawberries',
@@ -2473,10 +2571,33 @@
       `;
 
       const makeWand = (glowHex, coreHex) => `
-        <line x1="8" y1="32" x2="28" y2="12" stroke="#92400e" stroke-width="3.2"/>
-        <line x1="8" y1="32" x2="28" y2="12" stroke="#fbbf24" stroke-width="1"/>
-        <circle cx="30" cy="10" r="6.5" fill="${glowHex}" opacity="0.32"/>
+        <line x1="8" y1="32" x2="28" y2="12" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="8" y1="32" x2="28" y2="12" stroke="#fbbf24" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="30" cy="10" r="6.5" fill="${glowHex}" opacity="0.34"/>
         <polygon points="30,4 32,8 36,10 32,12 30,16 28,12 24,10 28,8" fill="${coreHex}" stroke="#ffffff" stroke-width="0.9"/>
+      `;
+
+      const makeCrystal = (mainFill, lightFill, darkFill, strokeHex) => `
+        <polygon points="20,4 28,12 26,31 20,36 14,31 12,12" fill="${mainFill}" stroke="${strokeHex}" stroke-width="1.4"/>
+        <polygon points="20,4 28,12 20,16 12,12" fill="${lightFill}" opacity="0.85"/>
+        <polygon points="20,16 28,12 26,31 20,36" fill="${darkFill}" opacity="0.55"/>
+        <line x1="20" y1="4" x2="20" y2="36" stroke="${lightFill}" stroke-width="1"/>
+        <polygon points="10,21 13,17 14,31 9,29" fill="${mainFill}" stroke="${strokeHex}" stroke-width="1.1"/>
+        <polygon points="30,22 27,18 26,31 31,29" fill="${darkFill}" stroke="${strokeHex}" stroke-width="1.1"/>
+      `;
+
+      const makeStone = (mainFill, highlightFill, shadowFill, strokeHex) => `
+        <ellipse cx="20" cy="33.5" rx="13" ry="2.4" fill="#090706" opacity="0.55"/>
+        <path d="M9 24C8 17 13 11 21 11C28 11 33 16 32 23C31 29 26 32 19 32C12 32 9.5 29 9 24Z" fill="${mainFill}" stroke="${strokeHex}" stroke-width="1.5"/>
+        <path d="M13 16C16 13.5 22 13.5 26 15.5" fill="none" stroke="${highlightFill}" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+        <path d="M12 26C16 29 24 29 28 25" fill="none" stroke="${shadowFill}" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      `;
+
+      const makeFacetGem = (fillMain, fillFacet, strokeHex) => `
+        <polygon points="13,9 27,9 34,17 20,34 6,17" fill="${fillMain}" stroke="${strokeHex}" stroke-width="1.5"/>
+        <polygon points="13,9 27,9 24,17 16,17" fill="${fillFacet}" opacity="0.75"/>
+        <polyline points="6,17 34,17" fill="none" stroke="${strokeHex}" stroke-width="1.1"/>
+        <polyline points="13,9 16,17 20,34 24,17 27,9" fill="none" stroke="${strokeHex}" stroke-width="1.1"/>
       `;
 
       const makeEgg = (shellFill, shellStroke, spotsSvg = '') => `
@@ -2664,6 +2785,12 @@
         stealth_clothes: `
           <path d="M13 7L17 10H23L27 7L33 12L30 19L27 17L29 35H11L13 17L10 19L7 12L13 7Z" fill="#27272a" stroke="#71717a" stroke-width="1.4"/>
           <path d="M16 10L20 16L24 10" fill="none" stroke="#52525b" stroke-width="1.5"/>
+        `,
+        wand_generic: `
+          <line x1="7" y1="33" x2="31" y2="9" stroke="#78350f" stroke-width="3.6" stroke-linecap="round"/>
+          <line x1="9" y1="31" x2="29" y2="11" stroke="#d97706" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="31.5" cy="8.5" r="3.2" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.1"/>
+          <path d="M14 26L16 24M20 20L22 18" stroke="#fde68a" stroke-width="1.3"/>
         `,
         wand_fire: makeWand('#f97316', '#facc15'),
         wand_water: makeWand('#38bdf8', '#e0f2fe'),
@@ -3014,7 +3141,18 @@
         dagger_ice: makeDaggerVariant('#7dd3fc', '#0284c7', '#e0f2fe', '#38bdf8'),
         dagger_poison: makeDaggerVariant('#4ade80', '#15803d', '#bef264', '#22c55e'),
         dagger_epic: makeDaggerVariant('#c084fc', '#7e22ce', '#facc15', '#a855f7'),
-        dagger: makeDaggerVariant('#cbd5e1', '#64748b', '#d97706'),
+        dagger: `
+          <polygon points="33,7 29,17 19,25 15,21 23,11" fill="#e2e8f0" stroke="#64748b" stroke-width="1.3"/>
+          <line x1="31" y1="9" x2="18" y2="22" stroke="#ffffff" stroke-width="1"/>
+          <path d="M12 19L21 28L19.5 29.5L10.5 20.5Z" fill="#d97706" stroke="#451a03" stroke-width="1.1"/>
+          <path d="M14 24L8 30L10.5 32.5L16.5 26.5Z" fill="#78350f"/>
+          <circle cx="8.5" cy="31.5" r="1.8" fill="#d97706"/>
+        `,
+        knife: `
+          <path d="M32 9C30 15 26 20 20 24L17 21C21 15 26 11 32 9Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
+          <rect x="15" y="20" width="2.2" height="5" transform="rotate(-45 15 20)" fill="#d4a348"/>
+          <path d="M16 23L8 31C7 32 9 34 10 33L18 25Z" fill="#7c2d12" stroke="#d97706" stroke-width="1.1"/>
+        `,
 
         torch: `
           <polygon points="17,18 23,18 21.5,36 18.5,36" fill="#78350f" stroke="#d97706" stroke-width="1.2"/>
@@ -3115,8 +3253,93 @@
           <path d="M15 15L20 24L25 15" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
         `,
         skin_bear: `
-          <path d="M11 8H29L34 15L30 23L32 33L20 36L8 33L10 23L6 15L11 8Z" fill="#451a03" stroke="#b45309" stroke-width="1.5"/>
-          <path d="M15 16H25M17 23H23" stroke="#78350f" stroke-width="1.6"/>
+          <circle cx="14" cy="8.5" r="2.6" fill="#451a03" stroke="#b45309" stroke-width="1.3"/>
+          <circle cx="26" cy="8.5" r="2.6" fill="#451a03" stroke="#b45309" stroke-width="1.3"/>
+          <path d="M14 8H26L34 14L31 21L33 32L24 35L20 32L16 35L7 32L9 21L6 14L14 8Z" fill="#451a03" stroke="#d97706" stroke-width="1.5"/>
+          <ellipse cx="20" cy="12" rx="4" ry="2.8" fill="#78350f" stroke="#d97706" stroke-width="1"/>
+          <circle cx="20" cy="11.5" r="1.1" fill="#1c1917"/>
+          <path d="M13 18C16 21 24 21 27 18M14 25C17 27 23 27 26 25" fill="none" stroke="#92400e" stroke-width="1.5" stroke-linecap="round"/>
+        `,
+        spider_ichor: `
+          <rect x="16.5" y="5" width="7" height="4" rx="1.2" fill="#475569" stroke="#cbd5e1" stroke-width="1"/>
+          <path d="M17 9H23V13L29 21C31 24 31 32 27 35H13C9 32 9 24 11 21L17 13V9Z" fill="#1e293b" fill-opacity="0.55" stroke="#a3e635" stroke-width="1.4"/>
+          <path d="M12 22H28C29.5 26 29 31.5 26 34H14C11 31.5 10.5 26 12 22Z" fill="#65a30d" opacity="${Math.max(0.25, pct / 100)}"/>
+          <circle cx="20" cy="27" r="2.2" fill="#1a2e05"/>
+          <path d="M17 25L15 23M23 25L25 23M17 29L15 31M23 29L25 31" stroke="#1a2e05" stroke-width="1.2"/>
+        `,
+        dried_meat: `
+          <path d="M9 18C12 12 21 10 27 13C31 15 32 21 29 25C25 29 15 29 10 25C8 23 8 20 9 18Z" fill="#7f1d1d" stroke="#dc2626" stroke-width="1.4"/>
+          <path d="M12 19C16 16 22 16 26 19M13 23C17 21 21 21 25 23" fill="none" stroke="#450a0a" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M15 15L17 17M22 15L24 17" stroke="#fca5a5" stroke-width="1" opacity="0.6"/>
+        `,
+        money_pouch: `
+          <path d="M15 10L14 7L20 9L26 7L25 10L31 21C32.5 26 31 34 25 35H15C9 34 7.5 26 9 21L15 10Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.5"/>
+          <path d="M14 13C18 15 22 15 26 13" fill="none" stroke="#facc15" stroke-width="2"/>
+          <circle cx="20" cy="24" r="4.5" fill="#facc15" stroke="#b45309" stroke-width="1.2"/>
+          <text x="20" y="26.5" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#78350f">Z</text>
+        `,
+        treasure: `
+          <rect x="7" y="16" width="26" height="17" rx="2" fill="#78350f" stroke="#facc15" stroke-width="1.5"/>
+          <path d="M7 16L10 9H30L33 16Z" fill="#92400e" stroke="#fde047" stroke-width="1.4"/>
+          <circle cx="14" cy="15" r="2.2" fill="#facc15"/><circle cx="19" cy="14" r="2.4" fill="#fde047"/><circle cx="25" cy="15" r="2.2" fill="#facc15"/>
+          <polygon points="22,12 24,15 22,17 20,15" fill="#38bdf8"/>
+          <rect x="18" y="20" width="4" height="5" rx="1" fill="#fde047"/>
+        `,
+        travel_clothes: `
+          <path d="M12 7L17 10H23L28 7L34 13L30 19L27 17L28 34H12L13 17L10 19L6 13L12 7Z" fill="#3f6212" stroke="#bef264" stroke-width="1.4"/>
+          <path d="M16 10L20 17L24 10" fill="none" stroke="#fde68a" stroke-width="1.5"/>
+          <line x1="12.5" y1="23" x2="27.5" y2="23" stroke="#78350f" stroke-width="2.4"/>
+          <rect x="18.5" y="21.5" width="3" height="3" fill="#facc15"/>
+        `,
+        clothes_generic: `
+          <path d="M12 7L17 10H23L28 7L34 13L30 19L27 17L27 33H13L13 17L10 19L6 13L12 7Z" fill="#475569" stroke="#cbd5e1" stroke-width="1.4"/>
+          <path d="M16 10L20 16L24 10" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+          <line x1="20" y1="16" x2="20" y2="33" stroke="#94a3b8" stroke-width="1.2"/>
+        `,
+        coal: `
+          <polygon points="10,27 13,17 21,15 25,23 20,31 12,31" fill="#18181b" stroke="#71717a" stroke-width="1.3"/>
+          <polygon points="21,25 25,16 32,19 33,28 26,32" fill="#27272a" stroke="#a1a1aa" stroke-width="1.3"/>
+          <polyline points="14,20 19,22 22,18" fill="none" stroke="#52525b" stroke-width="1.2"/>
+        `,
+        knapsack: `
+          <path d="M13 11C13 6 27 6 27 11" fill="none" stroke="#b45309" stroke-width="2.2"/>
+          <rect x="9" y="11" width="22" height="23" rx="4" fill="#5c3419" stroke="#d4a348" stroke-width="1.5"/>
+          <path d="M9 13L20 21L31 13" fill="none" stroke="#d4a348" stroke-width="1.5"/>
+          <line x1="14" y1="11" x2="14" y2="34" stroke="#92400e" stroke-width="2"/>
+          <line x1="26" y1="11" x2="26" y2="34" stroke="#92400e" stroke-width="2"/>
+          <rect x="18.5" y="19.5" width="3" height="4" rx="0.8" fill="#facc15"/>
+        `,
+        material_bundle: `
+          <rect x="7" y="23" width="24" height="6" rx="2" transform="rotate(-12 19 26)" fill="#78350f" stroke="#d97706" stroke-width="1.3"/>
+          <path d="M14 14H31L29 26H12Z" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.3"/>
+          <path d="M13 24C13 16 15 10 20 6" fill="none" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="11" cy="16" rx="4" ry="2.2" transform="rotate(-30 11 16)" fill="#16a34a" stroke="#86efac" stroke-width="0.9"/>
+          <ellipse cx="18" cy="12" rx="4" ry="2.2" transform="rotate(30 18 12)" fill="#4ade80" stroke="#bbf7d0" stroke-width="0.9"/>
+        `,
+        wood: `
+          <rect x="8" y="19" width="24" height="7" rx="3" fill="#78350f" stroke="#d97706" stroke-width="1.3"/>
+          <ellipse cx="31" cy="22.5" rx="2.5" ry="3.5" fill="#fde68a" stroke="#92400e" stroke-width="1.1"/>
+          <rect x="11" y="12" width="21" height="6.5" rx="3" fill="#92400e" stroke="#fbbf24" stroke-width="1.3"/>
+          <ellipse cx="31" cy="15.2" rx="2.2" ry="3.2" fill="#fef3c7" stroke="#92400e" stroke-width="1.1"/>
+        `,
+        kindling: `
+          <line x1="8" y1="29" x2="31" y2="13" stroke="#92400e" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="9" y1="14" x2="31" y2="28" stroke="#b45309" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="12" y1="32" x2="28" y2="10" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="7" y1="22" x2="33" y2="21" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>
+        `,
+        tent: `
+          <polygon points="20,8 34,31 6,31" fill="#5c3419" stroke="#d4a348" stroke-width="1.5"/>
+          <polygon points="20,16 25,31 15,31" fill="#1c1917" stroke="#b45309" stroke-width="1.2"/>
+          <line x1="20" y1="5" x2="20" y2="8" stroke="#fde68a" stroke-width="1.8"/>
+          <line x1="6" y1="31" x2="3" y2="34" stroke="#cbd5e1" stroke-width="1.4"/>
+          <line x1="34" y1="31" x2="37" y2="34" stroke="#cbd5e1" stroke-width="1.4"/>
+        `,
+        tarp: `
+          <polygon points="9,12 29,9 33,27 11,31" fill="#3f6212" stroke="#bef264" stroke-width="1.4"/>
+          <path d="M11 18C18 16 24 17 31 15M12 24C19 22 25 23 32 21" fill="none" stroke="#1a2e05" stroke-width="1.3"/>
+          <circle cx="11" cy="14" r="1.2" fill="#facc15"/><circle cx="27" cy="11.5" r="1.2" fill="#facc15"/>
+          <circle cx="13" cy="28.5" r="1.2" fill="#facc15"/><circle cx="30.5" cy="25" r="1.2" fill="#facc15"/>
         `,
         skin_deer: `
           <path d="M12 8H28L32 15L29 22L31 32L20 35L9 32L11 22L8 15L12 8Z" fill="#b45309" stroke="#fde68a" stroke-width="1.4"/>
@@ -3465,6 +3688,29 @@
           <polyline points="13,10 20,18 27,10" fill="none" stroke="#ecfeff" stroke-width="1.1"/>
           <line x1="20" y1="18" x2="20" y2="33" stroke="#ecfeff" stroke-width="1.1"/>
         `,
+        crystal_generic: makeCrystal('#cbd5e1', '#ffffff', '#64748b', '#f8fafc'),
+        crystal_red: makeCrystal('#dc2626', '#fca5a5', '#7f1d1d', '#fecaca'),
+        crystal_blue: makeCrystal('#2563eb', '#93c5fd', '#1e3a8a', '#bfdbfe'),
+        crystal_green: makeCrystal('#16a34a', '#86efac', '#14532d', '#bbf7d0'),
+        crystal_yellow: makeCrystal('#eab308', '#fef08a', '#854d0e', '#fef9c3'),
+        crystal_purple: makeCrystal('#9333ea', '#d8b4fe', '#581c87', '#f3e8ff'),
+        crystal_black: makeCrystal('#27272a', '#71717a', '#09090b', '#a1a1aa'),
+        stone_generic: makeStone('#64748b', '#cbd5e1', '#334155', '#94a3b8'),
+        stone_red: makeStone('#991b1b', '#f87171', '#450a0a', '#fca5a5'),
+        stone_blue: makeStone('#1e40af', '#60a5fa', '#172554', '#93c5fd'),
+        stone_green: makeStone('#166534', '#4ade80', '#052e16', '#86efac'),
+        stone_yellow: makeStone('#ca8a04', '#fde047', '#713f12', '#fef08a'),
+        stone_purple: makeStone('#6b21a8', '#c084fc', '#3b0764', '#e9d5ff'),
+        stone_white: makeStone('#e2e8f0', '#ffffff', '#94a3b8', '#f8fafc'),
+        stone_black: makeStone('#18181b', '#52525b', '#09090b', '#71717a'),
+        gem_sapphire: makeFacetGem('#1d4ed8', '#60a5fa', '#bfdbfe'),
+        gem_diamond: makeFacetGem('#e0f2fe', '#ffffff', '#bae6fd'),
+        gem_ruby: makeFacetGem('#be123c', '#fb7185', '#fecdd3'),
+        gem_emerald: makeFacetGem('#047857', '#34d399', '#a7f3d0'),
+        gem_opal: makeFacetGem('#c4b5fd', '#67e8f9', '#fbcfe8'),
+        gem_aquamarine: makeFacetGem('#0891b2', '#67e8f9', '#cffafe'),
+        gem_topaz: makeFacetGem('#d97706', '#fbbf24', '#fef3c7'),
+        gem_amethyst: makeFacetGem('#7e22ce', '#c084fc', '#f3e8ff'),
         bag: `
           <path d="M15 10H25L32 22C33.5 26 32 34 26 35H14C8 34 6.5 26 8 22L15 10Z" fill="#92400e" stroke="#fbbf24" stroke-width="1.5"/>
           <path d="M14 12L20 15L26 12" fill="none" stroke="#fde047" stroke-width="2"/>
@@ -4437,7 +4683,7 @@
     function renderEntries(listKey, containerId, accentClass) {
       const container = document.getElementById(containerId);
       const items = state[listKey] || [];
-      const hasManaCost = listKey === 'spells' || listKey === 'abilities';
+      const hasManaCost = listKey === 'spells';
 
       if (!items.length) {
         container.innerHTML = `<p class="text-xs text-inkMuted italic text-center py-4 bg-obsidian/40 rounded-lg border border-dashed border-borderWarm">Zatím prázdné.</p>`;
@@ -4475,7 +4721,7 @@
     }
 
     function addEntry(listKey) {
-      const entry = (listKey === 'spells' || listKey === 'abilities')
+      const entry = (listKey === 'spells')
         ? { id: uid(), name: '', cost: '', desc: '' }
         : { id: uid(), name: '', desc: '' };
       state[listKey].push(entry);
