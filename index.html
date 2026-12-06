@@ -108,11 +108,17 @@
       min-height: 52px;
     }
 
-   .inv-tile {
+    .inv-tile {
       user-select: none;
       -webkit-user-select: none;
-      touch-action: none;
+      -webkit-touch-callout: none;
+      touch-action: pan-y;
       transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+    body.is-dragging-tile,
+    body.is-dragging-tile .inv-tile {
+      touch-action: none !important;
+      overflow: hidden;
     }
     .inv-tile.is-dragging {
       opacity: 0.45;
@@ -4866,6 +4872,9 @@
       holdTimer: null,
       startX: 0,
       startY: 0,
+      lastX: 0,
+      lastY: 0,
+      pointerId: null,
       suppressNextClick: false
     };
 
@@ -4881,14 +4890,23 @@
 
           dragState.startX = e.clientX;
           dragState.startY = e.clientY;
+          dragState.lastX = e.clientX;
+          dragState.lastY = e.clientY;
           dragState.fromIndex = idx;
+          dragState.pointerId = e.pointerId;
 
           if (!canDragReorderInventory()) return;
 
           clearTimeout(dragState.holdTimer);
           dragState.holdTimer = setTimeout(() => {
-            startTileDrag(tile, idx, e.clientX, e.clientY);
-          }, 260);
+            startTileDrag(tile, idx, dragState.lastX, dragState.lastY);
+          }, 320);
+        });
+
+        tile.addEventListener('contextmenu', (e) => {
+          if (dragState.active || dragState.holdTimer) {
+            e.preventDefault();
+          }
         });
 
         tile.addEventListener('click', (e) => {
@@ -4908,7 +4926,12 @@
     function startTileDrag(tile, idx, clientX, clientY) {
       dragState.active = true;
       dragState.suppressNextClick = true;
+      document.body.classList.add('is-dragging-tile');
       tile.classList.add('is-dragging');
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate(25); } catch (_) {}
+      }
 
       const ghost = tile.cloneNode(true);
       ghost.id = 'drag-ghost';
@@ -4920,10 +4943,13 @@
       dragState.ghostEl = ghost;
     }
 
-    window.addEventListener('pointermove', (e) => {
+    function updateTileDragPosition(clientX, clientY) {
+      dragState.lastX = clientX;
+      dragState.lastY = clientY;
+
       if (dragState.holdTimer && !dragState.active) {
-        const dx = Math.abs(e.clientX - dragState.startX);
-        const dy = Math.abs(e.clientY - dragState.startY);
+        const dx = Math.abs(clientX - dragState.startX);
+        const dy = Math.abs(clientY - dragState.startY);
         if (dx > 8 || dy > 8) {
           clearTimeout(dragState.holdTimer);
           dragState.holdTimer = null;
@@ -4931,14 +4957,13 @@
       }
 
       if (!dragState.active) return;
-      if (e.cancelable) e.preventDefault();
 
       if (dragState.ghostEl) {
-        dragState.ghostEl.style.left = `${e.clientX}px`;
-        dragState.ghostEl.style.top = `${e.clientY}px`;
+        dragState.ghostEl.style.left = `${clientX}px`;
+        dragState.ghostEl.style.top = `${clientY}px`;
       }
 
-      const elUnder = document.elementFromPoint(e.clientX, e.clientY);
+      const elUnder = document.elementFromPoint(clientX, clientY);
       const targetTile = elUnder ? elUnder.closest('.inv-tile') : null;
       document.querySelectorAll('#inventory-list .inv-tile').forEach(t => t.classList.remove('drag-over'));
 
@@ -4953,11 +4978,29 @@
       } else {
         dragState.overIndex = null;
       }
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      updateTileDragPosition(e.clientX, e.clientY);
+      if (dragState.active && e.cancelable) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length > 0) {
+        const t = e.touches[0];
+        updateTileDragPosition(t.clientX, t.clientY);
+      }
+      if (dragState.active && e.cancelable) {
+        e.preventDefault();
+      }
     }, { passive: false });
 
     function finishTileDrag() {
       clearTimeout(dragState.holdTimer);
       dragState.holdTimer = null;
+      document.body.classList.remove('is-dragging-tile');
 
       if (!dragState.active) return;
 
@@ -4976,6 +5019,7 @@
       dragState.active = false;
       dragState.fromIndex = null;
       dragState.overIndex = null;
+      dragState.pointerId = null;
 
       if (fromIdx !== null && toIdx !== null && fromIdx !== toIdx) {
         reorderInventoryItems(fromIdx, toIdx);
@@ -4988,6 +5032,8 @@
 
     window.addEventListener('pointerup', finishTileDrag);
     window.addEventListener('pointercancel', finishTileDrag);
+    window.addEventListener('touchend', finishTileDrag);
+    window.addEventListener('touchcancel', finishTileDrag);
 
     function renderInventory() {
       const list = document.getElementById('inventory-list');
