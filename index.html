@@ -112,11 +112,12 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      touch-action: pan-y;
+      touch-action: manipulation;
       transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
     }
-    .inv-tile.is-dragging-active {
-      touch-action: none;
+    .inv-tile.is-dragging-active,
+    .inv-tile.is-dragging {
+      touch-action: none !important;
     }
     .inv-tile.is-dragging {
       opacity: 0.35;
@@ -1997,6 +1998,250 @@
       if (/^\d+(?:\.\d+)?$/.test(str)) return Math.max(0, parseFloat(str) || 1);
       return 1;
     }
+
+    // =========================================================
+    // OPRAVA POSOUVÁNÍ POLOŽEK VŠEMI SMĚRY (VČETNĚ NAHORU/DOLŮ)
+    // =========================================================
+    (function initFullDirectionInventoryDragFix() {
+      const HOLD_DELAY_MS = 180;
+      const MOVE_CANCEL_THRESHOLD_PX = 10;
+      const EDGE_SCROLL_ZONE_PX = 76;
+      const EDGE_SCROLL_MAX_STEP = 14;
+
+      let dragSession = null;
+
+      function getTileFromTarget(target) {
+        if (!target || typeof target.closest !== 'function') return null;
+        return target.closest('#inventory-list .inv-tile, [data-inv-tile="true"]');
+      }
+
+      function removeGhost() {
+        const existing = document.getElementById('drag-ghost');
+        if (existing) existing.remove();
+      }
+
+      function createGhostFromTile(tile, clientX, clientY) {
+        removeGhost();
+        const ghost = tile.cloneNode(true);
+        ghost.id = 'drag-ghost';
+        ghost.classList.remove('is-dragging', 'drag-over', 'is-dragging-active');
+        const rect = tile.getBoundingClientRect();
+        ghost.style.width = `${Math.max(64, rect.width)}px`;
+        ghost.style.left = `${clientX}px`;
+        ghost.style.top = `${clientY}px`;
+        document.body.appendChild(ghost);
+        return ghost;
+      }
+
+      function clearDragOverHighlights() {
+        document.querySelectorAll('#inventory-list .drag-over').forEach((el) => {
+          el.classList.remove('drag-over');
+        });
+      }
+
+      function stopEdgeScrollLoop() {
+        if (dragSession && dragSession.rafId) {
+          cancelAnimationFrame(dragSession.rafId);
+          dragSession.rafId = null;
+        }
+      }
+
+      function stepEdgeScroll() {
+        if (!dragSession || !dragSession.active) return;
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        const y = dragSession.lastY;
+        let deltaY = 0;
+
+        if (y < EDGE_SCROLL_ZONE_PX) {
+          const ratio = Math.min(1, (EDGE_SCROLL_ZONE_PX - y) / EDGE_SCROLL_ZONE_PX);
+          deltaY = -Math.max(2, Math.round(ratio * EDGE_SCROLL_MAX_STEP));
+        } else if (y > vh - EDGE_SCROLL_ZONE_PX) {
+          const ratio = Math.min(1, (y - (vh - EDGE_SCROLL_ZONE_PX)) / EDGE_SCROLL_ZONE_PX);
+          deltaY = Math.max(2, Math.round(ratio * EDGE_SCROLL_MAX_STEP));
+        }
+
+        if (deltaY !== 0) {
+          window.scrollBy({ top: deltaY, left: 0, behavior: 'auto' });
+        }
+
+        dragSession.rafId = requestAnimationFrame(stepEdgeScroll);
+      }
+
+      function findDropTargetTile(clientX, clientY, sourceTile) {
+        const ghost = document.getElementById('drag-ghost');
+        if (ghost) ghost.style.display = 'none';
+        const underPoint = document.elementFromPoint(clientX, clientY);
+        if (ghost) ghost.style.display = '';
+
+        const candidate = getTileFromTarget(underPoint);
+        if (!candidate || candidate === sourceTile) return null;
+        return candidate;
+      }
+
+      function reorderTilesInDom(sourceTile, targetTile) {
+        const container = document.getElementById('inventory-list');
+        if (!container || !sourceTile || !targetTile || sourceTile === targetTile) return;
+
+        const tiles = Array.from(container.children);
+        const fromIdx = tiles.indexOf(sourceTile);
+        const toIdx = tiles.indexOf(targetTile);
+        if (fromIdx === -1 || toIdx === -1) return;
+
+        if (fromIdx < toIdx) {
+          container.insertBefore(sourceTile, targetTile.nextSibling);
+        } else {
+          container.insertBefore(sourceTile, targetTile);
+        }
+
+        // Pokud existuje globální stav inventáře a render funkce, synchronizujeme pořadí
+        if (typeof state !== 'undefined' && Array.isArray(state.inventory)) {
+          const orderedIds = Array.from(container.querySelectorAll('[data-item-id]')).map((el) => el.getAttribute('data-item-id'));
+          if (orderedIds.length > 0) {
+            const byId = new Map(state.inventory.map((it, i) => [String(it.id ?? i), it]));
+            const reordered = [];
+            orderedIds.forEach((id) => {
+              if (byId.has(id)) {
+                reordered.push(byId.get(id));
+                byId.delete(id);
+              }
+            });
+            byId.forEach((it) => reordered.push(it));
+            state.inventory = reordered;
+          }
+          if (typeof saveState === 'function') saveState();
+        }
+      }
+
+      function activateDragSession(session) {
+        session.active = true;
+        session.tile.classList.add('is-dragging-active', 'is-dragging');
+        createGhostFromTile(session.tile, session.lastX, session.lastY);
+        session.rafId = requestAnimationFrame(stepEdgeScroll);
+      }
+
+      function cleanupDragSession(session, commitDrop) {
+        if (!session) return;
+        if (session.timerId) {
+          clearTimeout(session.timerId);
+          session.timerId = null;
+        }
+        stopEdgeScrollLoop();
+
+        if (session.active) {
+          if (commitDrop && session.currentTarget && session.currentTarget !== session.tile) {
+            reorderTilesInDom(session.tile, session.currentTarget);
+          }
+          session.tile.classList.remove('is-dragging-active', 'is-dragging');
+          session.suppressNextClick = true;
+          setTimeout(() => {
+            session.suppressNextClick = false;
+          }, 120);
+        }
+
+        clearDragOverHighlights();
+        removeGhost();
+        dragSession = null;
+      }
+
+      function onPointerDown(e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const tile = getTileFromTarget(e.target);
+        if (!tile) return;
+
+        if (dragSession) {
+          cleanupDragSession(dragSession, false);
+        }
+
+        const session = {
+          pointerId: e.pointerId,
+          tile,
+          startX: e.clientX,
+          startY: e.clientY,
+          lastX: e.clientX,
+          lastY: e.clientY,
+          active: false,
+          currentTarget: null,
+          timerId: null,
+          rafId: null,
+          suppressNextClick: false
+        };
+
+        session.timerId = setTimeout(() => {
+          if (dragSession === session && !session.active) {
+            activateDragSession(session);
+          }
+        }, HOLD_DELAY_MS);
+
+        dragSession = session;
+      }
+
+      function onPointerMove(e) {
+        if (!dragSession || e.pointerId !== dragSession.pointerId) return;
+        dragSession.lastX = e.clientX;
+        dragSession.lastY = e.clientY;
+
+        const dx = e.clientX - dragSession.startX;
+        const dy = e.clientY - dragSession.startY;
+        const dist = Math.hypot(dx, dy);
+
+        if (!dragSession.active) {
+          // Před aktivací podržení umožníme přirozený scroll stránky
+          if (dist > MOVE_CANCEL_THRESHOLD_PX) {
+            clearTimeout(dragSession.timerId);
+            dragSession.timerId = null;
+            dragSession = null;
+          }
+          return;
+        }
+
+        // Během aktivního přesouvání zablokujeme scrollování stránky všemi směry (včetně nahoru/dolů)
+        if (e.cancelable) {
+          e.preventDefault();
+        }
+
+        const ghost = document.getElementById('drag-ghost');
+        if (ghost) {
+          ghost.style.left = `${e.clientX}px`;
+          ghost.style.top = `${e.clientY}px`;
+        }
+
+        const dropTarget = findDropTargetTile(e.clientX, e.clientY, dragSession.tile);
+        if (dropTarget !== dragSession.currentTarget) {
+          clearDragOverHighlights();
+          dragSession.currentTarget = dropTarget;
+          if (dropTarget) {
+            dropTarget.classList.add('drag-over');
+          }
+        }
+      }
+
+      function onPointerUpOrCancel(e) {
+        if (!dragSession || e.pointerId !== dragSession.pointerId) return;
+        const shouldCommit = e.type === 'pointerup' && dragSession.active;
+        cleanupDragSession(dragSession, shouldCommit);
+      }
+
+      function onTouchMoveGuard(e) {
+        if (dragSession && dragSession.active && e.cancelable) {
+          e.preventDefault();
+        }
+      }
+
+      function onClickCaptureGuard(e) {
+        if (dragSession && dragSession.suppressNextClick) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+
+      document.addEventListener('pointerdown', onPointerDown, { passive: true, capture: true });
+      document.addEventListener('pointermove', onPointerMove, { passive: false, capture: true });
+      document.addEventListener('pointerup', onPointerUpOrCancel, { passive: true, capture: true });
+      document.addEventListener('pointercancel', onPointerUpOrCancel, { passive: true, capture: true });
+      document.addEventListener('touchmove', onTouchMoveGuard, { passive: false, capture: true });
+      document.addEventListener('click', onClickCaptureGuard, { capture: true });
+    })();
+
 
     function parseLegacyWeightFromQty(qtyStr) {
       if (!qtyStr) return 0;
