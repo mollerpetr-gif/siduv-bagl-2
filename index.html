@@ -115,14 +115,13 @@
       touch-action: pan-y;
       transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
     }
-    body.is-dragging-tile,
-    body.is-dragging-tile .inv-tile {
-      touch-action: none !important;
-      overflow: hidden;
+    .inv-tile.is-dragging-active {
+      touch-action: none;
     }
     .inv-tile.is-dragging {
-      opacity: 0.45;
+      opacity: 0.35;
       transform: scale(0.95);
+      border-color: #d4a348 !important;
     }
     .inv-tile.drag-over {
       border-color: #f1c46b !important;
@@ -131,10 +130,11 @@
     }
     #drag-ghost {
       position: fixed;
-      pointer-events: none;
+      pointer-events: none !important;
       z-index: 9999;
-      transform: translate(-50%, -50%) scale(1.07);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.75), 0 0 14px rgba(212, 163, 72, 0.45);
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.78), 0 0 16px rgba(212, 163, 72, 0.45);
+      opacity: 0.96;
     }
 
     @media print {
@@ -696,7 +696,7 @@
           <form id="add-item-form" onsubmit="handleAddItem(event)" class="hidden sm:grid grid-cols-12 gap-1.5 sm:gap-2 items-end bg-parchmentDark p-1.5 sm:p-2.5 rounded-xl border border-borderWarm">
             <div class="col-span-12 sm:col-span-4">
               <label for="new-item-name" class="block text-[10px] sm:text-[11px] text-inkMuted mb-0.5">Předmět</label>
-              <input type="text" id="new-item-name" placeholder="Např. Sedmička vína, obvazy, vlčí kůže..."
+              <input type="text" id="new-item-name" placeholder="Např. olej, mouka, vejce, past..."
                 oninput="handleNewItemNameInput(this.value)"
                 class="w-full px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-inkLight" required />
             </div>
@@ -1859,7 +1859,6 @@
       { keywords: ['dyka'], weight: 0.45, label: 'dýka' },
       { keywords: ['nuz', 'nozik'], weight: 0.25, label: 'nůž' },
       { keywords: ['kouzelna hul', 'kouzelne hole', 'hul ohne', 'hul ledu', 'hulka', 'hul'], weight: 0.9, label: 'hůl / hůlka' },
-      { keywords: ['mech na vodu', 'mech', 'mechy', 'cutora'], weight: 1.0, label: 'měch na vodu' },
       { keywords: ['mec', 'sekera', 'palcat', 'kopi', 'savle', 'kladivo', 'halapartna', 'zbran'], weight: 1.4, label: 'zbraň' },
       { keywords: ['luk', 'kuse'], weight: 1.6, label: 'luk / kuše' },
       { keywords: ['sip', 'sipy', 'sipka', 'sipky', 'toulec'], weight: 0.05, label: 'šíp' },
@@ -2127,10 +2126,6 @@
       const words = clean.split(/[^a-z0-9]+/).filter(Boolean);
       for (const kw of keywords) {
         const kwNorm = normalizeText(kw);
-        if (kwNorm.length <= 3) {
-          if (words.includes(kwNorm)) return true;
-          continue;
-        }
         if (clean.includes(kwNorm)) return true;
         if (kwNorm.length >= 6) {
           for (const w of words) {
@@ -2308,7 +2303,6 @@
           else if (matchesKeywordFuzzy(n, ['epick', 'legend', 'mytick', 'unikat'])) icon = 'dagger_epic';
           else icon = 'dagger';
         }
-        else if (matchesKeywordFuzzy(n, ['mech na vodu', 'mech', 'mechy', 'cutora'])) icon = 'waterskin';
         else if (matchesKeywordFuzzy(n, ['nuz', 'noze', 'nozik'])) icon = 'knife';
         else if (matchesKeywordFuzzy(n, ['mec', 'mece', 'savle', 'tesak', 'kord', 'rapir'])) {
           if (matchesKeywordFuzzy(n, ['ohniv', 'ogen', 'plamen'])) icon = 'sword_fire';
@@ -2339,7 +2333,6 @@
         else if (matchesKeywordFuzzy(n, ['pytel', 'pytlik', 'vrec'])) icon = 'sack';
         else if (matchesKeywordFuzzy(n, ['truhla', 'truhlicka', 'kufr'])) icon = 'chest';
         else if (matchesKeywordFuzzy(n, ['bedna', 'bedny', 'skrinka'])) icon = 'crate';
-        else if (matchesKeywordFuzzy(n, ['obvaz', 'obvazy', 'bandaz'])) icon = 'bandage';
         else if (matchesKeywordFuzzy(n, ['vaza', 'vazy', 'amfora', 'dzban'])) icon = 'vase';
         else if (matchesKeywordFuzzy(n, ['socha', 'sochy', 'sochou', 'bust'])) icon = 'statue';
         else if (matchesKeywordFuzzy(n, ['obraz', 'obrazy', 'malba', 'platno'])) icon = 'painting';
@@ -2354,6 +2347,7 @@
         else if (matchesKeywordFuzzy(n, ['pochoden', 'louc'])) icon = 'torch';
         else if (matchesKeywordFuzzy(n, ['svicka', 'svicky'])) icon = 'candle';
         else if (matchesKeywordFuzzy(n, ['kresadlo', 'ocilka'])) icon = 'flint';
+        else if (matchesKeywordFuzzy(n, ['obvaz', 'obvazy', 'bandaz'])) icon = 'bandage';
         else if (matchesKeywordFuzzy(n, ['pavouci ichor', 'pavouci stava', 'ichor'])) icon = 'spider_ichor';
         else if (matchesKeywordFuzzy(n, ['susene maso'])) icon = 'dried_meat';
         else if (matchesKeywordFuzzy(n, ['vacek s penezi', 'vacek'])) icon = 'money_pouch';
@@ -4864,176 +4858,266 @@
       return inventoryFilter === 'all' && !inventorySearch.trim();
     }
 
-    let dragState = {
-      active: false,
-      fromIndex: null,
-      overIndex: null,
-      ghostEl: null,
-      holdTimer: null,
+    const HOLD_DELAY_MS = 220;
+    const MOVE_CANCEL_PX = 10;
+    const EDGE_SCROLL_ZONE_PX = 76;
+    const EDGE_SCROLL_MAX_STEP = 14;
+
+    const itemDrag = {
+      pointerId: null,
+      sourceItemId: null,
       startX: 0,
       startY: 0,
       lastX: 0,
       lastY: 0,
-      pointerId: null,
-      suppressNextClick: false
+      holdTimer: null,
+      isDragging: false,
+      justDragged: false,
+      ghostEl: null,
+      scrollRaf: null,
+      scrollDeltaY: 0
     };
 
-    function bindInventoryDragEvents() {
-      const tiles = document.querySelectorAll('#inventory-list .inv-tile');
-      tiles.forEach(tile => {
-        tile.addEventListener('pointerdown', (e) => {
-          if (e.button !== undefined && e.button !== 0) return;
-          if (e.target.closest('button, input, select, textarea')) return;
-
-          const idx = parseInt(tile.dataset.invIdx, 10);
-          if (Number.isNaN(idx)) return;
-
-          dragState.startX = e.clientX;
-          dragState.startY = e.clientY;
-          dragState.lastX = e.clientX;
-          dragState.lastY = e.clientY;
-          dragState.fromIndex = idx;
-          dragState.pointerId = e.pointerId;
-
-          if (!canDragReorderInventory()) return;
-
-          clearTimeout(dragState.holdTimer);
-          dragState.holdTimer = setTimeout(() => {
-            startTileDrag(tile, idx, dragState.lastX, dragState.lastY);
-          }, 320);
-        });
-
-        tile.addEventListener('contextmenu', (e) => {
-          if (dragState.active || dragState.holdTimer) {
-            e.preventDefault();
-          }
-        });
-
-        tile.addEventListener('click', (e) => {
-          if (dragState.suppressNextClick) {
-            e.preventDefault();
-            e.stopPropagation();
-            dragState.suppressNextClick = false;
-            return;
-          }
-          if (e.target.closest('button')) return;
-          const idx = parseInt(tile.dataset.invIdx, 10);
-          if (!Number.isNaN(idx)) openItemModal(idx);
-        });
-      });
+    function clearHoldTimer() {
+      if (itemDrag.holdTimer !== null) {
+        clearTimeout(itemDrag.holdTimer);
+        itemDrag.holdTimer = null;
+      }
     }
 
-    function startTileDrag(tile, idx, clientX, clientY) {
-      dragState.active = true;
-      dragState.suppressNextClick = true;
-      document.body.classList.add('is-dragging-tile');
-      tile.classList.add('is-dragging');
+    function stopEdgeAutoScroll() {
+      itemDrag.scrollDeltaY = 0;
+      if (itemDrag.scrollRaf !== null) {
+        cancelAnimationFrame(itemDrag.scrollRaf);
+        itemDrag.scrollRaf = null;
+      }
+    }
 
-      if (navigator.vibrate) {
-        try { navigator.vibrate(25); } catch (_) {}
+    function updateEdgeAutoScroll(clientY) {
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const bottomLimit = vh - 72;
+
+      if (clientY < EDGE_SCROLL_ZONE_PX) {
+        const ratio = (EDGE_SCROLL_ZONE_PX - clientY) / EDGE_SCROLL_ZONE_PX;
+        itemDrag.scrollDeltaY = -Math.max(2, Math.round(ratio * EDGE_SCROLL_MAX_STEP));
+      } else if (clientY > bottomLimit - EDGE_SCROLL_ZONE_PX) {
+        const distFromBottom = Math.max(0, bottomLimit - clientY);
+        const ratio = (EDGE_SCROLL_ZONE_PX - distFromBottom) / EDGE_SCROLL_ZONE_PX;
+        itemDrag.scrollDeltaY = Math.max(2, Math.round(ratio * EDGE_SCROLL_MAX_STEP));
+      } else {
+        itemDrag.scrollDeltaY = 0;
       }
 
-      const ghost = tile.cloneNode(true);
+      if (itemDrag.scrollDeltaY !== 0 && itemDrag.scrollRaf === null) {
+        const stepScroll = () => {
+          if (!itemDrag.isDragging || itemDrag.scrollDeltaY === 0) {
+            itemDrag.scrollRaf = null;
+            return;
+          }
+          window.scrollBy(0, itemDrag.scrollDeltaY);
+          evaluateDropTargetAt(itemDrag.lastX, itemDrag.lastY);
+          itemDrag.scrollRaf = requestAnimationFrame(stepScroll);
+        };
+        itemDrag.scrollRaf = requestAnimationFrame(stepScroll);
+      }
+    }
+
+    function createDragGhost(sourceTile, clientX, clientY) {
+      removeDragGhost();
+      const rect = sourceTile.getBoundingClientRect();
+      const ghost = sourceTile.cloneNode(true);
       ghost.id = 'drag-ghost';
-      ghost.style.width = `${tile.offsetWidth}px`;
-      ghost.style.height = `${tile.offsetHeight}px`;
+      ghost.classList.remove('is-dragging', 'drag-over', 'is-dragging-active');
+      ghost.style.width = `${Math.max(76, rect.width)}px`;
+      ghost.style.height = `${Math.max(96, rect.height)}px`;
       ghost.style.left = `${clientX}px`;
       ghost.style.top = `${clientY}px`;
       document.body.appendChild(ghost);
-      dragState.ghostEl = ghost;
+      itemDrag.ghostEl = ghost;
     }
 
-    function updateTileDragPosition(clientX, clientY) {
-      dragState.lastX = clientX;
-      dragState.lastY = clientY;
-
-      if (dragState.holdTimer && !dragState.active) {
-        const dx = Math.abs(clientX - dragState.startX);
-        const dy = Math.abs(clientY - dragState.startY);
-        if (dx > 8 || dy > 8) {
-          clearTimeout(dragState.holdTimer);
-          dragState.holdTimer = null;
-        }
+    function removeDragGhost() {
+      if (itemDrag.ghostEl && itemDrag.ghostEl.parentNode) {
+        itemDrag.ghostEl.parentNode.removeChild(itemDrag.ghostEl);
       }
+      itemDrag.ghostEl = null;
+    }
 
-      if (!dragState.active) return;
-
-      if (dragState.ghostEl) {
-        dragState.ghostEl.style.left = `${clientX}px`;
-        dragState.ghostEl.style.top = `${clientY}px`;
+    function findTileAtPoint(clientX, clientY) {
+      const elements = document.elementsFromPoint(clientX, clientY);
+      for (const el of elements) {
+        if (el && el.id === 'drag-ghost') continue;
+        const tile = el && el.closest ? el.closest('#inventory-list .inv-tile') : null;
+        if (tile) return tile;
       }
+      return null;
+    }
 
-      const elUnder = document.elementFromPoint(clientX, clientY);
-      const targetTile = elUnder ? elUnder.closest('.inv-tile') : null;
+    function syncDragVisualState() {
+      const tiles = document.querySelectorAll('#inventory-list .inv-tile');
+      tiles.forEach(tile => {
+        const isSource = itemDrag.isDragging && tile.dataset.itemId === itemDrag.sourceItemId;
+        tile.classList.toggle('is-dragging', isSource);
+        tile.classList.toggle('is-dragging-active', isSource);
+      });
+    }
+
+    function evaluateDropTargetAt(clientX, clientY) {
+      if (!itemDrag.isDragging || !itemDrag.sourceItemId) return;
+
+      const currentIdx = state.inventory.findIndex(it => it.id === itemDrag.sourceItemId);
+      if (currentIdx === -1) return;
+
+      const targetTile = findTileAtPoint(clientX, clientY);
       document.querySelectorAll('#inventory-list .inv-tile').forEach(t => t.classList.remove('drag-over'));
 
-      if (targetTile) {
-        const targetIdx = parseInt(targetTile.dataset.invIdx, 10);
-        if (!Number.isNaN(targetIdx) && targetIdx !== dragState.fromIndex) {
-          targetTile.classList.add('drag-over');
-          dragState.overIndex = targetIdx;
-        } else {
-          dragState.overIndex = null;
-        }
+      if (!targetTile) return;
+
+      const targetItemId = targetTile.dataset.itemId;
+      if (!targetItemId || targetItemId === itemDrag.sourceItemId) return;
+
+      const targetIdx = state.inventory.findIndex(it => it.id === targetItemId);
+      if (targetIdx === -1 || targetIdx === currentIdx) return;
+
+      const [movedItem] = state.inventory.splice(currentIdx, 1);
+      state.inventory.splice(targetIdx, 0, movedItem);
+
+      renderInventory();
+      syncDragVisualState();
+    }
+
+    function beginDraggingItem(sourceTile) {
+      if (!canDragReorderInventory()) return;
+      const itemId = sourceTile.dataset.itemId;
+      if (!itemId) return;
+
+      itemDrag.isDragging = true;
+      itemDrag.justDragged = true;
+      itemDrag.sourceItemId = itemId;
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate(18); } catch (_) {}
+      }
+
+      createDragGhost(sourceTile, itemDrag.lastX, itemDrag.lastY);
+      syncDragVisualState();
+      updateEdgeAutoScroll(itemDrag.lastY);
+    }
+
+    function endDraggingItem(commitSave) {
+      clearHoldTimer();
+      stopEdgeAutoScroll();
+      removeDragGhost();
+
+      const wasDragging = itemDrag.isDragging;
+      itemDrag.isDragging = false;
+      itemDrag.pointerId = null;
+      itemDrag.sourceItemId = null;
+
+      document.querySelectorAll('#inventory-list .inv-tile').forEach(tile => {
+        tile.classList.remove('is-dragging', 'is-dragging-active', 'drag-over');
+      });
+
+      if (wasDragging) {
+        if (commitSave) saveState();
+        setTimeout(() => {
+          itemDrag.justDragged = false;
+        }, 120);
       } else {
-        dragState.overIndex = null;
+        itemDrag.justDragged = false;
+      }
+    }
+
+    function bindInventoryDragEvents() {
+      const tiles = document.querySelectorAll('#inventory-list .inv-tile');
+
+      tiles.forEach(tile => {
+        tile.addEventListener('contextmenu', (e) => {
+          if (canDragReorderInventory()) e.preventDefault();
+        });
+
+        tile.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (e.target.closest('button, input, select, textarea')) return;
+          if (itemDrag.pointerId !== null) return;
+
+          const itemId = tile.dataset.itemId;
+          if (!itemId) return;
+
+          itemDrag.pointerId = e.pointerId;
+          itemDrag.startX = e.clientX;
+          itemDrag.startY = e.clientY;
+          itemDrag.lastX = e.clientX;
+          itemDrag.lastY = e.clientY;
+          itemDrag.sourceItemId = itemId;
+
+          if (!canDragReorderInventory()) return;
+
+          clearHoldTimer();
+          itemDrag.holdTimer = setTimeout(() => {
+            if (itemDrag.pointerId === e.pointerId) {
+              beginDraggingItem(tile);
+            }
+          }, HOLD_DELAY_MS);
+        });
+
+        tile.addEventListener('click', (e) => {
+          if (itemDrag.justDragged) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          if (e.target.closest('button')) return;
+          const itemId = tile.dataset.itemId;
+          const idx = state.inventory.findIndex(it => it.id === itemId);
+          if (idx !== -1) openItemModal(idx);
+        });
+      });
+
+      if (itemDrag.isDragging) {
+        syncDragVisualState();
       }
     }
 
     window.addEventListener('pointermove', (e) => {
-      updateTileDragPosition(e.clientX, e.clientY);
-      if (dragState.active && e.cancelable) {
-        e.preventDefault();
+      if (itemDrag.pointerId === null || e.pointerId !== itemDrag.pointerId) return;
+
+      itemDrag.lastX = e.clientX;
+      itemDrag.lastY = e.clientY;
+
+      if (!itemDrag.isDragging) {
+        const dx = Math.abs(e.clientX - itemDrag.startX);
+        const dy = Math.abs(e.clientY - itemDrag.startY);
+        if (dx > MOVE_CANCEL_PX || dy > MOVE_CANCEL_PX) {
+          clearHoldTimer();
+          itemDrag.pointerId = null;
+          itemDrag.sourceItemId = null;
+        }
+        return;
       }
+
+      e.preventDefault();
+
+      if (itemDrag.ghostEl) {
+        itemDrag.ghostEl.style.left = `${e.clientX}px`;
+        itemDrag.ghostEl.style.top = `${e.clientY}px`;
+      }
+
+      updateEdgeAutoScroll(e.clientY);
+      evaluateDropTargetAt(e.clientX, e.clientY);
     }, { passive: false });
 
-    window.addEventListener('touchmove', (e) => {
-      if (e.touches && e.touches.length > 0) {
-        const t = e.touches[0];
-        updateTileDragPosition(t.clientX, t.clientY);
+    window.addEventListener('pointerup', (e) => {
+      if (itemDrag.pointerId !== null && e.pointerId === itemDrag.pointerId) {
+        endDraggingItem(true);
       }
-      if (dragState.active && e.cancelable) {
-        e.preventDefault();
+    });
+
+    window.addEventListener('pointercancel', (e) => {
+      if (itemDrag.pointerId !== null && e.pointerId === itemDrag.pointerId) {
+        endDraggingItem(true);
       }
-    }, { passive: false });
-
-    function finishTileDrag() {
-      clearTimeout(dragState.holdTimer);
-      dragState.holdTimer = null;
-      document.body.classList.remove('is-dragging-tile');
-
-      if (!dragState.active) return;
-
-      const fromIdx = dragState.fromIndex;
-      const toIdx = dragState.overIndex;
-
-      if (dragState.ghostEl) {
-        dragState.ghostEl.remove();
-        dragState.ghostEl = null;
-      }
-
-      document.querySelectorAll('#inventory-list .inv-tile').forEach(t => {
-        t.classList.remove('is-dragging', 'drag-over');
-      });
-
-      dragState.active = false;
-      dragState.fromIndex = null;
-      dragState.overIndex = null;
-      dragState.pointerId = null;
-
-      if (fromIdx !== null && toIdx !== null && fromIdx !== toIdx) {
-        reorderInventoryItems(fromIdx, toIdx);
-      }
-
-      setTimeout(() => {
-        dragState.suppressNextClick = false;
-      }, 60);
-    }
-
-    window.addEventListener('pointerup', finishTileDrag);
-    window.addEventListener('pointercancel', finishTileDrag);
-    window.addEventListener('touchend', finishTileDrag);
-    window.addEventListener('touchcancel', finishTileDrag);
+    });
 
     function renderInventory() {
       const list = document.getElementById('inventory-list');
@@ -5083,7 +5167,7 @@
         const weightLabel = totalItemKg > 0 ? `${formatWeightNumber(totalItemKg)} kg` : '';
 
         return `
-          <div data-inv-idx="${idx}"
+          <div data-item-id="${escapeHTML(item.id)}" data-inv-idx="${idx}"
             class="inv-tile relative group rounded-xl border ${item.equipped ? 'border-gold bg-parchmentCard shadow-[0_0_12px_rgba(212,163,72,0.18)]' : 'border-borderWarm bg-parchmentDark hover:border-gold/50'} p-2 flex flex-col items-center text-center cursor-pointer min-h-[108px] sm:min-h-[118px] justify-between">
 
             <button type="button" onclick="event.stopPropagation(); toggleEquipItem(${idx})" title="${item.equipped ? 'Sundat' : 'Nasadit'}"
