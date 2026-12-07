@@ -1129,144 +1129,6 @@
       return HERB_BUNDLE_VARIANTS[idx];
     }
 
-    const POTION_VARIANTS = Array.from({ length: 10 }, (_, i) => `potion_var_${i + 1}`);
-    const BOTTLE_VARIANTS = Array.from({ length: 10 }, (_, i) => `bottle_var_${i + 1}`);
-
-    const POTION_VARIANT_LABELS = [
-      'Srdcový flakon – růžový', 'Baňka – tyrkysová s bublinkami', 'Kónická baňka – kouřící oranžová',
-      'Úzká lahvička – stříbřitá', 'Baňka – temná se lebkou', 'Hranatý flakon – zlatý',
-      'Placatka – jedovatě limetková', 'Baňka – duhová', 'Kónická baňka – ledová', 'Tykev – bahenní s lístkem'
-    ];
-    const BOTTLE_VARIANT_LABELS = [
-      'Lahev – tyrkysová', 'Baňatá lahev – fialová s pečetí', 'Hranatá lahev – jantarová',
-      'Džbánek – mléčně modrý', 'Úzká lahev – karmínová', 'Tykev – smaragdová',
-      'Placatka – indigová s hvězdou', 'Pivní lahev – oranžová', 'Kónická lahev – citronová', 'Hranatá lahev – kouřově šedá'
-    ];
-
-    function pickStableVariant(variants, seedText, fallbackIcon) {
-      if (fallbackIcon && variants.includes(fallbackIcon)) return fallbackIcon;
-      const seed = normalizeText(seedText);
-      let h = 7;
-      for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-      return variants[h % variants.length];
-    }
-
-    const LIQUID_COLORS = {
-      red: { label: 'červená', stems: ['cerven', 'rud', 'karmin'], top: '#f87171', bottom: '#991b1b', rim: '#fecaca' },
-      orange: { label: 'oranžová', stems: ['oranz'], top: '#fdba74', bottom: '#c2410c', rim: '#fed7aa' },
-      yellow: { label: 'žlutá', stems: ['zlut'], top: '#fef08a', bottom: '#ca8a04', rim: '#fef9c3' },
-      gold: { label: 'zlatá', stems: ['zlat'], top: '#fde68a', bottom: '#b45309', rim: '#fef3c7' },
-      green: { label: 'zelená', stems: ['zelen'], top: '#86efac', bottom: '#15803d', rim: '#bbf7d0' },
-      blue: { label: 'modrá', stems: ['modr', 'azur', 'blankyt'], top: '#7dd3fc', bottom: '#1d4ed8', rim: '#bfdbfe' },
-      purple: { label: 'fialová', stems: ['fialov', 'purpur'], top: '#d8b4fe', bottom: '#6b21a8', rim: '#e9d5ff' },
-      pink: { label: 'růžová', stems: ['ruzov'], top: '#fbcfe8', bottom: '#db2777', rim: '#fce7f3' },
-      brown: { label: 'hnědá', stems: ['hned'], top: '#d6a76b', bottom: '#78350f', rim: '#e7c9a0' },
-      black: { label: 'černá', stems: ['cern'], top: '#52525b', bottom: '#09090b', rim: '#a1a1aa' },
-      white: { label: 'bílá', stems: ['bil', 'belav', 'mlecn'], top: '#ffffff', bottom: '#cbd5e1', rim: '#f8fafc' },
-      silver: { label: 'stříbrná', stems: ['stribr'], top: '#f1f5f9', bottom: '#64748b', rim: '#e2e8f0' },
-      grey: { label: 'šedá', words: ['sedy', 'seda', 'sede', 'sedou', 'sedeho', 'sedive', 'sedivy', 'sediva'], top: '#d1d5db', bottom: '#4b5563', rim: '#e5e7eb' }
-    };
-
-    function nameHasStem(normName, stems) {
-      const parts = String(normName || '').split(/[^a-z0-9]+/).filter(Boolean);
-      return stems.some(s => parts.some(p => p.startsWith(s)));
-    }
-
-    function detectBasicColor(normName) {
-      for (const [key, c] of Object.entries(LIQUID_COLORS)) {
-        if (c.stems && nameHasStem(normName, c.stems)) return key;
-        if (c.words && nameHasWord(normName, c.words)) return key;
-      }
-      return null;
-    }
-
-    function isPotionName(n) {
-      return matchesKeywordFuzzy(n, ['lektvar', 'elixir', 'ranhojic']) &&
-        !matchesKeywordFuzzy(n, ['kotlik', 'flakon od', 'prazdn']);
-    }
-
-    function detectPotionIcon(n, fallbackIcon) {
-      if (matchesKeywordFuzzy(n, ['zdrav', 'leciv', 'ranhoj', 'hojiv', 'uzdrav'])) return 'potion_red';
-      if (nameHasWord(n, ['mana', 'many', 'manu', 'manou', 'mane']) || nameHasStem(n, ['dusev', 'magenerg'])) return 'potion_mana';
-      if (nameHasStem(n, ['rychl', 'zrychl', 'hbit', 'spech'])) return 'potion_speed';
-      if (nameHasWord(n, ['sila', 'sily', 'silu', 'sile', 'silou', 'obrsila']) || nameHasStem(n, ['posilen', 'silac'])) return 'potion_strength';
-      if (matchesKeywordFuzzy(n, ['kyselin', 'otrav']) || nameHasWord(n, ['jed', 'jedu', 'jedem']) || nameHasStem(n, ['jedovat', 'protijed'])) return 'potion_green';
-      if (matchesKeywordFuzzy(n, ['temn', 'stinov'])) return 'potion_purple';
-      const color = detectBasicColor(n);
-      if (color === 'red') return 'potion_red';
-      if (color === 'green') return 'potion_green';
-      if (color === 'blue') return 'potion_blue';
-      if (color === 'purple') return 'potion_purple';
-      if (color) return `potion_color_${color}`;
-      return pickStableVariant(POTION_VARIANTS, n, fallbackIcon);
-    }
-
-    const BOTTLE_WORDS = ['lahev', 'lahve', 'lahvi', 'lahvemi', 'lahvich', 'flaska', 'flasky', 'flasku', 'flasce', 'flaskou', 'demizon', 'demizonu', 'sedmicka', 'sedmicku'];
-
-    function detectBottleIcon(n, fallbackIcon) {
-      if (nameHasWord(n, ['moc', 'moci', 'moce'])) return 'urine_bottle';
-      if (nameHasWord(n, ['vino', 'vina', 'vinem', 'vinu', 'vine']) || nameHasStem(n, ['vinn'])) {
-        const c = detectBasicColor(n);
-        if (c === 'white' || c === 'yellow' || c === 'gold') return 'bottle_wine_white';
-        if (c === 'pink') return 'bottle_wine_rose';
-        return 'wine';
-      }
-      if (nameHasWord(n, ['voda', 'vody', 'vodou', 'vode', 'vodu']) || nameHasStem(n, ['pramenit'])) return 'bottle_water';
-      if (nameHasWord(n, ['pivo', 'piva', 'pivem', 'pive', 'pivu']) || nameHasStem(n, ['lezak', 'medovin', 'pivn'])) return 'bottle_beer';
-      if (nameHasStem(n, ['krev', 'krve', 'krvi', 'krvav'])) return 'bottle_blood';
-      if (nameHasWord(n, ['miza', 'mizy', 'mize', 'mizu', 'mizou']) || nameHasStem(n, ['pryskyric'])) return 'bottle_sap';
-      if (nameHasStem(n, ['kyselin', 'leptav', 'zirav'])) return 'bottle_acid';
-      if (nameHasStem(n, ['mlek', 'mlik'])) return 'pantry_milk';
-      if (nameHasStem(n, ['olej'])) return 'pantry_oil';
-      if (nameHasWord(n, ['ocet', 'octa', 'octem'])) return 'pantry_vinegar';
-      const color = detectBasicColor(n);
-      if (color) return `bottle_color_${color}`;
-      return pickStableVariant(BOTTLE_VARIANTS, n, fallbackIcon);
-    }
-
-    function detectSeafoodIcon(n) {
-      const cooked = nameHasStem(n, ['varen', 'uvaren', 'dusen', 'pecen', 'smazen', 'grilovan', 'opecen']);
-      if (matchesKeywordFuzzy(n, ['morske plody', 'morskych plodu', 'morskymi plody', 'plody more']) || nameHasStem(n, ['krevet', 'humr', 'langust', 'krab'])) return 'seafood_cooked';
-      if (nameHasStem(n, ['slavk', 'slavek', 'slavkam'])) return cooked ? 'seafood_mussels_cooked' : 'seafood_mussels';
-      if (nameHasStem(n, ['skebl', 'skeble'])) return cooked ? 'seafood_clams_cooked' : 'seafood_clams';
-      if (nameHasStem(n, ['musl', 'lastur', 'hrebenatk', 'ustric'])) return cooked ? 'seafood_clams_cooked' : 'seafood_shell';
-      if (nameHasStem(n, ['chobotnic', 'chapadl', 'olihn', 'kalmar'])) return cooked ? 'seafood_cooked' : 'seafood_octopus';
-      if (nameHasWord(n, ['perla', 'perly', 'perlu', 'perel', 'perlou', 'perle', 'perlami', 'perlicka', 'perlicky']) || nameHasStem(n, ['perlet'])) return 'pearl';
-      return null;
-    }
-
-    function detectDriedFoodIcon(n) {
-      const isDried = (nameHasStem(n, ['susen', 'uzen', 'vysusen', 'nasusen']) && !nameHasStem(n, ['susenk']));
-      if (!isDried) {
-        if (nameHasStem(n, ['krizal', 'rozink'])) return 'dried_fruit';
-        if (nameHasWord(n, ['jerky'])) return 'dried_meat';
-        return null;
-      }
-      if (nameHasStem(n, ['ryb', 'losos', 'tresk', 'stik', 'kapr', 'sled', 'makrel', 'pstruh', 'candat', 'uhor'])) return 'dried_fish';
-      if (nameHasStem(n, ['houb', 'hrib', 'smrz', 'bedl', 'zampion', 'hliv', 'kozak', 'kremenac', 'liska', 'lisky', 'muchomur'])) return 'dried_mushrooms';
-      if (nameHasStem(n, ['ovoc', 'jablk', 'hrusk', 'svestk', 'merunk', 'fik', 'datl', 'rozin', 'brusin', 'tresn', 'visn', 'krizal', 'broskv', 'banan', 'ananas', 'jahod', 'malin', 'boruvk'])) return 'dried_fruit';
-      if (nameHasStem(n, ['mas', 'hovez', 'zverin', 'vepr', 'klobas', 'slanin', 'jelen', 'kanci', 'skopov', 'kozi', 'konsk'])) return 'dried_meat';
-      return null;
-    }
-
-    const NEW_AUTO_ICON_KEYS = new Set([
-      'potion_mana', 'potion_speed', 'potion_strength', ...POTION_VARIANTS,
-      ...Object.keys(LIQUID_COLORS).filter(k => !['red', 'green', 'blue', 'purple'].includes(k)).map(k => `potion_color_${k}`),
-      'bottle_water', 'bottle_beer', 'bottle_blood', 'bottle_sap', 'bottle_acid', 'bottle_wine_white', 'bottle_wine_rose',
-      ...BOTTLE_VARIANTS, ...Object.keys(LIQUID_COLORS).map(k => `bottle_color_${k}`),
-      'pearl', 'seafood_octopus', 'seafood_shell', 'seafood_clams', 'seafood_mussels',
-      'seafood_clams_cooked', 'seafood_mussels_cooked', 'seafood_cooked',
-      'dried_fish', 'dried_mushrooms', 'dried_fruit'
-    ]);
-
-    function isPotionIconKey(icon) {
-      return icon === 'potion' || (String(icon || '').startsWith('potion_') && icon !== 'potion_flakon_empty');
-    }
-
-    function isBottleIconKey(icon) {
-      return String(icon || '').startsWith('bottle_');
-    }
-
     const CREATURE_PARTS_KEYWORDS = [
       'bazilisci hrbetni supina', 'hrbetni supina', 'bazilisci jed', 'bazilisci oci', 'bazilisci zaludecni stavy',
       'samorost z dryady', 'ektoplazma', 'ghuli kuze', 'golemuv klic a ovladac', 'golemuv klic',
@@ -1565,35 +1427,6 @@
       { value: 'potion_purple', label: 'Lektvar – fialový (speciální)' },
       { value: 'potion_red', label: 'Lektvar – červený (zdraví / ranhojič)' },
       { value: 'potion', label: 'Lektvar (obecný)' },
-      { value: 'potion_mana', label: 'Lektvar many (duševní síly)' },
-      { value: 'potion_speed', label: 'Lektvar rychlosti' },
-      { value: 'potion_strength', label: 'Lektvar síly' },
-      ...Object.entries(LIQUID_COLORS)
-        .filter(([k]) => !['red', 'green', 'blue', 'purple'].includes(k))
-        .map(([k, c]) => ({ value: `potion_color_${k}`, label: `Lektvar – ${c.label}` })),
-      { value: 'potion_random', label: 'Lektvar (náhodný z 10)' },
-      ...POTION_VARIANTS.map((key, i) => ({ value: key, label: `Lektvar – ${i + 1}. ${POTION_VARIANT_LABELS[i]}` })),
-      { value: 'bottle_water', label: 'Lahev vody' },
-      { value: 'bottle_beer', label: 'Lahev piva' },
-      { value: 'bottle_blood', label: 'Lahev krve' },
-      { value: 'bottle_sap', label: 'Lahev mízy' },
-      { value: 'bottle_acid', label: 'Lahev kyseliny' },
-      { value: 'bottle_wine_white', label: 'Lahev bílého vína' },
-      { value: 'bottle_wine_rose', label: 'Lahev růžového vína' },
-      ...Object.entries(LIQUID_COLORS).map(([k, c]) => ({ value: `bottle_color_${k}`, label: `Lahev – ${c.label} tekutina` })),
-      { value: 'bottle_random', label: 'Lahev (náhodná z 10)' },
-      ...BOTTLE_VARIANTS.map((key, i) => ({ value: key, label: `Lahev – ${i + 1}. ${BOTTLE_VARIANT_LABELS[i]}` })),
-      { value: 'pearl', label: 'Perla' },
-      { value: 'seafood_octopus', label: 'Chobotnice' },
-      { value: 'seafood_shell', label: 'Mušle' },
-      { value: 'seafood_clams', label: 'Škeble' },
-      { value: 'seafood_mussels', label: 'Slávky' },
-      { value: 'seafood_clams_cooked', label: 'Vařené škeble' },
-      { value: 'seafood_mussels_cooked', label: 'Vařené slávky' },
-      { value: 'seafood_cooked', label: 'Vařené mořské plody' },
-      { value: 'dried_fish', label: 'Sušená ryba' },
-      { value: 'dried_mushrooms', label: 'Sušené houby' },
-      { value: 'dried_fruit', label: 'Sušené ovoce' },
       { value: 'ring', label: 'Šperk – prsten' },
       { value: 'necklace', label: 'Šperk – náhrdelník' },
       { value: 'gem', label: 'Šperk / Drahokam (obecný)' },
@@ -1919,13 +1752,6 @@
     }
 
     const ITEM_WEIGHT_DICTIONARY = [
-      { words: ['perla', 'perly', 'perlu', 'perel', 'perlou', 'perle'], weight: 0.01, label: 'perla' },
-      { keywords: ['chobotnice', 'chobotnic'], weight: 1.0, label: 'chobotnice' },
-      { keywords: ['varene skeble', 'varene slavky', 'varene musle', 'morske plody', 'morskych plodu'], weight: 0.5, label: 'mořské plody' },
-      { keywords: ['skeble', 'slavky', 'slavka', 'musle', 'musli', 'lastura'], weight: 0.3, label: 'mušle / škeble / slávky' },
-      { keywords: ['susena ryba', 'susene ryby', 'suseny losos', 'susena treska', 'uzena ryba'], weight: 0.3, label: 'sušená ryba' },
-      { keywords: ['susene houby', 'susene hriby', 'susenych hub'], weight: 0.05, label: 'sušené houby' },
-      { keywords: ['susene ovoce', 'krizaly', 'rozinky', 'susene svestky', 'susene merunky', 'susene jablka', 'susene fiky'], weight: 0.2, label: 'sušené ovoce' },
       { keywords: ['barel strelneho prachu', 'barel prachu'], weight: 25.0, label: 'barel střelného prachu' },
       { keywords: ['sacek strelneho prachu', 'strelny prach'], weight: 0.5, label: 'střelný prach' },
       { words: ['svitek', 'svitky', 'svitku', 'papir', 'papiry', 'pergamen', 'pergameny'], weight: 0.1, label: 'svitek / papír' },
@@ -2613,21 +2439,12 @@
       const n = normalizeText(name);
       const hasExplicitIcon = chosenIcon && chosenIcon !== 'auto';
       let icon = hasExplicitIcon
-        ? (chosenIcon === 'herbs_bundle' ? getRandomHerbBundleIconKey()
-          : chosenIcon === 'potion_random' ? pickStableVariant(POTION_VARIANTS, n || String(Math.random()))
-          : chosenIcon === 'bottle_random' ? pickStableVariant(BOTTLE_VARIANTS, n || String(Math.random()))
-          : chosenIcon)
+        ? (chosenIcon === 'herbs_bundle' ? getRandomHerbBundleIconKey() : chosenIcon)
         : (fallbackIcon && fallbackIcon !== 'bag' ? fallbackIcon : getRandomContainerIconKey());
 
-      let seafoodIcon = null;
-      let driedIcon = null;
       if (!hasExplicitIcon) {
         if (matchesKeywordFuzzy(n, CREATURE_PARTS_KEYWORDS)) icon = 'creature_part';
         else if (matchesKeywordFuzzy(n, ['konska moc', 'kone moc', 'koni moc']) || nameHasWord(n, ['moc'])) icon = 'urine_bottle';
-        else if (isPotionName(n)) icon = detectPotionIcon(n, fallbackIcon);
-        else if (nameHasWord(n, BOTTLE_WORDS) && !matchesKeywordFuzzy(n, ['prazdn'])) icon = detectBottleIcon(n, fallbackIcon);
-        else if ((driedIcon = detectDriedFoodIcon(n))) icon = driedIcon;
-        else if ((seafoodIcon = detectSeafoodIcon(n))) icon = seafoodIcon;
         else if (matchesKeywordFuzzy(n, ['vili prach'])) icon = 'fairy_dust';
         else if (nameHasWord(n, ['svitek', 'svitky', 'svitku', 'papir', 'papiry', 'pergamen', 'pergameny'])) icon = 'scroll_paper';
         else if (nameHasWord(n, ['mapa', 'mapy', 'mapu'])) icon = 'map_old';
@@ -2915,8 +2732,11 @@
         else if (matchesKeywordFuzzy(n, ['boruvky', 'boruvka'])) icon = 'blueberries';
         else if (matchesKeywordFuzzy(n, ['jahody', 'jahoda'])) icon = 'strawberries';
         else if (matchesKeywordFuzzy(n, ['lektvar', 'elixir', 'odvar', 'jed', 'protijed', 'kyselina'])) {
-          if (matchesKeywordFuzzy(n, ['kyselina', 'jed', 'otrav'])) icon = 'potion_green';
-          else icon = detectPotionIcon(n, fallbackIcon);
+          if (matchesKeywordFuzzy(n, ['kyselina', 'jed', 'otrav', 'zelen'])) icon = 'potion_green';
+          else if (matchesKeywordFuzzy(n, ['zdrav', 'leciv', 'ranhoj', 'cerven', 'krev'])) icon = 'potion_red';
+          else if (matchesKeywordFuzzy(n, ['fialov', 'temn', 'stinov'])) icon = 'potion_purple';
+          else if (matchesKeywordFuzzy(n, ['modr', 'mana', 'dusev', 'special'])) icon = 'potion_blue';
+          else icon = 'potion_blue';
         }
         else if (matchesKeywordFuzzy(n, ['prsten', 'prstynek'])) icon = 'ring';
         else if (matchesKeywordFuzzy(n, ['nahrdelnik', 'retezek', 'amulet', 'medailon'])) icon = 'necklace';
@@ -2949,7 +2769,6 @@
         else if (matchesKeywordFuzzy(n, ['medvedi maso', 'maso z medveda'])) icon = 'meat_raw_bear';
         else if (matchesKeywordFuzzy(n, ['maso', 'hovezi', 'veprov', 'steak', 'kotleta', 'sunka']) || nameHasWord(n, ['masa'])) icon = 'meat_raw_other';
         else if (matchesKeywordFuzzy(n, ['mech na vodu', 'mech'])) icon = 'waterskin';
-        else if (nameHasWord(n, ['pivo', 'piva', 'pivem', 'medovina', 'medoviny'])) icon = 'bottle_beer';
         else if (matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'vina', 'lahev', 'flaska', 'korbel', 'pivo', 'rum', 'palenka', 'sud'])) icon = 'wine';
         else if (matchesKeywordFuzzy(n, ['lucerna', 'lampa'])) icon = 'lantern';
         else if (matchesKeywordFuzzy(n, ['toulec'])) icon = 'arrows';
@@ -2999,7 +2818,7 @@
         'flammable_oil', 'urine_bottle', 'spider_ichor', 'barrel',
         'potion', 'potion_green', 'potion_blue', 'potion_purple', 'potion_red',
         'pot_water', 'pot_food', 'cauldron_water', 'cauldron_food', 'cauldron_potion'
-      ].includes(icon) || isPotionIconKey(icon) || isBottleIconKey(icon);
+      ].includes(icon);
 
       let equipSlot = null;
       if (['sword', 'sword_fire', 'sword_ice', 'sword_poison', 'sword_epic', 'dagger', 'dagger_fire', 'dagger_ice', 'dagger_poison', 'dagger_epic', 'knife', 'wand_generic', 'wand_fire', 'wand_water', 'wand_earth', 'wand_air', 'harpoon'].includes(icon)) {
@@ -3063,475 +2882,8 @@
 
       if (['axe', 'mace', 'flail', 'spear', 'crossbow'].includes(icon)) category = 'combat';
       if (['healing_salve', 'jam_jar'].includes(icon)) category = 'consumable';
-      if (isPotionIconKey(icon) || (isBottleIconKey(icon) && icon !== 'bottle_acid')) category = 'consumable';
-      if ([
-        'seafood_octopus', 'seafood_shell', 'seafood_clams', 'seafood_mussels',
-        'seafood_clams_cooked', 'seafood_mussels_cooked', 'seafood_cooked',
-        'dried_fish', 'dried_mushrooms', 'dried_fruit'
-      ].includes(icon)) category = 'consumable';
 
       return { icon, isFillable, equipSlot, category };
-    }
-
-    const VESSEL_SHAPES = {
-      wine: {
-        body: 'M17 8H23V12L27 16V34C27 35.5 25.5 36.5 24 36.5H16C14.5 36.5 13 35.5 13 34V16L17 12V8Z',
-        top: 16, bottom: 36.5, nx: 17, nw: 6, nt: 8, hl: 'M15 19V32', label: { x: 14.5, y: 22, w: 11, h: 6.5 }
-      },
-      round: {
-        body: 'M17.5 8H22.5V15C28 16.5 31 20.5 31 25.5C31 31.5 26 36 20 36C14 36 9 31.5 9 25.5C9 20.5 12 16.5 17.5 15Z',
-        top: 15.5, bottom: 36, nx: 17.5, nw: 5, nt: 8, hl: 'M12.5 21.5C11.5 24.5 11.6 28 13.2 30.5', label: { x: 14, y: 24, w: 12, h: 6.5 }
-      },
-      square: {
-        body: 'M17 7H23V11H28C29.1 11 30 11.9 30 13V34C30 35.1 29.1 36 28 36H12C10.9 36 10 35.1 10 34V13C10 11.9 10.9 11 12 11H17Z',
-        top: 11.5, bottom: 36, nx: 17, nw: 6, nt: 7, hl: 'M12.6 14V33', label: { x: 13, y: 20, w: 14, h: 9 }
-      },
-      jug: {
-        body: 'M16.5 7H23.5V12C28.5 14 31 18.5 31 24C31 31 26.5 36 20 36C13.5 36 9 31 9 24C9 18.5 11.5 14 16.5 12Z',
-        top: 13, bottom: 36, nx: 16.5, nw: 7, nt: 7, hl: 'M12.5 20.5C11.5 24 11.6 27.5 13.2 30.5', label: { x: 13.5, y: 23, w: 13, h: 7 },
-        behind: '<path d="M23.5 9.5C30.5 8 35.5 13 31 19.5" fill="none" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/>'
-      },
-      slim: {
-        body: 'M18 5H22V13L24.5 16V35C24.5 35.8 23.8 36.5 23 36.5H17C16.2 36.5 15.5 35.8 15.5 35V16L18 13Z',
-        top: 16, bottom: 36.5, nx: 18, nw: 4, nt: 5, hl: 'M17.2 18.5V33', label: { x: 16.3, y: 22, w: 7.4, h: 8 }
-      },
-      gourd: {
-        body: 'M18 6H22V10C25 11 25.5 15 23 17C28 18.5 31 22 31 27C31 32.5 26.5 36 20 36C13.5 36 9 32.5 9 27C9 22 12 18.5 17 17C14.5 15 15 11 18 10Z',
-        top: 11, bottom: 36, nx: 18, nw: 4, nt: 6, hl: 'M12.3 24C11.6 27 12.2 30 13.8 32', label: { x: 14, y: 25, w: 12, h: 6 }
-      },
-      oval: {
-        body: 'M17.5 6H22.5V11C27.5 11.5 31 15 31 20V30C31 33.5 28.5 36 25 36H15C11.5 36 9 33.5 9 30V20C9 15 12.5 11.5 17.5 11Z',
-        top: 11.5, bottom: 36, nx: 17.5, nw: 5, nt: 6, hl: 'M11.8 18V31', label: { x: 13, y: 21, w: 14, h: 8 }
-      },
-      cone: {
-        body: 'M17.5 6H22.5V14L31 33C31.8 34.8 30.6 36 28.8 36H11.2C9.4 36 8.2 34.8 9 33L17.5 14Z',
-        top: 14, bottom: 36, nx: 17.5, nw: 5, nt: 6, hl: 'M16.2 18L12 29', label: { x: 14, y: 27, w: 12, h: 6.5 }
-      },
-      stubby: {
-        body: 'M17.5 6H22.5V12C22.5 14 26 15 26 18V34.5C26 35.6 25.1 36.5 24 36.5H16C14.9 36.5 14 35.6 14 34.5V18C14 15 17.5 14 17.5 12Z',
-        top: 15, bottom: 36.5, nx: 17.5, nw: 5, nt: 6, hl: 'M15.6 20V33', label: { x: 14.5, y: 23, w: 11, h: 7 }
-      },
-      heart: {
-        body: 'M17.5 7H22.5V12.6C24.6 11.2 28.6 11.4 30.6 14C33.1 17.4 31.6 22.4 27.6 26.8L20 35L12.4 26.8C8.4 22.4 6.9 17.4 9.4 14C11.4 11.4 15.4 11.2 17.5 12.6Z',
-        top: 12, bottom: 35, nx: 17.5, nw: 5, nt: 7, hl: 'M11.6 16.4C10.9 18.6 11.5 21 13.1 23', label: null
-      }
-    };
-
-    const svgSparkle = (x, y, r, color, opacity = 0.95) =>
-      `<path d="M${x} ${y - r}L${x + r * 0.28} ${y - r * 0.28}L${x + r} ${y}L${x + r * 0.28} ${y + r * 0.28}L${x} ${y + r}L${x - r * 0.28} ${y + r * 0.28}L${x - r} ${y}L${x - r * 0.28} ${y - r * 0.28}Z" fill="${color}" opacity="${opacity}"/>`;
-    const svgBubbles = (pts, color = '#ffffff') =>
-      pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity="0.25" stroke="${color}" stroke-width="0.6" stroke-opacity="0.8"/>`).join('');
-    const svgSmoke = (x, y, color) =>
-      `<path d="M${x} ${y}C${x - 2.2} ${y - 1.6} ${x + 2.2} ${y - 3.4} ${x} ${y - 5}C${x - 2} ${y - 6.4} ${x + 1.6} ${y - 7.6} ${x + 0.4} ${y - 8.6}" fill="none" stroke="${color}" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>`;
-    const svgDrop = (cx, cy, s, color) =>
-      `<path d="M${cx} ${cy - 2.8 * s}C${cx + 1.9 * s} ${cy - 0.5 * s} ${cx + 2.1 * s} ${cy + 0.5 * s} ${cx + 2.1 * s} ${cy + 1 * s}C${cx + 2.1 * s} ${cy + 2.3 * s} ${cx + 1.1 * s} ${cy + 2.9 * s} ${cx} ${cy + 2.9 * s}C${cx - 1.1 * s} ${cy + 2.9 * s} ${cx - 2.1 * s} ${cy + 2.3 * s} ${cx - 2.1 * s} ${cy + 1 * s}C${cx - 2.1 * s} ${cy + 0.5 * s} ${cx - 1.9 * s} ${cy - 0.5 * s} ${cx} ${cy - 2.8 * s}Z" fill="${color}"/>`;
-    const svgLeaf = (cx, cy, color, vein) =>
-      `<path d="M${cx - 3.2} ${cy + 2}C${cx - 3.2} ${cy - 1.6} ${cx} ${cy - 3.2} ${cx + 3.2} ${cy - 2.6}C${cx + 3.2} ${cy + 0.9} ${cx} ${cy + 2.7} ${cx - 3.2} ${cy + 2}Z" fill="${color}"/><path d="M${cx - 3.2} ${cy + 2}L${cx + 1.6} ${cy - 1.3}" stroke="${vein}" stroke-width="0.6"/>`;
-    const svgSkull = (cx, cy, color, dark) =>
-      `<circle cx="${cx}" cy="${cy - 0.6}" r="2.5" fill="${color}"/><rect x="${cx - 1.4}" y="${cy + 1.2}" width="2.8" height="1.6" rx="0.4" fill="${color}"/><circle cx="${cx - 0.95}" cy="${cy - 0.6}" r="0.7" fill="${dark}"/><circle cx="${cx + 0.95}" cy="${cy - 0.6}" r="0.7" fill="${dark}"/>`;
-    const svgLabel = (s, fill, stroke, inner = '') => {
-      if (!s.label) return '';
-      const { x, y, w, h } = s.label;
-      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="${fill}" stroke="${stroke}" stroke-width="0.7" opacity="0.95"/>${typeof inner === 'function' ? inner(x + w / 2, y + h / 2, w, h) : inner}`;
-    };
-    const svgLabelLines = (color) => (cx, cy, w) =>
-      `<path d="M${cx - w / 2 + 2} ${cy - 0.8}H${cx + w / 2 - 2}M${cx - w / 2 + 2.8} ${cy + 1.2}H${cx + w / 2 - 2.8}" stroke="${color}" stroke-width="0.7" stroke-linecap="round"/>`;
-
-    function makeVessel(shapeKey, o, g, pct) {
-      const s = VESSEL_SHAPES[shapeKey];
-      const level = s.bottom - (pct / 100) * (s.bottom - s.top);
-      const id = `${g}_v`;
-      const cork = o.cork || ['#a16207', '#78350f'];
-      const foamH = o.foam ? 2.4 : 1;
-      return `
-        <defs>
-          <clipPath id="${id}c"><path d="${s.body}"/></clipPath>
-          <clipPath id="${id}l"><rect x="0" y="${level}" width="40" height="${40 - level}"/></clipPath>
-          <linearGradient id="${id}g" x1="0" y1="0" x2="0.35" y2="1">
-            <stop offset="0%" stop-color="${o.top}"/>
-            <stop offset="100%" stop-color="${o.bottom}"/>
-          </linearGradient>
-        </defs>
-        ${o.glow ? `<circle cx="20" cy="${(s.top + s.bottom) / 2 + 1}" r="16" fill="${o.glow}" opacity="0.22"/>` : ''}
-        <ellipse cx="20" cy="37.3" rx="10.5" ry="1.8" fill="#090706" opacity="0.45"/>
-        ${o.behind || ''}${s.behind || ''}
-        <path d="${s.body}" fill="${o.glass || '#1e293b'}" fill-opacity="${o.glassOpacity ?? 0.45}"/>
-        ${pct > 0 ? `<g clip-path="url(#${id}c)">
-          <rect x="0" y="${level}" width="40" height="${40 - level}" fill="url(#${id}g)" opacity="${o.liquidOpacity ?? 1}"/>
-          <rect x="0" y="${level - 0.2}" width="40" height="${foamH}" fill="${o.foam || '#ffffff'}" opacity="${o.foam ? 0.95 : 0.35}"/>
-          ${o.inLiquid ? `<g clip-path="url(#${id}l)">${o.inLiquid}</g>` : ''}
-        </g>` : ''}
-        <path d="${s.body}" fill="none" stroke="${o.rim || '#cbd5e1'}" stroke-width="1.3" stroke-linejoin="round"/>
-        <path d="${s.hl}" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
-        ${o.label ? o.label(s) : ''}
-        <rect x="${s.nx - 0.6}" y="${s.nt - 3.8}" width="${s.nw + 1.2}" height="4.4" rx="1.2" fill="${cork[0]}" stroke="${cork[1]}" stroke-width="0.8"/>
-        ${o.seal ? `<path d="M${s.nx - 0.9} ${s.nt - 0.6}H${s.nx + s.nw + 0.9}V${s.nt + 1.4}C${s.nx + s.nw + 0.9} ${s.nt + 2.8} ${s.nx + s.nw - 0.7} ${s.nt + 2.8} ${s.nx + s.nw - 0.7} ${s.nt + 1.6}C${s.nx + s.nw / 2 + 0.6} ${s.nt + 3.6} ${s.nx + 0.8} ${s.nt + 2.6} ${s.nx - 0.9} ${s.nt + 1.4}Z" fill="${o.seal}" stroke="#00000033" stroke-width="0.4"/>` : ''}
-        ${o.front || ''}
-      `;
-    }
-
-    const POTION_VARIANT_DEFS = [
-      { shape: 'heart', top: '#fbcfe8', bottom: '#be185d', rim: '#fce7f3', glow: '#f472b6', cork: ['#be185d', '#831843'],
-        inLiquid: svgBubbles([[17, 24, 1.2], [23, 21, 0.9], [20, 29, 1]]),
-        front: svgSparkle(31, 9, 2.6, '#fdf2f8') + svgSparkle(8, 10, 1.6, '#fbcfe8') },
-      { shape: 'gourd', top: '#5eead4', bottom: '#0f766e', rim: '#99f6e4', cork: ['#0f766e', '#134e4a'],
-        inLiquid: svgBubbles([[15, 28, 1.3], [24, 25, 1], [20, 32, 0.8], [18, 21, 0.8], [26, 30, 1.1]]),
-        front: svgBubbles([[24, 3, 0.9], [26.5, 5.5, 0.6]], '#99f6e4') },
-      { shape: 'cone', top: '#fdba74', bottom: '#ea580c', rim: '#fed7aa', glow: '#fb923c', cork: ['#7c2d12', '#431407'],
-        inLiquid: svgBubbles([[16, 30, 1.1], [24, 32, 0.9], [20, 27, 0.8]], '#fff7ed'),
-        front: svgSmoke(18.5, 1.6, '#e5e7eb') + svgSmoke(22.5, 2.2, '#d1d5db') },
-      { shape: 'slim', top: '#f8fafc', bottom: '#94a3b8', rim: '#e2e8f0', glow: '#e0f2fe', cork: ['#cbd5e1', '#64748b'],
-        inLiquid: svgSparkle(20, 27, 1.6, '#ffffff') + svgSparkle(18, 32, 1, '#ffffff'),
-        front: svgSparkle(28, 12, 2.4, '#f8fafc') + svgSparkle(11, 17, 1.6, '#e2e8f0') + svgSparkle(29, 27, 1.4, '#ffffff', 0.8) },
-      { shape: 'round', top: '#4b5563', bottom: '#030712', rim: '#a78bfa', glow: '#7c3aed', cork: ['#1f2937', '#000000'], seal: '#581c87',
-        label: (s) => `<circle cx="20" cy="27" r="3.8" fill="#e5e7eb" opacity="0.15"/>${svgSkull(20, 27, '#e5e7eb', '#111827')}`,
-        front: svgSmoke(20, 3.4, '#a78bfa') },
-      { shape: 'square', top: '#fef08a', bottom: '#ca8a04', rim: '#fde68a', glow: '#facc15', cork: ['#92400e', '#451a03'], seal: '#b45309',
-        inLiquid: svgSparkle(16, 24, 1.4, '#fffbeb') + svgSparkle(24, 30, 1.8, '#fffbeb') + svgSparkle(22, 19, 1, '#fffbeb'),
-        front: svgSparkle(32, 8, 2.4, '#fde047') + svgSparkle(7, 13, 1.5, '#fef08a') },
-      { shape: 'oval', top: '#d9f99d', bottom: '#4d7c0f', rim: '#bef264', glow: '#84cc16', cork: ['#365314', '#1a2e05'],
-        inLiquid: svgBubbles([[14, 30, 1.4], [22, 26, 1.1], [26, 31, 0.9], [18, 20, 0.8]], '#ecfccb'),
-        label: (s) => svgSkull(20, 25, '#1a2e05', '#d9f99d'),
-        front: svgDrop(27.5, 38, 0.55, '#a3e635') },
-      { shape: 'round', top: '#f472b6', bottom: '#60a5fa', rim: '#e9d5ff', glow: '#c084fc', cork: ['#7c3aed', '#4c1d95'], seal: '#db2777',
-        inLiquid: `<path d="M8 24C12 21 16 27 20 24C24 21 28 27 32 24V26C28 29 24 23 20 26C16 29 12 23 8 26Z" fill="#fde047" opacity="0.55"/><path d="M8 29C12 26 16 32 20 29C24 26 28 32 32 29V31C28 34 24 28 20 31C16 34 12 28 8 31Z" fill="#4ade80" opacity="0.5"/>`,
-        front: svgSparkle(31, 12, 2, '#fdf4ff') + svgSparkle(9, 14, 1.5, '#e0f2fe') },
-      { shape: 'cone', top: '#cffafe', bottom: '#0891b2', rim: '#a5f3fc', glow: '#67e8f9', cork: ['#e0f2fe', '#0e7490'],
-        inLiquid: `<path d="M20 25V33M16.5 27L23.5 31M23.5 27L16.5 31" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity="0.9"/>`,
-        front: `<path d="M8 8V12M6 10H10M7 9L9 11M9 9L7 11" stroke="#e0f2fe" stroke-width="0.8" stroke-linecap="round"/>` + svgSparkle(31, 11, 1.6, '#cffafe') },
-      { shape: 'gourd', top: '#a16207', bottom: '#3f2a0b', rim: '#d6a76b', cork: ['#57534e', '#292524'], liquidOpacity: 0.95,
-        inLiquid: svgLeaf(17, 30, '#65a30d', '#365314') + svgBubbles([[24, 28, 1], [21, 33, 0.8]], '#fde68a'),
-        front: svgLeaf(26, 6, '#4d7c0f', '#1a2e05') }
-    ];
-
-    const BOTTLE_VARIANT_DEFS = [
-      { shape: 'wine', top: '#5eead4', bottom: '#0f766e', rim: '#99f6e4', label: (s) => svgLabel(s, '#fef3c7', '#92400e', svgLabelLines('#92400e')) },
-      { shape: 'round', top: '#c4b5fd', bottom: '#5b21b6', rim: '#ddd6fe', seal: '#b91c1c', label: (s) => svgLabel(s, '#f5f3ff', '#5b21b6', svgLabelLines('#5b21b6')) },
-      { shape: 'square', top: '#fcd34d', bottom: '#b45309', rim: '#fde68a', glass: '#451a03', glassOpacity: 0.35, label: (s) => svgLabel(s, '#fffbeb', '#78350f', svgLabelLines('#78350f')) },
-      { shape: 'jug', top: '#e0f2fe', bottom: '#7dd3fc', rim: '#bae6fd', cork: ['#78350f', '#451a03'], label: (s) => svgLabel(s, '#fef3c7', '#0369a1', svgLabelLines('#0369a1')) },
-      { shape: 'slim', top: '#fb7185', bottom: '#9f1239', rim: '#fecdd3', seal: '#facc15', label: (s) => svgLabel(s, '#fff1f2', '#9f1239', svgLabelLines('#9f1239')) },
-      { shape: 'gourd', top: '#6ee7b7', bottom: '#047857', rim: '#a7f3d0', cork: ['#57534e', '#292524'], label: (s) => svgLabel(s, '#ecfdf5', '#065f46', svgLabelLines('#065f46')) },
-      { shape: 'oval', top: '#818cf8', bottom: '#312e81', rim: '#c7d2fe', cork: ['#94a3b8', '#334155'], label: (s) => svgLabel(s, '#1e1b4b', '#a5b4fc', (cx, cy) => svgSparkle(cx, cy, 2.6, '#fde047')) },
-      { shape: 'stubby', top: '#fdba74', bottom: '#c2410c', rim: '#fed7aa', glass: '#431407', glassOpacity: 0.35, cork: ['#94a3b8', '#475569'], label: (s) => svgLabel(s, '#fff7ed', '#9a3412', svgLabelLines('#9a3412')) },
-      { shape: 'cone', top: '#fef9c3', bottom: '#eab308', rim: '#fef08a', label: (s) => svgLabel(s, '#ffffff', '#a16207', svgLabelLines('#a16207')) },
-      { shape: 'square', top: '#9ca3af', bottom: '#1f2937', rim: '#d1d5db', cork: ['#e5e7eb', '#6b7280'], label: (s) => svgLabel(s, '#e5e7eb', '#374151', svgLabelLines('#374151')) }
-    ];
-
-    function renderLiquidAndFoodIcon(iconKey, g, pct) {
-      const vessel = (shape, o) => makeVessel(shape, o, g, pct);
-      const shadow = (rx = 13, cy = 36) => `<ellipse cx="20" cy="${cy}" rx="${rx}" ry="2.2" fill="#090706" opacity="0.5"/>`;
-
-      if (iconKey && iconKey.startsWith('potion_var_')) {
-        const d = POTION_VARIANT_DEFS[parseInt(iconKey.slice(11), 10) - 1];
-        return d ? vessel(d.shape, d) : null;
-      }
-      if (iconKey && iconKey.startsWith('bottle_var_')) {
-        const d = BOTTLE_VARIANT_DEFS[parseInt(iconKey.slice(11), 10) - 1];
-        return d ? vessel(d.shape, d) : null;
-      }
-      if (iconKey && iconKey.startsWith('potion_color_')) {
-        const c = LIQUID_COLORS[iconKey.slice(13)];
-        return c ? vessel('round', { top: c.top, bottom: c.bottom, rim: c.rim, cork: ['#d97706', '#fde68a'],
-          inLiquid: svgBubbles([[17, 28, 1.5], [22.5, 26, 1]]) }) : null;
-      }
-      if (iconKey && iconKey.startsWith('bottle_color_')) {
-        const c = LIQUID_COLORS[iconKey.slice(13)];
-        return c ? vessel('wine', { top: c.top, bottom: c.bottom, rim: c.rim, cork: ['#b45309', '#78350f'],
-          label: (s) => svgLabel(s, '#fef3c7', '#92400e', svgLabelLines('#92400e')) }) : null;
-      }
-
-      switch (iconKey) {
-        case 'potion_mana':
-          return vessel('round', {
-            top: '#60a5fa', bottom: '#312e81', rim: '#a5b4fc', glow: '#6366f1', cork: ['#312e81', '#fbbf24'], seal: '#4338ca',
-            inLiquid: `<path d="M11 28C14 24 18 31 22 27C25 24 27 27 29 25" fill="none" stroke="#c7d2fe" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>`
-              + svgSparkle(15.5, 25, 1.5, '#ffffff') + svgSparkle(24, 31, 1.9, '#e0e7ff') + svgSparkle(21, 21.5, 1, '#ffffff'),
-            front: svgSparkle(31.5, 9, 2.8, '#c7d2fe') + svgSparkle(8, 12, 1.8, '#a5b4fc') + svgSparkle(33, 20, 1.2, '#e0e7ff')
-          });
-        case 'potion_speed':
-          return vessel('cone', {
-            top: '#fef08a', bottom: '#f59e0b', rim: '#fde68a', glow: '#facc15', cork: ['#a16207', '#fde68a'],
-            behind: '<path d="M2.5 18H8M1 23H7M2.5 28H7.5" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>',
-            label: () => `<circle cx="20" cy="28.5" r="4.4" fill="#1f2937" stroke="#fde047" stroke-width="0.9"/><polygon points="21.4,24.6 17.6,29.2 20,29.2 18.6,32.6 22.6,27.6 20.2,27.6" fill="#fde047"/>`,
-            front: `<path d="M17 6.5C13.5 4.5 10.5 5 8.5 7C11 7.3 13.5 8.2 17 9Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/><path d="M23 6.5C26.5 4.5 29.5 5 31.5 7C29 7.3 26.5 8.2 23 9Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>`
-          });
-        case 'potion_strength':
-          return vessel('square', {
-            top: '#fb923c', bottom: '#991b1b', rim: '#fdba74', glow: '#f97316', cork: ['#57534e', '#d6d3d1'],
-            inLiquid: svgBubbles([[14, 33, 1], [26, 33.5, 0.8]], '#fed7aa'),
-            label: () => `<rect x="12.5" y="18.5" width="15" height="12.5" rx="1.4" fill="#292524" stroke="#a8a29e" stroke-width="0.8"/>
-              <circle cx="13.9" cy="19.9" r="0.5" fill="#d6d3d1"/><circle cx="26.1" cy="19.9" r="0.5" fill="#d6d3d1"/><circle cx="13.9" cy="29.6" r="0.5" fill="#d6d3d1"/><circle cx="26.1" cy="29.6" r="0.5" fill="#d6d3d1"/>
-              <path d="M14.2 29.2H21.8C24 29.2 25 27.6 24.6 25.6L24.2 23.6C25 23.1 25.4 22 24.8 21.1C24.2 20.3 22.8 20.3 22 20.9C21.4 21.4 21.2 22.4 21.6 23L22 25.4C21 24.2 19.4 23.5 17.8 23.9C16.2 24.3 15.2 25.3 14.2 25.8Z" fill="#fb923c" stroke="#fed7aa" stroke-width="0.6" stroke-linejoin="round"/>
-              <path d="M16.4 26.6C17.6 25.8 19.2 25.8 20.4 26.6" fill="none" stroke="#9a3412" stroke-width="0.6" stroke-linecap="round"/>`
-          });
-
-        case 'bottle_water':
-          return vessel('oval', {
-            top: '#e0f2fe', bottom: '#38bdf8', rim: '#bae6fd', glass: '#0c4a6e', glassOpacity: 0.25, liquidOpacity: 0.85, cork: ['#a16207', '#78350f'],
-            inLiquid: svgBubbles([[15, 30, 1], [24, 27, 0.8], [20, 33, 0.7], [26, 32, 1.1]]),
-            label: (s) => svgLabel(s, '#f0f9ff', '#0369a1', (cx, cy) => svgDrop(cx, cy - 0.2, 0.95, '#0ea5e9'))
-          });
-        case 'bottle_beer':
-          return vessel('stubby', {
-            top: '#fcd34d', bottom: '#b45309', rim: '#d6a76b', glass: '#451a03', glassOpacity: 0.45, foam: '#fefce8', cork: ['#94a3b8', '#475569'],
-            inLiquid: svgBubbles([[17, 30, 0.6], [22, 27, 0.5], [19.5, 33, 0.6], [23, 32, 0.5]], '#fef9c3'),
-            label: (s) => svgLabel(s, '#b91c1c', '#fef3c7', (cx, cy) =>
-              `<path d="M${cx} ${cy + 2.6}V${cy - 2.6}" stroke="#fde68a" stroke-width="0.6"/>
-               <ellipse cx="${cx - 1}" cy="${cy - 1.4}" rx="0.9" ry="0.55" transform="rotate(-35 ${cx - 1} ${cy - 1.4})" fill="#fde68a"/>
-               <ellipse cx="${cx + 1}" cy="${cy - 0.4}" rx="0.9" ry="0.55" transform="rotate(35 ${cx + 1} ${cy - 0.4})" fill="#fde68a"/>
-               <ellipse cx="${cx - 1}" cy="${cy + 0.6}" rx="0.9" ry="0.55" transform="rotate(-35 ${cx - 1} ${cy + 0.6})" fill="#fde68a"/>
-               <ellipse cx="${cx + 1}" cy="${cy + 1.6}" rx="0.9" ry="0.55" transform="rotate(35 ${cx + 1} ${cy + 1.6})" fill="#fde68a"/>`)
-          });
-        case 'bottle_blood':
-          return vessel('wine', {
-            top: '#b91c1c', bottom: '#450a0a', rim: '#fca5a5', cork: ['#292524', '#7f1d1d'], seal: '#7f1d1d',
-            label: (s) => svgLabel(s, '#fef2f2', '#7f1d1d', (cx, cy) => svgDrop(cx, cy - 0.2, 0.9, '#b91c1c')),
-            front: `<path d="M23.6 10.5V14.2" stroke="#991b1b" stroke-width="1.1" stroke-linecap="round"/>${svgDrop(23.6, 15.6, 0.45, '#991b1b')}${svgDrop(29.5, 34, 0.55, '#b91c1c')}`
-          });
-        case 'bottle_sap':
-          return vessel('gourd', {
-            top: '#fde68a', bottom: '#a16207', rim: '#fcd34d', glass: '#422006', glassOpacity: 0.3, cork: ['#78350f', '#451a03'],
-            inLiquid: `<circle cx="16" cy="30" r="0.9" fill="#fef3c7" opacity="0.7"/><circle cx="24" cy="27" r="0.7" fill="#fef3c7" opacity="0.7"/>`,
-            label: (s) => svgLabel(s, '#ecfccb', '#3f6212', (cx, cy) => svgLeaf(cx, cy, '#4d7c0f', '#1a2e05')),
-            front: `<path d="M22.6 9C23.8 10.5 23.8 12 22.8 12.8" fill="none" stroke="#d97706" stroke-width="1.1" stroke-linecap="round"/>${svgDrop(22.6, 14.2, 0.42, '#d97706')}`
-          });
-        case 'bottle_acid':
-          return vessel('cone', {
-            top: '#d9f99d', bottom: '#16a34a', rim: '#bef264', glow: '#84cc16', cork: ['#3f3f46', '#a3e635'], seal: '#4d7c0f',
-            inLiquid: svgBubbles([[15, 31, 1.2], [23, 29, 1], [19, 34, 0.8], [26, 33.5, 0.9], [20, 26.5, 0.7]], '#f7fee7'),
-            label: () => `<polygon points="20,25.6 24.4,33 15.6,33" fill="#facc15" stroke="#1a2e05" stroke-width="0.8" stroke-linejoin="round"/><path d="M20 27.8V30.4" stroke="#1a2e05" stroke-width="1" stroke-linecap="round"/><circle cx="20" cy="31.8" r="0.55" fill="#1a2e05"/>`,
-            front: svgSmoke(18.5, 1.6, '#bef264') + svgSmoke(22, 2.4, '#d9f99d')
-          });
-        case 'bottle_wine_white':
-          return vessel('wine', {
-            top: '#fef9c3', bottom: '#eab308', rim: '#cbd5e1', glass: '#14532d', glassOpacity: 0.4, cork: ['#b45309', '#78350f'],
-            label: (s) => svgLabel(s, '#fef3c7', '#92400e', svgLabelLines('#92400e'))
-          });
-        case 'bottle_wine_rose':
-          return vessel('wine', {
-            top: '#fbcfe8', bottom: '#e11d48', rim: '#fecdd3', glassOpacity: 0.3, cork: ['#b45309', '#78350f'],
-            label: (s) => svgLabel(s, '#fff1f2', '#9f1239', svgLabelLines('#9f1239'))
-          });
-
-        case 'pearl':
-          return `
-            <defs>
-              <radialGradient id="${g}_p1" cx="36%" cy="32%" r="72%">
-                <stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#f1f5f9"/>
-                <stop offset="80%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/>
-              </radialGradient>
-              <radialGradient id="${g}_p2" cx="36%" cy="32%" r="72%">
-                <stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#fdf2f8"/>
-                <stop offset="100%" stop-color="#c4b5fd"/>
-              </radialGradient>
-            </defs>
-            ${shadow(12, 35.5)}
-            <circle cx="18" cy="21" r="11" fill="url(#${g}_p1)" stroke="#e2e8f0" stroke-width="0.8"/>
-            <path d="M8.6 24.5C10.5 29.5 16 32.5 21.5 31.6" fill="none" stroke="#c4b5fd" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
-            <path d="M25 13.5C27.2 15.5 28.3 18 28.4 20.5" fill="none" stroke="#fbcfe8" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
-            <ellipse cx="14" cy="16" rx="3.4" ry="2.2" transform="rotate(-32 14 16)" fill="#ffffff" opacity="0.95"/>
-            <circle cx="29.5" cy="30" r="4.6" fill="url(#${g}_p2)" stroke="#f5f3ff" stroke-width="0.6"/>
-            <circle cx="28.1" cy="28.6" r="1.2" fill="#ffffff" opacity="0.95"/>
-            ${svgSparkle(32.5, 10, 2.6, '#ffffff', 0.9)}`;
-        case 'seafood_octopus':
-          return `
-            <defs>
-              <radialGradient id="${g}_o" cx="38%" cy="30%" r="75%">
-                <stop offset="0%" stop-color="#fb7185"/><stop offset="60%" stop-color="#be123c"/><stop offset="100%" stop-color="#881337"/>
-              </radialGradient>
-            </defs>
-            ${shadow(15, 36.5)}
-            <g fill="none" stroke-linecap="round">
-              <path d="M13 21C10 25 6 26 5 30C4.5 33 7.2 34 8.6 31.8" stroke="#9f1239" stroke-width="3.4"/>
-              <path d="M15.5 22.5C14 27.5 11 30.5 12 34.5C12.8 36.6 15.6 36.2 15.1 33.8" stroke="#be123c" stroke-width="3.4"/>
-              <path d="M18.6 23C18.4 28.5 17.4 32.5 19.4 36" stroke="#9f1239" stroke-width="3.4"/>
-              <path d="M21.6 23C22 28.5 23.4 32 21.6 36" stroke="#be123c" stroke-width="3.4"/>
-              <path d="M24.5 22.5C26 27.5 29 30.5 28 34.5C27.2 36.6 24.4 36.2 24.9 33.8" stroke="#9f1239" stroke-width="3.4"/>
-              <path d="M27 21C30 25 34 26 35 30C35.5 33 32.8 34 31.4 31.8" stroke="#be123c" stroke-width="3.4"/>
-              <g stroke="#fecdd3" stroke-width="1.2" stroke-dasharray="0.1 2.6" opacity="0.9">
-                <path d="M13 22.5C10.5 25.8 7 27 6.2 30.2"/>
-                <path d="M15.2 24C14 28.5 11.8 31 12.8 34.4"/>
-                <path d="M18.8 24.5C18.7 29 18 32.5 19.6 35.4"/>
-                <path d="M21.6 24.5C21.9 29 23 32 21.8 35.2"/>
-                <path d="M24.8 24C26 28.5 28.2 31 27.2 34.4"/>
-                <path d="M27 22.5C29.5 25.8 33 27 33.8 30.2"/>
-              </g>
-            </g>
-            <path d="M20 3.5C27 3.5 31 8.5 31 14.5C31 18.5 29 21.5 26.5 23H13.5C11 21.5 9 18.5 9 14.5C9 8.5 13 3.5 20 3.5Z" fill="url(#${g}_o)" stroke="#fda4af" stroke-width="1.1"/>
-            <ellipse cx="16" cy="8.6" rx="3.2" ry="1.8" transform="rotate(-25 16 8.6)" fill="#ffffff" opacity="0.3"/>
-            <circle cx="24.5" cy="10" r="0.9" fill="#881337"/><circle cx="26.5" cy="13" r="0.7" fill="#881337"/><circle cx="13" cy="13" r="0.7" fill="#881337"/>
-            <ellipse cx="16" cy="17.5" rx="2.3" ry="2" fill="#fef3c7" stroke="#881337" stroke-width="0.6"/>
-            <ellipse cx="24" cy="17.5" rx="2.3" ry="2" fill="#fef3c7" stroke="#881337" stroke-width="0.6"/>
-            <rect x="14.8" y="17" width="2.4" height="1" rx="0.5" fill="#1c1917"/>
-            <rect x="22.8" y="17" width="2.4" height="1" rx="0.5" fill="#1c1917"/>`;
-        case 'seafood_shell':
-          return `
-            <defs>
-              <linearGradient id="${g}_s" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fed7aa"/><stop offset="60%" stop-color="#fb923c"/><stop offset="100%" stop-color="#c2410c"/>
-              </linearGradient>
-            </defs>
-            ${shadow(13, 35.5)}
-            <path d="M15.5 30L12.5 34.5H27.5L24.5 30Z" fill="#ea580c" stroke="#fdba74" stroke-width="1"/>
-            <path d="M20 31.5L7 18C6 10.8 12.2 5.5 20 5.5C27.8 5.5 34 10.8 33 18Z" fill="url(#${g}_s)" stroke="#ffedd5" stroke-width="1.2" stroke-linejoin="round"/>
-            <path d="M20 31.5L8.6 14.2M20 31.5L11.2 9.8M20 31.5L15.2 7M20 31.5V6M20 31.5L24.8 7M20 31.5L28.8 9.8M20 31.5L31.4 14.2" stroke="#9a3412" stroke-width="1" opacity="0.7"/>
-            <path d="M20 31.5L9.8 12M20 31.5L13.2 8.2M20 31.5L17.6 6.2M20 31.5L22.4 6.2M20 31.5L26.8 8.2M20 31.5L30.2 12" stroke="#fff7ed" stroke-width="0.6" opacity="0.55"/>
-            <path d="M7.2 18.2C8.5 19.6 9.6 19.6 10.2 18.4M33 18.2C31.5 19.6 30.4 19.6 29.8 18.4" fill="none" stroke="#ffedd5" stroke-width="0.8"/>`;
-        case 'seafood_clams': {
-          const clam = (tx, ty, light, mid, dark) => `
-            <g transform="translate(${tx} ${ty})">
-              <path d="M1 13C1 6 5.5 1.5 11 1.5C16.5 1.5 21 6 21 13C21 15 19.5 16 17 16H5C2.5 16 1 15 1 13Z" fill="${mid}" stroke="${dark}" stroke-width="1.1"/>
-              <path d="M3.5 12.5C3.5 7.5 7 4 11 4C15 4 18.5 7.5 18.5 12.5" fill="none" stroke="${light}" stroke-width="0.9" opacity="0.8"/>
-              <path d="M6 12.6C6 9.3 8.3 6.8 11 6.8C13.7 6.8 16 9.3 16 12.6" fill="none" stroke="${dark}" stroke-width="0.8" opacity="0.6"/>
-              <path d="M8.4 12.7C8.4 10.9 9.6 9.6 11 9.6C12.4 9.6 13.6 10.9 13.6 12.7" fill="none" stroke="${light}" stroke-width="0.7" opacity="0.7"/>
-              <path d="M2.5 15.2H19.5" stroke="${dark}" stroke-width="1"/>
-              <ellipse cx="11" cy="2.8" rx="2.2" ry="1.2" fill="${dark}" opacity="0.6"/>
-            </g>`;
-          return `${shadow(15, 35.5)}
-            ${clam(2, 9, '#fef3c7', '#d6b48a', '#78502a')}
-            ${clam(15, 16, '#fffbeb', '#e7cba4', '#8a5a2b')}`;
-        }
-        case 'seafood_mussels': {
-          const mussel = (tx, ty, rot) => `
-            <g transform="translate(${tx} ${ty}) rotate(${rot}) scale(0.92)">
-              <path d="M-0.6 -1.5L-2.6 1.6M0.2 -1.4L0.4 2M0.8 -1.6L2.6 1.2" stroke="#a16207" stroke-width="0.6" stroke-linecap="round"/>
-              <path d="M0 0C-4.4 -2.2 -8 -8.5 -6.4 -14C-5.4 -17.6 -1.2 -19.2 2 -17.6C4.8 -16 5 -10.6 3.4 -5.8C2.4 -2.8 1.3 -0.6 0 0Z" fill="url(#${g}_m)" stroke="#818cf8" stroke-width="0.9"/>
-              <path d="M0 -1.2C2.6 -5 3.6 -11 1.8 -17.2" fill="none" stroke="#a5b4fc" stroke-width="0.8" opacity="0.8"/>
-              <path d="M-1 -3C-4 -5.5 -5.6 -10 -4.6 -13.8M-0.6 -5.4C-2.8 -7.6 -3.6 -11 -2.8 -14.4" fill="none" stroke="#6366f1" stroke-width="0.6" opacity="0.6"/>
-              <path d="M-4.6 -11.5C-4.4 -14.5 -2.6 -16.4 -0.4 -16.6" fill="none" stroke="#e0e7ff" stroke-width="0.9" stroke-linecap="round" opacity="0.6"/>
-            </g>`;
-          return `
-            <defs>
-              <linearGradient id="${g}_m" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#4338ca"/><stop offset="55%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#020617"/>
-              </linearGradient>
-            </defs>
-            ${shadow(14, 36)}
-            ${mussel(14, 34, -26)}
-            ${mussel(27, 34, 30)}
-            ${mussel(20.5, 35, 2)}`;
-        }
-        case 'seafood_clams_cooked':
-        case 'seafood_mussels_cooked':
-        case 'seafood_cooked': {
-          const bowl = `
-            <path d="M4.5 21H35.5C34.5 30 28.5 34.5 20 34.5C11.5 34.5 5.5 30 4.5 21Z" fill="#7c2d12" stroke="#fbbf24" stroke-width="1.3"/>
-            <path d="M8 27C12 30.5 28 30.5 32 27" fill="none" stroke="#fbbf24" stroke-width="0.7" opacity="0.5"/>
-            <ellipse cx="20" cy="21" rx="15.5" ry="3.4" fill="#ca8a04" stroke="#fde68a" stroke-width="0.8"/>`;
-          const steam = `<path d="M13 9C12 7 14 5.5 13 3.5M20 8C19 6 21 4.5 20 2.5M27 9C26 7 28 5.5 27 3.5" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>`;
-          const openClam = (x, y, rot) => `
-            <g transform="translate(${x} ${y}) rotate(${rot})">
-              <path d="M-5 0C-5 -3.5 -2.8 -5.5 0 -5.5C2.8 -5.5 5 -3.5 5 0Z" fill="#e7cba4" stroke="#8a5a2b" stroke-width="0.8"/>
-              <path d="M-5 0C-5 2.2 -2.8 3.6 0 3.6C2.8 3.6 5 2.2 5 0Z" fill="#f5e6cc" stroke="#8a5a2b" stroke-width="0.8"/>
-              <ellipse cx="0" cy="0.6" rx="2.8" ry="1.6" fill="#fdba74" stroke="#c2410c" stroke-width="0.5"/>
-            </g>`;
-          const openMussel = (x, y, rot) => `
-            <g transform="translate(${x} ${y}) rotate(${rot})">
-              <path d="M-6.5 0C-5.5 -3.6 2 -4.4 6.5 -1C4 1 -3.5 1.2 -6.5 0Z" fill="#1e1b4b" stroke="#818cf8" stroke-width="0.8"/>
-              <path d="M-6.5 0C-4 3.8 4 3.2 6.5 -1C2.5 0.6 -3.5 0.8 -6.5 0Z" fill="#312e81" stroke="#818cf8" stroke-width="0.7"/>
-              <ellipse cx="0" cy="-0.6" rx="3.6" ry="1.5" transform="rotate(-6)" fill="#fb923c" stroke="#c2410c" stroke-width="0.5"/>
-            </g>`;
-          const parsley = `<circle cx="11" cy="20.5" r="0.9" fill="#22c55e"/><circle cx="29.5" cy="21.5" r="0.8" fill="#16a34a"/><circle cx="20.5" cy="22.6" r="0.8" fill="#22c55e"/>`;
-          if (iconKey === 'seafood_clams_cooked') {
-            return `${shadow(15, 36.5)}${steam}${bowl}${openClam(11.5, 18.5, -12)}${openClam(20, 16.5, 4)}${openClam(28.5, 18.5, 14)}${parsley}`;
-          }
-          if (iconKey === 'seafood_mussels_cooked') {
-            return `${shadow(15, 36.5)}${steam}${bowl}${openMussel(12, 19, -18)}${openMussel(20.5, 16, 8)}${openMussel(28.5, 19.5, 22)}${parsley}`;
-          }
-          return `${shadow(15, 36.5)}${steam}${bowl}
-            ${openMussel(11.5, 19, -16)}
-            ${openClam(27.5, 18.5, 12)}
-            <path d="M16 16.5C16.5 12.5 21 11.5 23.4 13.6C25 15 24.2 17.6 22.2 18" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
-            <path d="M16 16.5C16.5 12.5 21 11.5 23.4 13.6C25 15 24.2 17.6 22.2 18" fill="none" stroke="#fed7aa" stroke-width="0.6" stroke-dasharray="1.2 1.2"/>
-            <path d="M22.2 18L20.6 19.6M22.2 18L23.4 20" stroke="#ea580c" stroke-width="0.9" stroke-linecap="round"/>
-            <path d="M18.5 22.4C18 19.6 20.5 18.6 21.8 20" fill="none" stroke="#be123c" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M31 22.5L34.5 17.5L35.6 21.8Z" fill="#fde047" stroke="#ca8a04" stroke-width="0.7"/>
-            ${parsley}`;
-        }
-
-        case 'dried_meat':
-          return `
-            <defs>
-              <linearGradient id="${g}_dm" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#9a3412"/><stop offset="55%" stop-color="#6b1d0e"/><stop offset="100%" stop-color="#3b0a05"/>
-              </linearGradient>
-            </defs>
-            ${shadow(14, 36.5)}
-            <path d="M6 13.5C10 10.5 18 9.6 26 8C29 7.5 32.2 8.4 33.6 10.4C32.2 12.6 28 13.6 24 14.6C17 16.2 11 17.6 7.5 18.2C5.4 17.6 4.9 15 6 13.5Z" fill="url(#${g}_dm)" stroke="#c2410c" stroke-width="0.9"/>
-            <path d="M5 21.8C11 19.3 20 18.3 29 17.3C32 17.1 34.6 18.3 35 20.4C33 22.4 28 23 23 23.8C16 25 10 26.4 6.5 26.7C4.7 25.9 4.2 23.3 5 21.8Z" fill="url(#${g}_dm)" stroke="#c2410c" stroke-width="0.9"/>
-            <path d="M7 29.8C13 27.8 21 27.3 28 26.4C31 26.1 33 26.9 33.6 28.9C31.6 30.9 27 31.4 22 31.9C16 32.5 11 33.5 8 33.7C6 33.1 5.8 30.9 7 29.8Z" fill="url(#${g}_dm)" stroke="#c2410c" stroke-width="0.9"/>
-            <path d="M9 14.5C15 12.6 22 11.6 29.5 10.2M8.5 23.2C15 21.6 23 20.6 31.5 19.8M10 30.8C16 29.6 23 29 30.5 28.2" fill="none" stroke="#fdba74" stroke-width="0.7" stroke-linecap="round" opacity="0.55"/>
-            <path d="M12 16.2C16 15.2 19 14.6 22 14.2M11 25C15 24.2 19 23.6 23 23.2" fill="none" stroke="#2a0703" stroke-width="0.8" stroke-linecap="round" opacity="0.7"/>
-            <circle cx="14" cy="12.6" r="0.45" fill="#fff7ed" opacity="0.8"/><circle cx="25" cy="21" r="0.45" fill="#fff7ed" opacity="0.8"/><circle cx="18" cy="30" r="0.45" fill="#fff7ed" opacity="0.8"/><circle cx="28" cy="11" r="0.4" fill="#fff7ed" opacity="0.8"/>
-            <path d="M18.2 8.8C17.4 16 17.6 25 18.6 34.2" fill="none" stroke="#a16207" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M18.2 8.8C17.4 16 17.6 25 18.6 34.2" fill="none" stroke="#e7c98f" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1.6 1"/>
-            <path d="M18.4 21.5C15.8 19.8 14.4 17.8 15 16.6M18.6 21.5C21 20.2 22.2 18.2 21.4 17" fill="none" stroke="#e7c98f" stroke-width="1.1" stroke-linecap="round"/>`;
-        case 'dried_fish': {
-          const fish = (x, y, sc, body, belly, stroke) => `
-            <g transform="translate(${x} ${y}) scale(${sc})">
-              <path d="M0 0L-3.6 -3.6L0 -2L3.6 -3.6Z" fill="${body}" stroke="${stroke}" stroke-width="0.8" stroke-linejoin="round"/>
-              <path d="M0 -1.2C4 0.5 5.8 6.5 5.4 13C5 17.5 3 21 0 22.5C-3 21 -5 17.5 -5.4 13C-5.8 6.5 -4 0.5 0 -1.2Z" fill="${body}" stroke="${stroke}" stroke-width="0.9"/>
-              <path d="M0 1.5C2 3.5 2.6 8 2.4 13C2.2 16 1.4 18.4 0 19.6C-1.4 18.4 -2.2 16 -2.4 13C-2.6 8 -2 3.5 0 1.5Z" fill="${belly}" opacity="0.85"/>
-              <path d="M-3.4 7H3.4M-4 10H4M-4.2 13H4.2M-3.8 16H3.8" stroke="${stroke}" stroke-width="0.6" opacity="0.65"/>
-              <path d="M0 2V19" stroke="${stroke}" stroke-width="0.7" opacity="0.7"/>
-              <circle cx="-1.8" cy="19.4" r="0.9" fill="#1c1917"/>
-              <path d="M-1.2 22L0 21L1.2 22" fill="none" stroke="${stroke}" stroke-width="0.7"/>
-            </g>`;
-          return `${shadow(13, 37)}
-            <path d="M4 7.5H36" stroke="#78350f" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M4 7.5H36" stroke="#b45309" stroke-width="0.8" stroke-linecap="round" opacity="0.7"/>
-            <path d="M13 8V11.2M27 8V10" stroke="#d6b37a" stroke-width="1" stroke-linecap="round"/>
-            ${fish(13, 14.5, 0.95, '#b8a07a', '#e7d9bc', '#6b5636')}
-            ${fish(27, 13, 1.05, '#a8916c', '#ddd0b3', '#5c4a2e')}`;
-        }
-        case 'dried_mushrooms': {
-          const bez = (t) => {
-            const u = 1 - t;
-            return [u * u * u * 4 + 3 * u * u * t * 10 + 3 * u * t * t * 30 + t * t * t * 36,
-              u * u * u * 8 + 3 * u * u * t * 24 + 3 * u * t * t * 24 + t * t * t * 8];
-          };
-          const slice = (t, i) => {
-            const [x, y] = bez(t);
-            const rot = (t - 0.5) * -70;
-            const cap = ['#a16207', '#92400e', '#b45309'][i % 3];
-            return `<g transform="translate(${x.toFixed(2)} ${(y + 3).toFixed(2)}) rotate(${rot.toFixed(1)})">
-              <path d="M-4 0C-4 -3.4 -2 -5 0 -5C2 -5 4 -3.4 4 0C2.8 0.6 1.6 0.3 1.3 0.6V4.4C1.3 5 -1.3 5 -1.3 4.4V0.6C-1.6 0.3 -2.8 0.6 -4 0Z" fill="#e7c98f" stroke="${cap}" stroke-width="1"/>
-              <path d="M-3.6 -0.4C-3.4 -3 -1.8 -4.5 0 -4.5C1.8 -4.5 3.4 -3 3.6 -0.4" fill="none" stroke="${cap}" stroke-width="1.6"/>
-              <path d="M-0.4 1V4" stroke="#c8a36a" stroke-width="0.5"/>
-            </g>`;
-          };
-          return `${shadow(14, 37)}
-            <path d="M4 8C10 24 30 24 36 8" fill="none" stroke="#c8a36a" stroke-width="1.1"/>
-            <circle cx="4" cy="8" r="1.2" fill="#c8a36a"/><circle cx="36" cy="8" r="1.2" fill="#c8a36a"/>
-            ${[0.12, 0.3, 0.5, 0.7, 0.88].map((t, i) => slice(t, i)).join('')}
-            <g transform="translate(13 32) rotate(-15)"><path d="M-3.4 0C-3.4 -2.8 -1.7 -4.2 0 -4.2C1.7 -4.2 3.4 -2.8 3.4 0C2.4 0.5 1.4 0.2 1.1 0.5V3.6C1.1 4.1 -1.1 4.1 -1.1 3.6V0.5C-1.4 0.2 -2.4 0.5 -3.4 0Z" fill="#e7c98f" stroke="#92400e" stroke-width="0.9"/></g>
-            <g transform="translate(26 33) rotate(20)"><path d="M-3 0C-3 -2.4 -1.5 -3.7 0 -3.7C1.5 -3.7 3 -2.4 3 0C2.1 0.4 1.2 0.2 1 0.4V3.1C1 3.5 -1 3.5 -1 3.1V0.4C-1.2 0.2 -2.1 0.4 -3 0Z" fill="#e7c98f" stroke="#a16207" stroke-width="0.9"/></g>`;
-        }
-        case 'dried_fruit':
-          return `${shadow(15, 36)}
-            <path d="M5 31C9 26.5 31 26.5 35 31C31 34.5 9 34.5 5 31Z" fill="#a16207" stroke="#fde68a" stroke-width="0.9" opacity="0.9"/>
-            <g>
-              <circle cx="13" cy="17" r="6" fill="#f5d08a" stroke="#b45309" stroke-width="1"/>
-              <circle cx="13" cy="17" r="4.4" fill="none" stroke="#fbe7b5" stroke-width="0.8" opacity="0.8"/>
-              <circle cx="13" cy="17" r="1.8" fill="#7c2d12" opacity="0.85"/>
-              <path d="M13 13.4V15.2M13 18.8V20.6M9.4 17H11.2M14.8 17H16.6" stroke="#d6a45a" stroke-width="0.6"/>
-            </g>
-            <g>
-              <circle cx="26.5" cy="14.5" r="5.2" fill="#f2c77c" stroke="#a16207" stroke-width="1"/>
-              <circle cx="26.5" cy="14.5" r="1.6" fill="#7c2d12" opacity="0.85"/>
-              <circle cx="26.5" cy="14.5" r="3.6" fill="none" stroke="#fbe7b5" stroke-width="0.7" opacity="0.8"/>
-            </g>
-            <path d="M23 27C22 22.5 25 20 28.5 20.5C32 21 33.5 24.5 32 27.5C30 29.6 24.6 29.4 23 27Z" fill="#f97316" stroke="#c2410c" stroke-width="0.9"/>
-            <path d="M25 24.5C26.5 23.5 28.5 23.6 30 24.6M25.4 26.6C27 25.9 28.8 26 30.2 26.8" fill="none" stroke="#c2410c" stroke-width="0.6" opacity="0.8"/>
-            <path d="M8 27.5C7.4 24 10 22 13 22.4C16.2 22.8 17.6 25.6 16.4 28C14.8 30 9.4 30 8 27.5Z" fill="#3b0764" stroke="#7e22ce" stroke-width="0.9"/>
-            <path d="M10 25C11.6 24.2 13.4 24.4 14.6 25.4" fill="none" stroke="#a855f7" stroke-width="0.6" opacity="0.8"/>
-            <ellipse cx="19.5" cy="28.5" rx="1.6" ry="1.2" fill="#581c87" stroke="#7e22ce" stroke-width="0.5"/>
-            <ellipse cx="21" cy="25.8" rx="1.5" ry="1.1" fill="#78350f" stroke="#a16207" stroke-width="0.5"/>
-            <ellipse cx="18" cy="24.6" rx="1.4" ry="1.05" fill="#581c87" stroke="#7e22ce" stroke-width="0.5"/>
-            <ellipse cx="34" cy="30.5" rx="1.4" ry="1.05" fill="#78350f" stroke="#a16207" stroke-width="0.5"/>`;
-        default:
-          return null;
-      }
     }
 
     let svgGradSeed = 0;
@@ -5257,7 +4609,7 @@
           <path d="M14 22.5L15.5 27" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>`
       };
 
-      const inner = renderLiquidAndFoodIcon(iconKey, g, pct) || extraIllustrations[iconKey] || illustrations[iconKey] || illustrations.bag;
+      const inner = extraIllustrations[iconKey] || illustrations[iconKey] || illustrations.bag;
       return `<svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">${inner}</svg>`;
     }
 
@@ -5842,7 +5194,7 @@
       const icon = item?.icon || meta?.icon || '';
       const n = normalizeText(item?.name || '');
       return (
-        isPotionIconKey(icon) ||
+        ['potion', 'potion_red', 'potion_blue', 'potion_green', 'potion_purple'].includes(icon) ||
         matchesKeywordFuzzy(n, ['lektvar', 'elixir', 'odvar', 'ranhojic'])
       );
     }
@@ -6642,23 +5994,7 @@
       showToast('Všechna data byla vymazána do prázdného stavu.', 'info');
     }
 
-    // One-time upgrade of items saved before these icons existed; later manual icon choices are kept.
-    function migrateItemIconsIfNeeded() {
-      if (state.iconMigrationV >= 2) return;
-      (state.inventory || []).forEach(item => {
-        if (!item || !item.name || NEW_AUTO_ICON_KEYS.has(item.icon)) return;
-        const auto = detectItemMeta(item.name, 'auto', item.icon);
-        if (NEW_AUTO_ICON_KEYS.has(auto.icon) || (auto.icon === 'dried_meat' && item.icon !== 'dried_meat')) {
-          item.icon = auto.icon;
-          if (auto.isFillable && typeof item.fill !== 'number') item.fill = 100;
-        }
-      });
-      state.iconMigrationV = 2;
-      saveState();
-    }
-
     function renderAll() {
-      migrateItemIconsIfNeeded();
       populateIconSelects();
       bindCharacterInputs();
       renderAttributes();
