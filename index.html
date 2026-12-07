@@ -763,7 +763,7 @@
           <p id="inv-drag-hint" class="text-[10px] text-inkMuted">Klepnutím na kartičku upravíte položku. Podržením prstu (nebo myší) ji přesunete na jiné místo.</p>
         </div>
 
-        <div id="inventory-list" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1 sm:gap-1.5 md:gap-2"></div>
+        <div id="inventory-list" class="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-1 sm:gap-1.5 md:gap-2"></div>
       </div>
 
     </section>
@@ -6078,7 +6078,7 @@
         return;
       }
 
-      list.className = 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1 sm:gap-1.5 md:gap-2';
+      list.className = 'grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-1 sm:gap-1.5 md:gap-2';
       list.innerHTML = filteredEntries.map(({ item, idx, meta }) => {
         const isPotion = isPotionItem(item, meta);
         const showFill = meta.isFillable && !isPotion;
