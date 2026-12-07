@@ -652,26 +652,6 @@
     <!-- ========================================================= -->
     <section id="tab-inventory" class="tab-panel print-panel hidden space-y-2.5">
 
-      <div class="bg-leather border border-borderWarm rounded-xl px-3 py-1.5 shadow-sm print-break-avoid">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-serif text-xs font-bold text-gold uppercase tracking-wide">Měšec</h2>
-          <div class="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
-            <div class="flex items-center gap-1 bg-parchmentDark border border-yellow-600/40 rounded-lg px-1.5 py-0.5">
-              <span class="text-yellow-400 font-serif font-bold text-[10px]">ZL</span>
-              <input type="text" data-char="gold" placeholder="—" aria-label="Zlaté mince" class="w-full sm:w-14 px-1 py-0.5 rounded bg-obsidian border border-borderWarm/80 focus:border-yellow-400 focus:outline-none text-xs font-bold text-center text-yellow-200" />
-            </div>
-            <div class="flex items-center gap-1 bg-parchmentDark border border-slate-400/40 rounded-lg px-1.5 py-0.5">
-              <span class="text-slate-200 font-serif font-bold text-[10px]">ST</span>
-              <input type="text" data-char="silver" placeholder="—" aria-label="Stříbrné mince" class="w-full sm:w-14 px-1 py-0.5 rounded bg-obsidian border border-borderWarm/80 focus:border-slate-300 focus:outline-none text-xs font-bold text-center text-slate-100" />
-            </div>
-            <div class="flex items-center gap-1 bg-parchmentDark border border-amber-700/50 rounded-lg px-1.5 py-0.5">
-              <span class="text-amber-400 font-serif font-bold text-[10px]">MD</span>
-              <input type="text" data-char="copper" placeholder="—" aria-label="Měděné mince" class="w-full sm:w-14 px-1 py-0.5 rounded bg-obsidian border border-borderWarm/80 focus:border-amber-500 focus:outline-none text-xs font-bold text-center text-amber-200" />
-            </div>
-          </div>
-        </div>
-      </div>
-
       <div class="bg-leather border border-borderWarm rounded-xl p-2.5 sm:p-4 shadow-md">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-borderWarm/60">
           <div class="flex items-center gap-2">
@@ -738,6 +718,24 @@
               </button>
             </div>
           </form>
+        </div>
+
+        <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-borderWarm bg-parchmentDark px-2.5 py-1.5 print-break-avoid">
+          <h2 class="font-serif text-xs font-bold text-gold uppercase tracking-wide">Měšec</h2>
+          <div class="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
+            <div class="flex items-center gap-1 bg-obsidian border border-yellow-600/40 rounded-lg px-1.5 py-0.5">
+              <span class="text-yellow-400 font-serif font-bold text-[10px]">ZL</span>
+              <input type="text" data-char="gold" placeholder="—" aria-label="Zlaté mince" class="w-full sm:w-14 px-1 py-0.5 rounded bg-leather border border-borderWarm/80 focus:border-yellow-400 focus:outline-none text-xs font-bold text-center text-yellow-200" />
+            </div>
+            <div class="flex items-center gap-1 bg-obsidian border border-slate-400/40 rounded-lg px-1.5 py-0.5">
+              <span class="text-slate-200 font-serif font-bold text-[10px]">ST</span>
+              <input type="text" data-char="silver" placeholder="—" aria-label="Stříbrné mince" class="w-full sm:w-14 px-1 py-0.5 rounded bg-leather border border-borderWarm/80 focus:border-slate-300 focus:outline-none text-xs font-bold text-center text-slate-100" />
+            </div>
+            <div class="flex items-center gap-1 bg-obsidian border border-amber-700/50 rounded-lg px-1.5 py-0.5">
+              <span class="text-amber-400 font-serif font-bold text-[10px]">MD</span>
+              <input type="text" data-char="copper" placeholder="—" aria-label="Měděné mince" class="w-full sm:w-14 px-1 py-0.5 rounded bg-leather border border-borderWarm/80 focus:border-amber-500 focus:outline-none text-xs font-bold text-center text-amber-200" />
+            </div>
+          </div>
         </div>
 
         <div class="no-print space-y-2 mb-2.5">
