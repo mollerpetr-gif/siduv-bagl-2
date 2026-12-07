@@ -1366,6 +1366,9 @@
       { value: 'blanket', label: 'Deka' },
       { value: 'spider_ichor', label: 'Pavoučí ichor / šťáva' },
       { value: 'dried_meat', label: 'Sušené maso' },
+      { value: 'dried_fish', label: 'Sušená ryba' },
+      { value: 'dried_mushroom', label: 'Sušené houby' },
+      { value: 'dried_fruit', label: 'Sušené ovoce' },
       { value: 'money_pouch', label: 'Váček s penězi' },
       { value: 'treasure', label: 'Poklad' },
       { value: 'travel_clothes', label: 'Cestovní šaty' },
@@ -1493,7 +1496,31 @@
       { value: 'pants', label: 'Kalhoty' },
       { value: 'boots', label: 'Boty' },
       { value: 'cloak', label: 'Plášť' },
-      { value: 'wine', label: 'Víno / Láhev' },
+      { value: 'wine', label: 'Víno' },
+      { value: 'bottle_water', label: 'Lahev – voda' },
+      { value: 'bottle_beer', label: 'Lahev – pivo' },
+      { value: 'bottle_blood', label: 'Lahev – krev' },
+      { value: 'bottle_sap', label: 'Lahev – míza' },
+      { value: 'bottle_acid', label: 'Lahev – kyselina' },
+      { value: 'bottle_red', label: 'Lahev – červená' },
+      { value: 'bottle_blue', label: 'Lahev – modrá' },
+      { value: 'bottle_green', label: 'Lahev – zelená' },
+      { value: 'bottle_yellow', label: 'Lahev – žlutá' },
+      { value: 'bottle_black', label: 'Lahev – černá' },
+      { value: 'bottle_white', label: 'Lahev – bílá' },
+      { value: 'bottle_purple', label: 'Lahev – fialová' },
+      { value: 'bottle_orange', label: 'Lahev – oranžová' },
+      { value: 'bottle_brown', label: 'Lahev – hnědá' },
+      { value: 'bottle_var_1', label: 'Lahev – varianta 1' },
+      { value: 'bottle_var_2', label: 'Lahev – varianta 2' },
+      { value: 'bottle_var_3', label: 'Lahev – varianta 3' },
+      { value: 'bottle_var_4', label: 'Lahev – varianta 4' },
+      { value: 'bottle_var_5', label: 'Lahev – varianta 5' },
+      { value: 'bottle_var_6', label: 'Lahev – varianta 6' },
+      { value: 'bottle_var_7', label: 'Lahev – varianta 7' },
+      { value: 'bottle_var_8', label: 'Lahev – varianta 8' },
+      { value: 'bottle_var_9', label: 'Lahev – varianta 9' },
+      { value: 'bottle_var_10', label: 'Lahev – varianta 10' },
       { value: 'lantern', label: 'Lucerna / Olej' },
       { value: 'book', label: 'Kniha / Svitek' },
       { value: 'bag', label: 'Měšec – základní' }
@@ -1860,7 +1887,7 @@
       { keywords: ['past'], weight: 2.8, label: 'past' },
       { keywords: ['pristroj'], weight: 1.8, label: 'přístroj' },
       { keywords: ['kominova trubka', 'kovova trubicka'], weight: 1.2, label: 'trubka' },
-      { keywords: ['sklenena banka', 'prazdna ampule', 'prazdna lahvicka', 'prazdna lahev', 'lahev s moci'], weight: 0.25, label: 'skleněná nádoba' },
+      { keywords: ['sklenena banka', 'prazdna ampule', 'prazdna lahvicka', 'prazdna lahev', 'lahev s moci', 'ampule', 'lahvicka'], weight: 0.25, label: 'skleněná nádoba' },
       { keywords: ['lepidlo'], weight: 0.3, label: 'lepidlo' },
       { keywords: ['gumovy micek'], weight: 0.1, label: 'gumový míček' },
       { keywords: ['doutnik', 'dymka', 'cigareta'], weight: 0.08, label: 'kuřivo' },
@@ -2015,6 +2042,19 @@
       if (words.includes('med') && !words.some(w => w.startsWith('medved') || w.startsWith('medunk'))) {
         return { weight: 0.9, reason: 'med' };
       }
+      const dried = driedFoodKind(clean);
+      if (dried === 'fish') return { weight: 0.3, reason: 'sušená ryba' };
+      if (dried === 'mushroom') return { weight: 0.12, reason: 'sušené houby' };
+      if (dried === 'fruit') return { weight: 0.2, reason: 'sušené ovoce' };
+      if (dried === 'meat') return { weight: 0.35, reason: 'sušené maso' };
+      const bottleIcon = resolveBottleIcon(clean);
+      if (bottleIcon === 'wine') return { weight: 0.7, reason: 'víno' };
+      if (bottleIcon === 'bottle_beer') return { weight: 0.5, reason: 'pivo' };
+      if (bottleIcon === 'bottle_water') return { weight: 0.6, reason: 'lahev vody' };
+      if (bottleIcon === 'bottle_blood') return { weight: 0.5, reason: 'lahev krve' };
+      if (bottleIcon === 'bottle_sap') return { weight: 0.4, reason: 'míza' };
+      if (bottleIcon === 'bottle_acid') return { weight: 0.4, reason: 'kyselina' };
+      if (bottleIcon) return { weight: 0.5, reason: 'lahev' };
       for (const entry of ITEM_WEIGHT_DICTIONARY) {
         if (entryMatchesName(clean, entry)) {
           return { weight: entry.weight, reason: entry.label };
@@ -2464,6 +2504,75 @@
       return false;
     }
 
+    function driedFoodKind(normName) {
+      const n = normalizeText(normName);
+      if (!n) return null;
+      const words = n.split(/[^a-z0-9]+/).filter(Boolean);
+      const cookieWords = ['susenka', 'susenky', 'susenek', 'susence', 'susenkam', 'susenkami', 'susencich'];
+      const dried = words.some(w => w.startsWith('susen') && !w.startsWith('susenk') && !cookieWords.includes(w));
+      if (!dried) return null;
+      if (
+        matchesKeywordFuzzy(n, ['ryba', 'ryby', 'stika', 'stiku', 'tunak', 'tunaka', 'losos', 'pstruh', 'candat', 'sumec', 'sumce'])
+        || nameHasWord(n, ['kapr', 'kapra', 'rybi'])
+      ) return 'fish';
+      if (
+        matchesKeywordFuzzy(n, [
+          'houby', 'houba', 'houbi', 'hriby', 'hrib', 'muchomur', 'bedly', 'bedla', 'vaclav',
+          'ryzce', 'ryzec', 'zampion', 'hliva', 'pychav', 'smrz', 'lanyz', 'kremenac', 'kozaky', 'kozak', 'klouzk'
+        ]) || nameHasWord(n, ['lisky', 'liska'])
+      ) return 'mushroom';
+      if (
+        matchesKeywordFuzzy(n, [
+          'ovoce', 'ovocem', 'jablk', 'hrusk', 'svest', 'tresn', 'visn', 'merunk', 'brosk',
+          'hrozn', 'citron', 'pomeranc', 'meloun', 'datl', 'oliv', 'ostruz', 'brusink',
+          'rybiz', 'angrest', 'malin', 'boruv', 'jahod'
+        ]) || nameHasWord(n, ['fik', 'fiky'])
+      ) return 'fruit';
+      if (matchesKeywordFuzzy(n, ['maso', 'hovez', 'veprov', 'kurec', 'zverin', 'slanin', 'sunk']) || nameHasWord(n, ['masa', 'masu'])) return 'meat';
+      return null;
+    }
+
+    function bottleWordsOnly(n) {
+      const words = String(n || '').split(/[^a-z0-9]+/).filter(Boolean);
+      if (!words.length) return false;
+      return words.every(w => /^(lahev|lahve|lahvi|lahvic\w*|flaska|flasky|flasku|flasek|ampule|ampulka|ampulky|prazdna|prazdny|prazdne)$/.test(w));
+    }
+
+    function bottleColorKey(n) {
+      if (matchesKeywordFuzzy(n, ['cerven']) || nameHasWord(n, ['ruda', 'rudy', 'rude', 'rudou'])) return 'bottle_red';
+      if (matchesKeywordFuzzy(n, ['modr'])) return 'bottle_blue';
+      if (matchesKeywordFuzzy(n, ['zelen'])) return 'bottle_green';
+      if (matchesKeywordFuzzy(n, ['zlut'])) return 'bottle_yellow';
+      if (matchesKeywordFuzzy(n, ['cern'])) return 'bottle_black';
+      if (nameHasWord(n, ['bila', 'bily', 'bile', 'bilou', 'bileho', 'bilych'])) return 'bottle_white';
+      if (matchesKeywordFuzzy(n, ['fialov'])) return 'bottle_purple';
+      if (matchesKeywordFuzzy(n, ['oranz'])) return 'bottle_orange';
+      if (matchesKeywordFuzzy(n, ['hned'])) return 'bottle_brown';
+      return null;
+    }
+
+    function resolveBottleIcon(normName) {
+      const n = normalizeText(normName);
+      if (!n || matchesKeywordFuzzy(n, ['prazdn', 'lahev s moci'])) return null;
+      if (bottleWordsOnly(n) && matchesKeywordFuzzy(n, ['ampul', 'lahvic'])) return null;
+      const carrier = matchesKeywordFuzzy(n, ['lahev', 'lahve', 'lahvi', 'lahvic', 'flaska', 'flasky', 'flasu', 'ampul']);
+      const beer = matchesKeywordFuzzy(n, ['pivo', 'piva', 'pivu', 'pivem', 'pive']);
+      const acid = matchesKeywordFuzzy(n, ['kyselin']) && !matchesKeywordFuzzy(n, ['lektvar', 'elixir', 'odvar']);
+      const sap = matchesKeywordFuzzy(n, ['miza', 'mizu', 'mizy', 'mizou']);
+      const otherDrink = matchesKeywordFuzzy(n, ['rum', 'palenk', 'medovin', 'liker']);
+      if (!carrier && !beer && !acid && !otherDrink && !sap) return null;
+      if (matchesKeywordFuzzy(n, ['vino', 'vina', 'sedmick'])) return 'wine';
+      if (beer) return 'bottle_beer';
+      if (carrier && matchesKeywordFuzzy(n, ['voda', 'vodu', 'vody', 'vodou'])) return 'bottle_water';
+      if (carrier && matchesKeywordFuzzy(n, ['krev', 'krve', 'krvi'])) return 'bottle_blood';
+      if (matchesKeywordFuzzy(n, ['miza', 'mizu', 'mizy', 'mizou']) || (carrier && matchesKeywordFuzzy(n, ['miza', 'mizu', 'mizy']))) return 'bottle_sap';
+      if (acid) return 'bottle_acid';
+      const color = bottleColorKey(n);
+      if (color) return color;
+      if (carrier || otherDrink) return `bottle_var_${stableVariantIndex(n, 10) + 1}`;
+      return null;
+    }
+
     const POTION_ICON_KEYS = [
       'potion', 'potion_red', 'potion_blue', 'potion_green', 'potion_purple',
       'potion_mana', 'potion_speed', 'potion_strength',
@@ -2562,7 +2671,8 @@
         else if (matchesKeywordFuzzy(n, ['kovova trubicka'])) icon = 'metal_tube';
         else if (matchesKeywordFuzzy(n, ['sklenena banka'])) icon = 'glass_flask';
         else if (matchesKeywordFuzzy(n, ['lahev s moci'])) icon = 'urine_bottle';
-        else if (matchesKeywordFuzzy(n, ['prazdna ampule', 'prazdna lahvicka', 'prazdna lahev', 'ampule', 'lahvicka'])) icon = 'empty_bottle';
+        else if (matchesKeywordFuzzy(n, ['prazdna ampule', 'prazdna lahvicka', 'prazdna lahev', 'prazdna flaska'])) icon = 'empty_bottle';
+        else if (bottleWordsOnly(n) && matchesKeywordFuzzy(n, ['ampul', 'lahvic'])) icon = 'empty_bottle';
         else if (matchesKeywordFuzzy(n, ['pristroj'])) icon = 'device';
         else if (matchesKeywordFuzzy(n, ['hroty sipu', 'hrot sipu'])) icon = 'arrow_explosive';
         else if (matchesKeywordFuzzy(n, ['letky', 'peri'])) icon = 'fletching';
@@ -2604,7 +2714,13 @@
         else if (matchesKeywordFuzzy(n, ['brambory', 'brambora'])) icon = 'potato';
         else if (matchesKeywordFuzzy(n, ['cibule', 'porek'])) icon = 'onion';
         else if (matchesKeywordFuzzy(n, ['cesnek'])) icon = 'garlic';
+        else if (resolveBottleIcon(n)) icon = resolveBottleIcon(n);
         else if (matchesKeywordFuzzy(n, ['voda'])) icon = 'pantry_water';
+
+        else if (driedFoodKind(n) === 'fish') icon = 'dried_fish';
+        else if (driedFoodKind(n) === 'mushroom') icon = 'dried_mushroom';
+        else if (driedFoodKind(n) === 'fruit') icon = 'dried_fruit';
+        else if (driedFoodKind(n) === 'meat') icon = 'dried_meat';
 
         else if (matchesKeywordFuzzy(n, ['jablka', 'jablko', 'kdoule'])) icon = 'fruit_apple';
         else if (matchesKeywordFuzzy(n, ['hrusky', 'hruska'])) icon = 'fruit_pear';
@@ -2830,7 +2946,7 @@
         else if (matchesKeywordFuzzy(n, ['medvedi maso', 'maso z medveda'])) icon = 'meat_raw_bear';
         else if (matchesKeywordFuzzy(n, ['maso', 'hovezi', 'veprov', 'steak', 'kotleta', 'sunka']) || nameHasWord(n, ['masa'])) icon = 'meat_raw_other';
         else if (matchesKeywordFuzzy(n, ['mech na vodu', 'mech'])) icon = 'waterskin';
-        else if (matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'vina', 'lahev', 'flaska', 'korbel', 'pivo', 'rum', 'palenka', 'sud'])) icon = 'wine';
+        else if (matchesKeywordFuzzy(n, ['sedmicka', 'vino', 'vina', 'korbel'])) icon = 'wine';
         else if (matchesKeywordFuzzy(n, ['lucerna', 'lampa'])) icon = 'lantern';
         else if (matchesKeywordFuzzy(n, ['toulec'])) icon = 'arrows';
         else if (matchesKeywordFuzzy(n, ['luk', 'kuse', 'prak', 'ostep'])) icon = 'bow';
@@ -2878,7 +2994,7 @@
         'wine', 'lantern', 'waterskin', 'pantry_oil', 'pantry_water', 'pantry_milk', 'pantry_vinegar',
         'flammable_oil', 'urine_bottle', 'spider_ichor', 'barrel',
         'pot_water', 'pot_food', 'cauldron_water', 'cauldron_food', 'cauldron_potion'
-      ].includes(icon) || POTION_ICON_KEYS.includes(icon);
+      ].includes(icon) || POTION_ICON_KEYS.includes(icon) || String(icon).startsWith('bottle_');
 
       let equipSlot = null;
       if (['sword', 'sword_fire', 'sword_ice', 'sword_poison', 'sword_epic', 'dagger', 'dagger_fire', 'dagger_ice', 'dagger_poison', 'dagger_epic', 'knife', 'wand_generic', 'wand_fire', 'wand_water', 'wand_earth', 'wand_air', 'harpoon'].includes(icon)) {
@@ -2921,7 +3037,7 @@
       } else if ([
         'wine', 'waterskin', 'food', 'food_grilled', 'food_boiled', 'boiled_veggies',
         'pot_water', 'pot_food', 'cauldron_water', 'cauldron_food', 'cauldron_potion',
-        'food_exquisite', 'hardtack', 'dried_meat',
+        'food_exquisite', 'hardtack', 'dried_meat', 'dried_fish', 'dried_mushroom', 'dried_fruit',
         'meat_raw_chicken', 'meat_raw_wolf', 'meat_raw_bear', 'meat_raw_other',
         'fish_pike', 'fish_carp', 'fish_catfish', 'fish_tuna', 'fish_generic',
         'octopus', 'seashell', 'clam', 'mussel', 'clam_cooked', 'mussel_cooked', 'seafood_cooked',
@@ -2936,7 +3052,7 @@
         'veg_pumpkin', 'veg_stalk', 'veg_artichoke', 'nut_chestnut', 'nut_walnut',
         'mushroom_bolete', 'mushroom_chanterelle', 'mushroom_parasol', 'mushroom_button',
         'mushroom_morel', 'mushroom_fly_agaric', 'swamp_weed'
-      ].includes(icon) || POTION_ICON_KEYS.includes(icon)) {
+      ].includes(icon) || POTION_ICON_KEYS.includes(icon) || String(icon).startsWith('bottle_')) {
         category = 'consumable';
       }
 
@@ -3140,6 +3256,19 @@
       const randomContainerIllustrations = Object.fromEntries(
         RANDOM_CONTAINER_VARIANTS.map(v => [v.key, renderPaintedContainerVariant(v)])
       );
+
+      const makeFillBottle = (liquid, options = {}) => {
+        const top = Math.max(18, 35 - Math.round(pct * 0.17));
+        const foam = options.foam ? `<ellipse cx="20" cy="${top + 0.7}" rx="5.2" ry="1.45" fill="#fef3c7"/>` : '';
+        return `
+          <rect x="17" y="4" width="6" height="4" rx="1" fill="#78716c" stroke="#e7e5e4" stroke-width="0.6"/>
+          <path d="M17 8H23V12L27 16V34C27 35.5 25.5 36.5 24 36.5H16C14.5 36.5 13 35.5 13 34V16L17 12V8Z" fill="#0f172a" fill-opacity="0.35" stroke="#cbd5e1" stroke-width="1.25"/>
+          <path d="M14 ${top}H26V34C26 35 25 35.5 24 35.5H16C15 35.5 14 35 14 34Z" fill="${liquid}"/>
+          <path d="M15.2 13.5L14.4 19" stroke="#ffffff" stroke-width="1.05" stroke-linecap="round" opacity="0.45"/>
+          ${foam}
+          ${options.mark || ''}
+        `;
+      };
 
       const illustrations = {
         herbs_bundle: `
@@ -4006,9 +4135,45 @@
           <path d="M17 25L15 23M23 25L25 23M17 29L15 31M23 29L25 31" stroke="#1a2e05" stroke-width="1.2"/>
         `,
         dried_meat: `
-          <path d="M9 18C12 12 21 10 27 13C31 15 32 21 29 25C25 29 15 29 10 25C8 23 8 20 9 18Z" fill="#7f1d1d" stroke="#dc2626" stroke-width="1.4"/>
-          <path d="M12 19C16 16 22 16 26 19M13 23C17 21 21 21 25 23" fill="none" stroke="#450a0a" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M15 15L17 17M22 15L24 17" stroke="#fca5a5" stroke-width="1" opacity="0.6"/>
+          <path d="M7 7.5H33" fill="none" stroke="#d6d3d1" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M11 7C10 9 9 16 11 28C12 33 15 34 16 29C17 18 15 11 14 7Z" fill="#9a3412" stroke="#fdba74" stroke-width="1"/>
+          <path d="M12 14C13.4 16 14.4 22 13 30" fill="none" stroke="#431407" stroke-width="0.8"/>
+          <path d="M18 7C17 12 19 22 18 34C20 35 23 33 22 26C21 16 22 10 21 7Z" fill="#7c2d12" stroke="#fed7aa" stroke-width="1"/>
+          <path d="M19.2 13C20.2 18 20 26 19.4 32" fill="none" stroke="#451a03" stroke-width="0.8"/>
+          <path d="M26 7C27 12 25 22 27 31C28.5 33 31 31 30 25C29 16 30 10 29 7Z" fill="#b45309" stroke="#ffedd5" stroke-width="1"/>
+          <circle cx="13" cy="18" r="0.45" fill="#fef3c7"/>
+          <circle cx="20" cy="20" r="0.45" fill="#fef3c7"/>
+          <circle cx="28" cy="17" r="0.4" fill="#fef3c7"/>
+        `,
+        dried_fish: `
+          <path d="M6 21L2 15L3.5 21L2 27Z" fill="#78350f" stroke="#fde68a" stroke-width="0.9"/>
+          <path d="M6 21C12 13 24 13 33 18C36 20 37 23 34 26C24 32 12 31 6 21Z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/>
+          <path d="M10 22C18 27 28 26 34 23" fill="none" stroke="#7c2d12" stroke-width="0.9"/>
+          <path d="M14 18C16 21 16 24 14 27M20 17C22 21 22 25 20 28M26 18C28 21 28 24 26 27" fill="none" stroke="#fef3c7" stroke-width="0.7" opacity="0.75"/>
+          <path d="M16 15C18 11 22 12 23 16" fill="#92400e" stroke="#fde68a" stroke-width="0.7"/>
+          <circle cx="30" cy="19.5" r="1.3" fill="#fef3c7" stroke="#451a03" stroke-width="0.5"/>
+          <circle cx="30.4" cy="19.5" r="0.45" fill="#451a03"/>
+          <circle cx="15" cy="20" r="0.4" fill="#fffbeb"/>
+          <circle cx="22" cy="22" r="0.35" fill="#fffbeb"/>
+        `,
+        dried_mushroom: `
+          <path d="M9 9C14 6 20 8 22 12" fill="none" stroke="#a8a29e" stroke-width="1.1"/>
+          <path d="M10 17C8 13 12 8 16 11C18 8 22 12 20 17C18 15 13 15 10 17Z" fill="#92400e" stroke="#fde68a" stroke-width="0.9"/>
+          <path d="M12 15C14 16 17 16 18.5 14" fill="none" stroke="#451a03" stroke-width="0.7"/>
+          <path d="M17 22C15 16 21 11 26 14C29 11 34 16 31 22C28 19 22 19 17 22Z" fill="#b45309" stroke="#ffedd5" stroke-width="1"/>
+          <path d="M20 18.5C24 20 28 19.5 30.5 17" fill="none" stroke="#78350f" stroke-width="0.7"/>
+          <path d="M13 27C11 22 17 17 22 20C26 17 31 21 28 28C24 25 18 26 13 27Z" fill="#78350f" stroke="#fde68a" stroke-width="0.9"/>
+          <path d="M16 25C19 26 24 26 27 23.5" fill="none" stroke="#451a03" stroke-width="0.7"/>
+        `,
+        dried_fruit: `
+          <ellipse cx="13.5" cy="16" rx="7" ry="6.2" fill="#c2410c" stroke="#ffedd5" stroke-width="1.05"/>
+          <ellipse cx="13.5" cy="16" rx="2.4" ry="2.1" fill="#1c1917"/>
+          <path d="M9.5 14.5C12 13.5 16 13.8 18 16" fill="none" stroke="#7c2d12" stroke-width="0.7"/>
+          <ellipse cx="26.5" cy="15" rx="6.2" ry="5.5" fill="#ea580c" stroke="#fed7aa" stroke-width="1"/>
+          <ellipse cx="26.5" cy="15" rx="2.1" ry="1.8" fill="#1c1917"/>
+          <path d="M21 23C23 29 30 31 35 26C30 33 21 33 17 28C19 26 20 24 21 23Z" fill="#b45309" stroke="#fde68a" stroke-width="1"/>
+          <path d="M23 27C26 29 31 29 33 26.5" fill="none" stroke="#7c2d12" stroke-width="0.7"/>
+          <path d="M24 25C27 26 29 28 28 30" fill="none" stroke="#451a03" stroke-width="0.6"/>
         `,
         money_pouch: `
           <path d="M15 10L14 7L20 9L26 7L25 10L31 21C32.5 26 31 34 25 35H15C9 34 7.5 26 9 21L15 10Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.5"/>
@@ -4584,6 +4749,30 @@
           <circle cx="20" cy="11" r="2.2" fill="#facc15"/>
         `,
         potion: makePotion('#ef4444', '#991b1b', '#fca5a5'),
+        bottle_water: makeFillBottle('#0ea5e9', { mark: `<path d="M16.2 24C18 22.4 20.2 25.2 22.2 23.6C23.8 22.4 25.2 23.6 25.6 23" fill="none" stroke="#e0f2fe" stroke-width="1.15" stroke-linecap="round"/>` }),
+        bottle_beer: makeFillBottle('#d97706', { foam: true }),
+        bottle_blood: makeFillBottle('#7f1d1d', { mark: `<path d="M20 21.2C20 21.2 17.6 24 17.6 25.8C17.6 27.1 18.7 28.1 20 28.1C21.3 28.1 22.4 27.1 22.4 25.8C22.4 24 20 21.2 20 21.2Z" fill="#450a0a"/>` }),
+        bottle_sap: makeFillBottle('#3f6212', { mark: `<path d="M20 20.5C20 20.5 17.2 24 17.2 26.2C17.2 27.8 18.5 29 20 29C21.5 29 22.8 27.8 22.8 26.2C22.8 24 20 20.5 20 20.5Z" fill="#ecfccb" stroke="#365314" stroke-width="0.6"/>` }),
+        bottle_acid: makeFillBottle('#a3e635', { mark: `<circle cx="17" cy="27.5" r="1.15" fill="#f7fee7" opacity="0.85"/><circle cx="21" cy="25.2" r="1.55" fill="#ecfccb" opacity="0.9"/><circle cx="23.4" cy="29.2" r="0.9" fill="#f7fee7" opacity="0.8"/>` }),
+        bottle_red: makeFillBottle('#dc2626'),
+        bottle_blue: makeFillBottle('#2563eb'),
+        bottle_green: makeFillBottle('#16a34a'),
+        bottle_yellow: makeFillBottle('#eab308'),
+        bottle_black: makeFillBottle('#18181b'),
+        bottle_white: makeFillBottle('#f8fafc'),
+        bottle_purple: makeFillBottle('#9333ea'),
+        bottle_orange: makeFillBottle('#ea580c'),
+        bottle_brown: makeFillBottle('#92400e'),
+        bottle_var_1: makeFillBottle('#14b8a6'),
+        bottle_var_2: makeFillBottle('#f472b6'),
+        bottle_var_3: makeFillBottle('#818cf8'),
+        bottle_var_4: makeFillBottle('#fb7185'),
+        bottle_var_5: makeFillBottle('#22d3ee'),
+        bottle_var_6: makeFillBottle('#a78bfa'),
+        bottle_var_7: makeFillBottle('#fbbf24'),
+        bottle_var_8: makeFillBottle('#64748b'),
+        bottle_var_9: makeFillBottle('#e879f9'),
+        bottle_var_10: makeFillBottle('#2dd4bf'),
         wine: `
           <rect x="17" y="4" width="6" height="4" rx="1" fill="#b45309"/>
           <path d="M17 8H23V12L27 16V34C27 35.5 25.5 36.5 24 36.5H16C14.5 36.5 13 35.5 13 34V16L17 12V8Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.3"/>
