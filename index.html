@@ -995,6 +995,10 @@
       `;
     }
 
+    function makeMarkedPotion(liquidTop, liquidBottom, rimColor, mark) {
+      return makePotion(liquidTop, liquidBottom, rimColor) + (mark || '');
+    }
+
     function makeArrow(headFill, headStroke, shaftAccent = '#fbbf24') {
       return `
         <line x1="8" y1="32" x2="29" y2="11" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
@@ -1422,10 +1426,31 @@
       { value: 'fish_catfish', label: 'Ryba – sumec' },
       { value: 'fish_tuna', label: 'Ryba – tuňák' },
       { value: 'fish_generic', label: 'Ryba – ostatní' },
+      { value: 'pearl', label: 'Perla' },
+      { value: 'octopus', label: 'Chobotnice' },
+      { value: 'seashell', label: 'Mušle' },
+      { value: 'clam', label: 'Škeble' },
+      { value: 'mussel', label: 'Slávky' },
+      { value: 'clam_cooked', label: 'Vařené škeble' },
+      { value: 'mussel_cooked', label: 'Vařené slávky' },
+      { value: 'seafood_cooked', label: 'Vařené mořské plody' },
       { value: 'potion_green', label: 'Lektvar – zelený (kyselina / jed)' },
       { value: 'potion_blue', label: 'Lektvar – modrý (speciální)' },
       { value: 'potion_purple', label: 'Lektvar – fialový (speciální)' },
       { value: 'potion_red', label: 'Lektvar – červený (zdraví / ranhojič)' },
+      { value: 'potion_mana', label: 'Lektvar – mana / duševní síla' },
+      { value: 'potion_speed', label: 'Lektvar – rychlost' },
+      { value: 'potion_strength', label: 'Lektvar – síla' },
+      { value: 'potion_var_1', label: 'Lektvar – varianta 1' },
+      { value: 'potion_var_2', label: 'Lektvar – varianta 2' },
+      { value: 'potion_var_3', label: 'Lektvar – varianta 3' },
+      { value: 'potion_var_4', label: 'Lektvar – varianta 4' },
+      { value: 'potion_var_5', label: 'Lektvar – varianta 5' },
+      { value: 'potion_var_6', label: 'Lektvar – varianta 6' },
+      { value: 'potion_var_7', label: 'Lektvar – varianta 7' },
+      { value: 'potion_var_8', label: 'Lektvar – varianta 8' },
+      { value: 'potion_var_9', label: 'Lektvar – varianta 9' },
+      { value: 'potion_var_10', label: 'Lektvar – varianta 10' },
       { value: 'potion', label: 'Lektvar (obecný)' },
       { value: 'ring', label: 'Šperk – prsten' },
       { value: 'necklace', label: 'Šperk – náhrdelník' },
@@ -1902,7 +1927,7 @@
       { keywords: ['dyka'], weight: 0.45, label: 'dýka' },
       { keywords: ['nuz', 'nozik'], weight: 0.25, label: 'nůž' },
       { keywords: ['kouzelna hul', 'kouzelne hole', 'hul ohne', 'hul ledu', 'hulka', 'hul'], weight: 0.9, label: 'hůl / hůlka' },
-      { keywords: ['mec', 'sekera', 'palcat', 'kopi', 'savle', 'kladivo', 'halapartna', 'zbran'], weight: 1.4, label: 'zbraň' },
+      { keywords: ['sekera', 'palcat', 'kopi', 'savle', 'kladivo', 'halapartna', 'zbran'], words: ['mec', 'mece', 'mecem', 'meci', 'mecu', 'mecum'], weight: 1.4, label: 'zbraň' },
       { keywords: ['luk', 'kuse'], weight: 1.6, label: 'luk / kuše' },
       { keywords: ['sip', 'sipy', 'sipka', 'sipky', 'toulec'], weight: 0.05, label: 'šíp' },
       { keywords: ['lano', 'provaz'], weight: 1.5, label: 'provaz / lano' },
@@ -1929,7 +1954,11 @@
       { keywords: ['vaza'], weight: 2.0, label: 'váza' },
       { keywords: ['socha'], weight: 8.0, label: 'socha' },
       { keywords: ['obraz'], weight: 2.5, label: 'obraz' },
-      { keywords: ['jidlo', 'zelenina', 'maso', 'ryba', 'stika', 'kapr', 'sumec', 'tunak', 'chleba', 'syr', 'proviant'], weight: 0.5, label: 'jídlo' },
+      { keywords: ['morske plody', 'morsky plod', 'plody more', 'plodu more', 'varene skebl', 'varena skebl', 'uvarene skebl', 'skeble varene', 'skeble varena', 'varene slavk', 'varena slavk', 'uvarene slavk', 'slavky varene', 'slavka varena'], weight: 0.4, label: 'vařené mořské plody' },
+      { keywords: ['chobotnic'], weight: 1.2, label: 'chobotnice' },
+      { keywords: ['perla', 'perly', 'perlu', 'perel', 'perlet', 'perlick'], weight: 0.05, label: 'perla' },
+      { keywords: ['musle', 'skebl', 'slavk'], words: ['musli', 'muslich', 'muslemi', 'muslema'], exclude: ['oves', 'vlock', 'cereal', 'jogurt'], weight: 0.25, label: 'mušle / škeble / slávky' },
+      { keywords: ['jidlo', 'zelenina', 'maso', 'ryba', 'ryby', 'stika', 'stiku', 'kapr', 'kapra', 'sumec', 'sumce', 'tunak', 'tunaka', 'chleba', 'syr', 'proviant'], weight: 0.5, label: 'jídlo' },
       { keywords: ['kniha', 'svitek', 'mapa', 'denik', 'pergamen'], weight: 0.7, label: 'kniha / svitek' },
       { keywords: ['prsten', 'nahrdelnik', 'sperk', 'drahokam'], weight: 0.08, label: 'šperk' }
     ];
@@ -2435,6 +2464,23 @@
       return false;
     }
 
+    const POTION_ICON_KEYS = [
+      'potion', 'potion_red', 'potion_blue', 'potion_green', 'potion_purple',
+      'potion_mana', 'potion_speed', 'potion_strength',
+      'potion_var_1', 'potion_var_2', 'potion_var_3', 'potion_var_4', 'potion_var_5',
+      'potion_var_6', 'potion_var_7', 'potion_var_8', 'potion_var_9', 'potion_var_10'
+    ];
+
+    function stableVariantIndex(seed, count) {
+      const s = normalizeText(seed);
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0) % count;
+    }
+
     function detectItemMeta(name, chosenIcon, fallbackIcon = null) {
       const n = normalizeText(name);
       const hasExplicitIcon = chosenIcon && chosenIcon !== 'auto';
@@ -2532,6 +2578,7 @@
         else if (matchesKeywordFuzzy(n, ['flakon od inkoustu', 'flakon inkoustu', 'inkoust'])) icon = 'ink_flakon';
         else if (matchesKeywordFuzzy(n, ['flakon od lektvaru', 'prazdny flakon', 'flakon'])) icon = 'potion_flakon_empty';
         else if (matchesKeywordFuzzy(n, ['ranhojic', 'lektvar zdravi', 'lecivy lektvar', 'lektvar leceni'])) icon = 'potion_red';
+        else if (nameHasWord(n, ['mana', 'many', 'manu', 'manou', 'manam']) || matchesKeywordFuzzy(n, ['dusevni sil'])) icon = 'potion_mana';
         else if (matchesKeywordFuzzy(n, ['svate symboly', 'svaty symbol'])) icon = 'sacred_symbol';
         else if (matchesKeywordFuzzy(n, ['stare mince'])) icon = 'old_coins';
         else if (matchesKeywordFuzzy(n, ['nenapadne obleceni'])) icon = 'stealth_clothes';
@@ -2623,7 +2670,7 @@
           else icon = 'dagger';
         }
         else if (matchesKeywordFuzzy(n, ['nuz', 'noze', 'nozik'])) icon = 'knife';
-        else if (matchesKeywordFuzzy(n, ['mec', 'mece', 'savle', 'tesak', 'kord', 'rapir'])) {
+        else if (nameHasWord(n, ['mec', 'mece', 'mecem', 'meci', 'mecu', 'mecum']) || matchesKeywordFuzzy(n, ['savle', 'tesak', 'kord', 'rapir'])) {
           if (matchesKeywordFuzzy(n, ['ohniv', 'ogen', 'plamen'])) icon = 'sword_fire';
           else if (matchesKeywordFuzzy(n, ['ledov', 'mraz', 'led'])) icon = 'sword_ice';
           else if (matchesKeywordFuzzy(n, ['jedovat', 'jed', 'otrav'])) icon = 'sword_poison';
@@ -2732,11 +2779,14 @@
         else if (matchesKeywordFuzzy(n, ['boruvky', 'boruvka'])) icon = 'blueberries';
         else if (matchesKeywordFuzzy(n, ['jahody', 'jahoda'])) icon = 'strawberries';
         else if (matchesKeywordFuzzy(n, ['lektvar', 'elixir', 'odvar', 'jed', 'protijed', 'kyselina'])) {
-          if (matchesKeywordFuzzy(n, ['kyselina', 'jed', 'otrav', 'zelen'])) icon = 'potion_green';
-          else if (matchesKeywordFuzzy(n, ['zdrav', 'leciv', 'ranhoj', 'cerven', 'krev'])) icon = 'potion_red';
-          else if (matchesKeywordFuzzy(n, ['fialov', 'temn', 'stinov'])) icon = 'potion_purple';
-          else if (matchesKeywordFuzzy(n, ['modr', 'mana', 'dusev', 'special'])) icon = 'potion_blue';
-          else icon = 'potion_blue';
+          if (matchesKeywordFuzzy(n, ['mana', 'many', 'manu', 'manou', 'manam', 'dusevn'])) icon = 'potion_mana';
+          else if (matchesKeywordFuzzy(n, ['rychlost', 'rychlosti', 'rychly', 'rychla', 'rychle', 'zrychlen'])) icon = 'potion_speed';
+          else if (nameHasWord(n, ['sila', 'sily', 'silu', 'silou', 'silam']) || matchesKeywordFuzzy(n, ['posil'])) icon = 'potion_strength';
+          else if (matchesKeywordFuzzy(n, ['kyselina', 'jed', 'otrav', 'zelen'])) icon = 'potion_green';
+          else if (matchesKeywordFuzzy(n, ['zdrav', 'leciv', 'ranhoj', 'cerven', 'krev', 'krve', 'krvi'])) icon = 'potion_red';
+          else if (matchesKeywordFuzzy(n, ['fialov', 'purpur'])) icon = 'potion_purple';
+          else if (matchesKeywordFuzzy(n, ['modr'])) icon = 'potion_blue';
+          else icon = `potion_var_${stableVariantIndex(n, 10) + 1}`;
         }
         else if (matchesKeywordFuzzy(n, ['prsten', 'prstynek'])) icon = 'ring';
         else if (matchesKeywordFuzzy(n, ['nahrdelnik', 'retezek', 'amulet', 'medailon'])) icon = 'necklace';
@@ -2750,6 +2800,17 @@
         else if (matchesKeywordFuzzy(n, ['hlava', 'lebka'])) icon = 'skull_head';
         else if (matchesKeywordFuzzy(n, ['zelezna zasoba', 'zasoba jidla', 'suchar'])) icon = 'hardtack';
         else if (matchesKeywordFuzzy(n, ['vyborne', 'vyborny', 'vyborna', 'vynikajic', 'delikates', 'lahudka', 'hostina'])) icon = 'food_exquisite';
+        else if (matchesKeywordFuzzy(n, ['skebl']) && matchesKeywordFuzzy(n, ['varen', 'uvar'])) icon = 'clam_cooked';
+        else if (matchesKeywordFuzzy(n, ['slavk']) && matchesKeywordFuzzy(n, ['varen', 'uvar'])) icon = 'mussel_cooked';
+        else if (matchesKeywordFuzzy(n, ['chobotnic'])) icon = 'octopus';
+        else if (nameHasWord(n, ['perla', 'perly', 'perlu', 'perel', 'perlami', 'perlech', 'perlou']) || matchesKeywordFuzzy(n, ['perlov', 'perlet', 'perlick'])) icon = 'pearl';
+        else if (nameHasWord(n, ['musle', 'musli', 'muslich', 'muslemi', 'muslema']) && !matchesKeywordFuzzy(n, ['oves', 'vlock', 'cereal', 'jogurt'])) icon = 'seashell';
+        else if (matchesKeywordFuzzy(n, ['skebl'])) icon = 'clam';
+        else if (matchesKeywordFuzzy(n, ['slavk'])) icon = 'mussel';
+        else if (
+          matchesKeywordFuzzy(n, ['morske plody', 'morsky plod', 'plody more', 'plodu more'])
+          || (matchesKeywordFuzzy(n, ['varen', 'uvar']) && matchesKeywordFuzzy(n, ['morsk']))
+        ) icon = 'seafood_cooked';
         else if (matchesKeywordFuzzy(n, ['grilovan', 'opekan', 'pecen'])) icon = 'food_grilled';
         else if (matchesKeywordFuzzy(n, ['varena zelenina', 'varene zelenina', 'zelenina'])) icon = 'boiled_veggies';
         else if (matchesKeywordFuzzy(n, ['varen', 'polevk', 'gulas', 'kase', 'miska'])) icon = 'food_boiled';
@@ -2816,9 +2877,8 @@
       const isFillable = [
         'wine', 'lantern', 'waterskin', 'pantry_oil', 'pantry_water', 'pantry_milk', 'pantry_vinegar',
         'flammable_oil', 'urine_bottle', 'spider_ichor', 'barrel',
-        'potion', 'potion_green', 'potion_blue', 'potion_purple', 'potion_red',
         'pot_water', 'pot_food', 'cauldron_water', 'cauldron_food', 'cauldron_potion'
-      ].includes(icon);
+      ].includes(icon) || POTION_ICON_KEYS.includes(icon);
 
       let equipSlot = null;
       if (['sword', 'sword_fire', 'sword_ice', 'sword_poison', 'sword_epic', 'dagger', 'dagger_fire', 'dagger_ice', 'dagger_poison', 'dagger_epic', 'knife', 'wand_generic', 'wand_fire', 'wand_water', 'wand_earth', 'wand_air', 'harpoon'].includes(icon)) {
@@ -2859,12 +2919,12 @@
       ].includes(icon)) {
         category = 'combat';
       } else if ([
-        'potion', 'potion_green', 'potion_blue', 'potion_purple', 'potion_red',
         'wine', 'waterskin', 'food', 'food_grilled', 'food_boiled', 'boiled_veggies',
         'pot_water', 'pot_food', 'cauldron_water', 'cauldron_food', 'cauldron_potion',
         'food_exquisite', 'hardtack', 'dried_meat',
         'meat_raw_chicken', 'meat_raw_wolf', 'meat_raw_bear', 'meat_raw_other',
         'fish_pike', 'fish_carp', 'fish_catfish', 'fish_tuna', 'fish_generic',
+        'octopus', 'seashell', 'clam', 'mussel', 'clam_cooked', 'mussel_cooked', 'seafood_cooked',
         'herb', 'raspberries', 'blueberries', 'strawberries',
         'pantry_oil', 'pantry_flour', 'pantry_salt', 'pantry_pepper', 'pantry_butter',
         'pantry_sugar', 'pantry_honey', 'pantry_water', 'pantry_milk', 'pantry_vinegar',
@@ -2876,7 +2936,7 @@
         'veg_pumpkin', 'veg_stalk', 'veg_artichoke', 'nut_chestnut', 'nut_walnut',
         'mushroom_bolete', 'mushroom_chanterelle', 'mushroom_parasol', 'mushroom_button',
         'mushroom_morel', 'mushroom_fly_agaric', 'swamp_weed'
-      ].includes(icon)) {
+      ].includes(icon) || POTION_ICON_KEYS.includes(icon)) {
         category = 'consumable';
       }
 
@@ -4204,36 +4264,186 @@
           <path d="M14 22C18 20 22 21 26 23" fill="none" stroke="#fee2e2" stroke-width="1.4"/>
         `,
 
+        pearl: `
+          <path d="M7 23C8 31 18 35 28 32C34 30 36 26 34 23C26 28 14 28 7 23Z" fill="#d6d3d1" stroke="#78716c" stroke-width="1.2"/>
+          <path d="M6 22C9 12 22 8 35 16C36 19 33 22 28 22C20 20 12 20 6 22Z" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.2"/>
+          <path d="M12 16C16 14 22 15 27 18" fill="none" stroke="#fafaf9" stroke-width="1" opacity="0.8"/>
+          <path d="M14 18C18 21 24 21 30 18" fill="none" stroke="#a8a29e" stroke-width="0.8"/>
+          <circle cx="22" cy="24.5" r="5" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.1"/>
+          <ellipse cx="20" cy="22.8" rx="1.8" ry="1.1" fill="#ffffff"/>
+          <circle cx="23.6" cy="25.8" r="0.8" fill="#fbbf24" opacity="0.85"/>
+        `,
+        octopus: `
+          <path d="M10 22C6 26 5 32 9 35" fill="none" stroke="#5b21b6" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M15 24C12 30 13 35 17 36.5" fill="none" stroke="#6d28d9" stroke-width="3" stroke-linecap="round"/>
+          <path d="M21 25C21 31 24 36 28 35" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/>
+          <path d="M27 23C32 28 35 32 32 36" fill="none" stroke="#5b21b6" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="8.2" cy="30" r="0.85" fill="#ede9fe"/>
+          <circle cx="14.2" cy="32.5" r="0.85" fill="#ede9fe"/>
+          <circle cx="24.2" cy="33" r="0.85" fill="#ede9fe"/>
+          <circle cx="33.2" cy="31" r="0.85" fill="#ede9fe"/>
+          <ellipse cx="20" cy="15.5" rx="11" ry="9" fill="#7c3aed" stroke="#ddd6fe" stroke-width="1.3"/>
+          <ellipse cx="15.5" cy="15.5" rx="2.4" ry="3" fill="#faf5ff"/>
+          <ellipse cx="24.5" cy="15.5" rx="2.4" ry="3" fill="#faf5ff"/>
+          <circle cx="16" cy="16.2" r="1.15" fill="#1e1b4b"/>
+          <circle cx="25" cy="16.2" r="1.15" fill="#1e1b4b"/>
+          <ellipse cx="16.5" cy="11.5" rx="3.2" ry="1.6" fill="#ffffff" opacity="0.35"/>
+        `,
+        seashell: `
+          <path d="M20 33C11 31 6 24 7 18C8 10 14 6 20 6C26 6 32 10 33 18C34 24 29 31 20 33Z" fill="#fb7185" stroke="#ffe4e6" stroke-width="1.2"/>
+          <path d="M20 31V10M13 29C14 20 15 14 17 10M27 29C26 20 25 14 23 10M10 24C14 20 16 16 18 11M30 24C26 20 24 16 22 11" fill="none" stroke="#9f1239" stroke-width="0.9" opacity="0.65"/>
+          <path d="M11 20C15 17 25 17 30 21" fill="none" stroke="#fff1f2" stroke-width="1.1" opacity="0.75"/>
+          <circle cx="20" cy="8.5" r="1.7" fill="#fecdd3" stroke="#9f1239" stroke-width="0.7"/>
+        `,
+        clam: `
+          <path d="M7 21C7 13 13 8 21 8C29 8 35 13 35 21C35 29 29 34 21 34C13 34 7 29 7 21Z" fill="#e7e5e4" stroke="#57534e" stroke-width="1.35"/>
+          <path d="M8 21H34" fill="none" stroke="#44403c" stroke-width="1.3"/>
+          <path d="M12 15C17 12.5 26 12.5 32 16" fill="none" stroke="#fafaf9" stroke-width="1.1" opacity="0.85"/>
+          <path d="M11 21C15 25 27 26.5 34 22" fill="none" stroke="#a8a29e" stroke-width="0.9"/>
+          <path d="M12 21C17 28 28 28 33 22" fill="none" stroke="#d6d3d1" stroke-width="0.8"/>
+          <ellipse cx="29" cy="14.5" rx="2.2" ry="1.3" fill="#ffffff" opacity="0.55"/>
+        `,
+        mussel: `
+          <path d="M13 33C11 22 15 11 21 8C23 16 22 26 19 34Z" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1"/>
+          <path d="M7 34C5 23 9 12 15 9C16 18 14 28 12 35Z" fill="#172554" stroke="#bfdbfe" stroke-width="1.1"/>
+          <path d="M17 34C16 20 22 8 30 7C33 17 31 28 26 35Z" fill="#1d4ed8" stroke="#dbeafe" stroke-width="1.2"/>
+          <path d="M23 13C25 20 25 27 24 32" fill="none" stroke="#bfdbfe" stroke-width="0.8" opacity="0.7"/>
+          <path d="M21 12C22 16 22 18 21.5 20" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.45"/>
+        `,
+        clam_cooked: `
+          <path d="M5 25C8 33 20 36 33 31C36 29 36 26 33 25C24 29 12 29 5 25Z" fill="#d6d3d1" stroke="#78716c" stroke-width="1.15"/>
+          <path d="M5 23C9 13 22 10 35 17C36 20 33 23 27 23C18 21 10 21 5 23Z" fill="#f5f5f4" stroke="#a8a29e" stroke-width="1.15"/>
+          <path d="M12 17C18 15 26 16 32 19" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.7"/>
+          <ellipse cx="21" cy="24.5" rx="6.2" ry="3.1" fill="#fb923c" stroke="#ffedd5" stroke-width="0.8"/>
+          <ellipse cx="19" cy="23.6" rx="2.3" ry="1.1" fill="#fed7aa"/>
+          <path d="M13 12C12 9 14 8 13 5M21 11C20 8 22 6 21 3M29 12C28 9 30 8 29 5" fill="none" stroke="#e2e8f0" stroke-width="1.25" stroke-linecap="round"/>
+        `,
+        mussel_cooked: `
+          <path d="M4 27C6 18 14 16 18 23C14 29 8 31 4 27Z" fill="#1e3a8a" stroke="#bfdbfe" stroke-width="1.05"/>
+          <ellipse cx="12" cy="23.5" rx="3.2" ry="1.7" fill="#fdba74" stroke="#ffedd5" stroke-width="0.6"/>
+          <path d="M18 30C20 16 31 13 37 22C32 29 24 33 18 30Z" fill="#1d4ed8" stroke="#dbeafe" stroke-width="1.15"/>
+          <ellipse cx="28" cy="23" rx="4.3" ry="2.2" fill="#fb923c" stroke="#ffedd5" stroke-width="0.7"/>
+          <ellipse cx="26.5" cy="22.3" rx="1.6" ry="0.8" fill="#fed7aa"/>
+          <path d="M15 12C14 9 16 7 15 4M25 10C24 7 26 5 25 2M33 12C32 9 34 8 33 5" fill="none" stroke="#e2e8f0" stroke-width="1.25" stroke-linecap="round"/>
+        `,
+        seafood_cooked: `
+          <ellipse cx="20" cy="29" rx="15" ry="6" fill="#44403c" stroke="#d6d3d1" stroke-width="1.2"/>
+          <ellipse cx="20" cy="28" rx="11.5" ry="4" fill="#57534e"/>
+          <path d="M10 25C13 18 18 18 20 23C18 20 14 20 12 24" fill="none" stroke="#fb7185" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="10.2" cy="25.2" r="1.15" fill="#fb7185"/>
+          <path d="M22 23C26 16 33 18 32 25C28 22 24 23 22 23Z" fill="#1e3a8a" stroke="#bfdbfe" stroke-width="0.9"/>
+          <ellipse cx="27.5" cy="21.5" rx="2.4" ry="1.3" fill="#fdba74"/>
+          <path d="M15 29C18 31.5 23 31.5 26 29" fill="none" stroke="#c4b5fd" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="20.5" cy="30.2" r="0.7" fill="#ddd6fe"/>
+          <path d="M14 14C13 11 15 10 14 7M23 12C22 9 24 7 23 4" fill="none" stroke="#e2e8f0" stroke-width="1.25" stroke-linecap="round"/>
+        `,
         fish_pike: `
-          <path d="M7 20C13 15 24 15 32 20C24 25 13 25 7 20Z" fill="#15803d" stroke="#86efac" stroke-width="1.3"/>
-          <polygon points="7,20 3,15 3,25" fill="#166534" stroke="#86efac" stroke-width="1.1"/>
-          <circle cx="27" cy="19" r="1.2" fill="#fef08a"/>
+          <path d="M3 20L8 14L7 20L8 26Z" fill="#3f6212" stroke="#bef264" stroke-width="1"/>
+          <path d="M7 20C14 14.5 24 15 34 17.2C37 18.2 39 19.6 39 20.8C37.5 22.2 34 23.6 28 24.6C18 26.8 12 25.5 7 20Z" fill="#65a30d" stroke="#d9f99d" stroke-width="1.2"/>
+          <path d="M12 21.5C20 24 30 23.5 36 21.5C30 25 18 26 10 22.5Z" fill="#ecfccb" opacity="0.7"/>
+          <path d="M18 15.6C20 10.5 24 11.5 25 16.2" fill="#3f6212" stroke="#bef264" stroke-width="0.8"/>
+          <path d="M24 22.5L29 27.5L22 23.4Z" fill="#4d7c0f" stroke="#bef264" stroke-width="0.7"/>
+          <path d="M30 18.2C29 20 29.4 22.2 31 23.2" fill="none" stroke="#365314" stroke-width="0.8"/>
+          <path d="M33 19.2L38.2 20.4L33.4 22" fill="none" stroke="#14532d" stroke-width="0.7"/>
+          <circle cx="32.2" cy="19.1" r="1.35" fill="#fef9c3" stroke="#1c1917" stroke-width="0.55"/>
+          <circle cx="32.6" cy="19.1" r="0.55" fill="#1c1917"/>
+          <circle cx="14" cy="19.6" r="0.7" fill="#1a2e05" opacity="0.55"/>
+          <circle cx="18" cy="20.6" r="0.6" fill="#1a2e05" opacity="0.45"/>
+          <circle cx="22.5" cy="19.2" r="0.55" fill="#1a2e05" opacity="0.4"/>
         `,
         fish_carp: `
-          <path d="M9 20C14 12 24 12 31 20C24 28 14 28 9 20Z" fill="#b45309" stroke="#fde68a" stroke-width="1.4"/>
-          <polygon points="9,20 4,14 4,26" fill="#92400e" stroke="#fde68a" stroke-width="1.1"/>
-          <circle cx="26" cy="18.5" r="1.3" fill="#fef3c7"/>
+          <path d="M4 21L9 13L10 21L9 29Z" fill="#9a3412" stroke="#fde68a" stroke-width="1"/>
+          <path d="M9 21C13 11 24 10 33 16C36 19 36 24 33 27C24 33 13 32 9 21Z" fill="#d97706" stroke="#fde68a" stroke-width="1.3"/>
+          <path d="M14 22C22 28 30 26 34 22C28 30 16 30 11 24Z" fill="#fef3c7" opacity="0.55"/>
+          <path d="M16 16C18 19 18 23 16 26M21 15C23 19 23 24 21 27M26 16.5C28 19.5 28 23 26 26" fill="none" stroke="#fffbeb" stroke-width="0.85" opacity="0.8"/>
+          <path d="M18 12.5C21 7 26 8.5 27 14" fill="#b45309" stroke="#fde68a" stroke-width="0.8"/>
+          <path d="M22 25L26 31L19 26Z" fill="#b45309" stroke="#fde68a" stroke-width="0.7"/>
+          <path d="M31.5 22C33.5 24.5 34.5 27 33 29" fill="none" stroke="#78350f" stroke-width="0.95" stroke-linecap="round"/>
+          <circle cx="30" cy="18.2" r="1.45" fill="#fff7ed" stroke="#451a03" stroke-width="0.55"/>
+          <circle cx="30.45" cy="18.2" r="0.55" fill="#451a03"/>
         `,
         fish_catfish: `
-          <path d="M8 21C14 14 25 14 31 21C25 27 14 27 8 21Z" fill="#334155" stroke="#94a3b8" stroke-width="1.4"/>
-          <polygon points="8,21 3,16 3,26" fill="#1e293b"/>
-          <path d="M30 22L36 26M30 20L36 18" stroke="#cbd5e1" stroke-width="1.3"/>
+          <path d="M31 19.5C36 16 39 14 39.5 12M31 21.5C37 23 39.5 27 38.5 30" fill="none" stroke="#e2e8f0" stroke-width="1.15" stroke-linecap="round"/>
+          <path d="M5 22L2 14L3 22L2 30Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>
+          <path d="M5 22C10 14 20 13 30 16.5C35 18.5 37 21.5 36 24.5C33 29 20 31 10 27C6 25 4 23.5 5 22Z" fill="#334155" stroke="#e2e8f0" stroke-width="1.25"/>
+          <path d="M22 16.5C30 15.5 36 18 36.5 22.5C33 21.5 28 21 24 22.5C26 19 24 17.5 22 16.5Z" fill="#1e293b"/>
+          <path d="M14 15C16 10 20 11 19.5 16" fill="#1e293b" stroke="#94a3b8" stroke-width="0.7"/>
+          <path d="M12 24C16 28 24 28 30 25" fill="none" stroke="#0f172a" stroke-width="1.3" opacity="0.45"/>
+          <circle cx="31.5" cy="18.6" r="1.15" fill="#fef08a" stroke="#0f172a" stroke-width="0.5"/>
+          <circle cx="31.9" cy="18.6" r="0.45" fill="#0f172a"/>
+          <path d="M18 17.5C20 19 22 18.5 24 17.2" fill="none" stroke="#94a3b8" stroke-width="0.7" opacity="0.7"/>
         `,
         fish_tuna: `
-          <path d="M8 20C14 11 25 11 32 20C25 29 14 29 8 20Z" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.4"/>
-          <polygon points="8,20 3,13 5,20 3,27" fill="#1e40af" stroke="#93c5fd" stroke-width="1.1"/>
-          <polygon points="18,13 21,8 23,13" fill="#60a5fa"/>
+          <path d="M7 20C4 12 3 10 6 7C7 13 8 17 9 20C8 23 7 27 6 33C3 30 4 28 7 20Z" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1"/>
+          <path d="M8 20C15 12 26 11.5 35 16.5C38 18.5 39 20.5 37 23C34 25 26 29.5 16 28C11 26.5 8 23.5 8 20Z" fill="#1d4ed8" stroke="#dbeafe" stroke-width="1.2"/>
+          <path d="M12 22C22 27.5 32 25.5 37 21.5C32 28 20 29 12 24.5Z" fill="#e0f2fe"/>
+          <path d="M20 13.5L24 6.5L28 14" fill="#1e3a8a" stroke="#93c5fd" stroke-width="0.8"/>
+          <path d="M18 25L22 31L16 26.5Z" fill="#1e3a8a" stroke="#93c5fd" stroke-width="0.7"/>
+          <circle cx="14.5" cy="15.2" r="0.85" fill="#facc15"/>
+          <circle cx="12.2" cy="17" r="0.7" fill="#facc15"/>
+          <circle cx="13" cy="25.5" r="0.7" fill="#facc15"/>
+          <circle cx="32.5" cy="18.2" r="1.3" fill="#f8fafc" stroke="#0f172a" stroke-width="0.5"/>
+          <circle cx="32.95" cy="18.2" r="0.5" fill="#0f172a"/>
+          <path d="M10 20.5H15" fill="none" stroke="#fde047" stroke-width="1.3" stroke-linecap="round"/>
         `,
         fish_generic: `
-          <path d="M9 20C14 13 24 13 31 20C24 27 14 27 9 20Z" fill="#0284c7" stroke="#bae6fd" stroke-width="1.4"/>
-          <polygon points="9,20 4,15 4,25" fill="#0369a1" stroke="#bae6fd" stroke-width="1.1"/>
-          <circle cx="26" cy="19" r="1.2" fill="#f8fafc"/>
+          <path d="M5 21L1.5 14L3 21L1.5 28Z" fill="#0369a1" stroke="#bae6fd" stroke-width="1"/>
+          <path d="M5 21C12 12 24 12 33 17C36.5 19.2 37.5 22.5 34 25.5C24 32 12 31 5 21Z" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.25"/>
+          <path d="M10 23C18 28 28 27 34 23.5C26 30 14 30 8 24.5Z" fill="#bae6fd" opacity="0.72"/>
+          <path d="M14 16.5C16 19.5 16 23.5 14 26.5M19 15.5C21 19.5 21 24.5 19 27.5M24 16.5C26 19.5 26 23.5 24 26" fill="none" stroke="#f0f9ff" stroke-width="0.8" opacity="0.75"/>
+          <path d="M16 14C19 8.5 24 10 24.5 15.5" fill="#0369a1" stroke="#bae6fd" stroke-width="0.8"/>
+          <path d="M20 24.5L25 31L18 25.5Z" fill="#0369a1" stroke="#bae6fd" stroke-width="0.7"/>
+          <path d="M28 17.8C27 20 27.4 22.4 29 23.4" fill="none" stroke="#075985" stroke-width="0.85"/>
+          <circle cx="30.2" cy="18.6" r="1.5" fill="#f8fafc" stroke="#0c4a6e" stroke-width="0.55"/>
+          <circle cx="30.7" cy="18.6" r="0.6" fill="#0c4a6e"/>
         `,
 
         potion_green: makePotion('#4ade80', '#15803d', '#86efac'),
         potion_blue: makePotion('#38bdf8', '#1d4ed8', '#93c5fd'),
         potion_purple: makePotion('#c084fc', '#6b21a8', '#e9d5ff'),
         potion_red: makePotion('#f87171', '#b91c1c', '#fecaca'),
+        potion_mana: makeMarkedPotion('#67e8f9', '#1e1b4b', '#a5f3fc', `
+          <polygon points="20,11.2 21.1,14.2 24.2,14.4 21.8,16.3 22.6,19.3 20,17.7 17.4,19.3 18.2,16.3 15.8,14.4 18.9,14.2" fill="#e0f2fe" stroke="#cffafe" stroke-width="0.6"/>
+        `),
+        potion_speed: makeMarkedPotion('#fde047', '#ca8a04', '#fef9c3', `
+          <path d="M6.5 14.5H12.5M5.5 17.5H11.5M6.5 20.5H12.5" fill="none" stroke="#fef08a" stroke-width="1.35" stroke-linecap="round"/>
+        `),
+        potion_strength: makeMarkedPotion('#fb923c', '#9a3412', '#ffedd5', `
+          <circle cx="20" cy="16.2" r="3.3" fill="#fff7ed" stroke="#9a3412" stroke-width="0.8"/>
+          <path d="M18.2 17.1V15.1M20 17.6V14.2M21.8 17.1V15.1" fill="none" stroke="#9a3412" stroke-width="1.05" stroke-linecap="round"/>
+        `),
+        potion_var_1: makeMarkedPotion('#2dd4bf', '#0f766e', '#99f6e4', `
+          <path d="M18 15.5C19 13.5 21 13.5 22 15.5C21 17.5 19 17.5 18 15.5Z" fill="none" stroke="#ccfbf1" stroke-width="1.1"/>
+        `),
+        potion_var_2: makeMarkedPotion('#fbbf24', '#b45309', '#fde68a', `
+          <polygon points="20,12.4 22.2,16.2 20,15.2 17.8,16.2" fill="#fffbeb"/>
+        `),
+        potion_var_3: makeMarkedPotion('#f472b6', '#9d174d', '#fbcfe8', `
+          <path d="M20 18C18.2 16.4 16.6 15.2 16.6 13.8C16.6 12.8 17.4 12.2 18.3 12.2C19.1 12.2 19.7 12.6 20 13.2C20.3 12.6 20.9 12.2 21.7 12.2C22.6 12.2 23.4 12.8 23.4 13.8C23.4 15.2 21.8 16.4 20 18Z" fill="#fce7f3"/>
+        `),
+        potion_var_4: makeMarkedPotion('#a3e635', '#3f6212', '#ecfccb', `
+          <ellipse cx="20" cy="15.5" rx="2.2" ry="3.2" transform="rotate(-25 20 15.5)" fill="#ecfccb"/>
+          <path d="M20 16.5V12.2" stroke="#3f6212" stroke-width="0.7"/>
+        `),
+        potion_var_5: makeMarkedPotion('#818cf8', '#312e81', '#e0e7ff', `
+          <circle cx="20" cy="15.5" r="2.3" fill="none" stroke="#e0e7ff" stroke-width="1.1"/>
+          <circle cx="20" cy="15.5" r="0.7" fill="#e0e7ff"/>
+        `),
+        potion_var_6: makeMarkedPotion('#fdba74', '#c2410c', '#ffedd5', `
+          <circle cx="17.6" cy="15" r="1.05" fill="#fff7ed"/><circle cx="20" cy="16.6" r="1.05" fill="#fff7ed"/><circle cx="22.4" cy="15" r="1.05" fill="#fff7ed"/>
+        `),
+        potion_var_7: makeMarkedPotion('#e2e8f0', '#475569', '#f8fafc', `
+          <path d="M20 12.2C17.6 14.2 17.6 16.8 20 18.2C22.4 16.4 22.4 14 20 12.2Z" fill="#f8fafc"/>
+        `),
+        potion_var_8: makeMarkedPotion('#475569', '#020617', '#c4b5fd', `
+          <path d="M16.5 13.2L23.5 17.8M23.5 13.2L16.5 17.8" fill="none" stroke="#ddd6fe" stroke-width="1.15" stroke-linecap="round"/>
+        `),
+        potion_var_9: makeMarkedPotion('#e879f9', '#86198f', '#fae8ff', `
+          <path d="M16.2 14.2L18.4 16.4L20.4 13.4L22.4 16.6L24 14.4" fill="none" stroke="#fdf4ff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+        `),
+        potion_var_10: makeMarkedPotion('#22d3ee', '#155e75', '#cffafe', `
+          <circle cx="20" cy="15.6" r="2.5" fill="none" stroke="#ecfeff" stroke-width="1.15"/>
+        `),
 
         ring: `
           <circle cx="20" cy="23" r="9.5" fill="none" stroke="#facc15" stroke-width="3.2"/>
@@ -5194,7 +5404,7 @@
       const icon = item?.icon || meta?.icon || '';
       const n = normalizeText(item?.name || '');
       return (
-        ['potion', 'potion_red', 'potion_blue', 'potion_green', 'potion_purple'].includes(icon) ||
+        POTION_ICON_KEYS.includes(icon) ||
         matchesKeywordFuzzy(n, ['lektvar', 'elixir', 'odvar', 'ranhojic'])
       );
     }
