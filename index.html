@@ -434,7 +434,11 @@
                 </div>
                 <div class="bg-obsidian border border-red-900/60 rounded-lg p-1 text-center">
                   <label class="block text-[10px] text-red-300/80">Aktuální</label>
-                  <input type="text" data-char="hpCurrent" placeholder="—" class="w-full bg-transparent text-center text-sm font-bold text-red-300 focus:outline-none" />
+                  <div class="flex items-center justify-center gap-0.5">
+                    <button type="button" onclick="bumpCharacterStat('hpCurrent', -1)" class="no-print h-6 min-w-[28px] px-1 rounded-md bg-parchmentCard hover:bg-borderWarm/70 border border-red-900/50 text-[10px] font-bold text-red-200 cursor-pointer">−1</button>
+                    <input type="text" data-char="hpCurrent" placeholder="—" class="min-w-0 flex-1 bg-transparent text-center text-sm font-bold text-red-300 focus:outline-none" />
+                    <button type="button" onclick="bumpCharacterStat('hpCurrent', 1)" class="no-print h-6 min-w-[28px] px-1 rounded-md bg-parchmentCard hover:bg-borderWarm/70 border border-red-900/50 text-[10px] font-bold text-red-200 cursor-pointer">+1</button>
+                  </div>
                 </div>
                 <div class="bg-obsidian border border-borderWarm rounded-lg p-1 text-center">
                   <label class="block text-[10px] text-inkMuted">Hr. smrti</label>
@@ -455,7 +459,11 @@
                 </div>
                 <div class="bg-obsidian border border-sky-900/60 rounded-lg p-1 text-center">
                   <label class="block text-[10px] text-sky-300/80">Aktuální</label>
-                  <input type="text" data-char="manaCurrent" placeholder="—" class="w-full bg-transparent text-center text-sm font-bold text-sky-300 focus:outline-none" />
+                  <div class="flex items-center justify-center gap-0.5">
+                    <button type="button" onclick="bumpCharacterStat('manaCurrent', -1)" class="no-print h-6 min-w-[28px] px-1 rounded-md bg-parchmentCard hover:bg-borderWarm/70 border border-sky-900/50 text-[10px] font-bold text-sky-200 cursor-pointer">−1</button>
+                    <input type="text" data-char="manaCurrent" placeholder="—" class="min-w-0 flex-1 bg-transparent text-center text-sm font-bold text-sky-300 focus:outline-none" />
+                    <button type="button" onclick="bumpCharacterStat('manaCurrent', 1)" class="no-print h-6 min-w-[28px] px-1 rounded-md bg-parchmentCard hover:bg-borderWarm/70 border border-sky-900/50 text-[10px] font-bold text-sky-200 cursor-pointer">+1</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -870,10 +878,10 @@
           <div>
             <label class="block text-[11px] text-inkMuted mb-1">Počet / množství</label>
             <div class="flex items-center gap-1">
-              <button type="button" onclick="changeModalItemCount(-1)" class="min-w-[36px] min-h-[36px] rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-sm font-bold text-inkLight cursor-pointer">−</button>
+              <button type="button" onclick="changeModalItemCount(-1)" class="min-w-[36px] min-h-[36px] rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-[11px] font-bold text-inkLight cursor-pointer">−1</button>
               <input type="text" id="modal-item-qty" oninput="handleModalItemFieldChange('qty', this.value)"
                 class="w-full px-2 py-1.5 rounded-xl bg-obsidian border border-borderWarm focus:border-gold focus:outline-none text-xs sm:text-sm text-center text-inkLight" />
-              <button type="button" onclick="changeModalItemCount(1)" class="min-w-[36px] min-h-[36px] rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-sm font-bold text-inkLight cursor-pointer">+</button>
+              <button type="button" onclick="changeModalItemCount(1)" class="min-w-[36px] min-h-[36px] rounded-xl bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-[11px] font-bold text-inkLight cursor-pointer">+1</button>
             </div>
           </div>
 
@@ -5088,6 +5096,17 @@
       });
     }
 
+    function bumpCharacterStat(key, delta) {
+      const raw = String(state.character[key] ?? '').trim().replace(',', '.');
+      const current = raw === '' ? 0 : Number(raw);
+      if (!Number.isFinite(current)) return;
+      const next = Math.round(current + delta);
+      state.character[key] = String(next);
+      const el = document.querySelector(`[data-char="${key}"]`);
+      if (el) el.value = state.character[key];
+      saveState();
+    }
+
     function formatSignedNumber(num) {
       if (num > 0) return `+${num}`;
       return String(num);
@@ -6246,13 +6265,41 @@
       renderEntries('notes', 'notes-list', 'text-emerald-300');
     }
 
+    const REPUTATION_LADDER = [
+      'Úhlavní nepřítel', 'Smrtelný nepřítel', 'Zapřisáhlý nepřítel', 'Krvavý nepřítel', 'Nenáviděný',
+      'Nepřítel', 'Odpůrce', 'Nepřátelský', 'Nevraživý', 'Chladný',
+      'Nedůvěřivý', 'Odměřený', 'Rezervovaný', 'Obezřetný', 'Vlažný',
+      'Neutrální',
+      'Známý', 'Nakloněný', 'Přívětivý', 'Sympatický', 'Přátelský',
+      'Spolehlivý', 'Spojenec', 'Věrný spojenec', 'Oddaný', 'Oddaný spojenec',
+      'Důvěrný přítel', 'Blízký přítel', 'Pokrevní druh', 'Neochvějný spojenec', 'Legenda'
+    ];
+
+    function reputationStepIndex(val) {
+      const v = Math.max(-100, Math.min(100, Number(val) || 0));
+      return Math.round(((v + 100) / 200) * (REPUTATION_LADDER.length - 1));
+    }
+
+    function reputationShade(step) {
+      if (step < 0) {
+        const t = Math.abs(step) / 15;
+        const hue = 32 - t * 32;
+        const light = 74 - t * 22;
+        return `hsl(${hue} 78% ${light}%)`;
+      }
+      if (step > 0) {
+        const t = step / 15;
+        const hue = 152 - t * 108;
+        const light = 58 + t * 10;
+        return `hsl(${hue} 72% ${light}%)`;
+      }
+      return '#a69684';
+    }
+
     function getReputationLabel(val) {
-      const v = Number(val);
-      if (v <= -60) return { text: 'Úhlavní nepřítel', color: 'text-red-400' };
-      if (v <= -20) return { text: 'Nepřátelský', color: 'text-orange-400' };
-      if (v < 20) return { text: 'Neutrální', color: 'text-inkMuted' };
-      if (v < 60) return { text: 'Přátelský', color: 'text-emerald-400' };
-      return { text: 'Oddaný spojenec', color: 'text-goldBright' };
+      const idx = reputationStepIndex(val);
+      const step = idx - 15;
+      return { text: REPUTATION_LADDER[idx], color: reputationShade(step) };
     }
 
     function renderReputation() {
@@ -6275,13 +6322,19 @@
               <button type="button" onclick="removeReputationRow(${idx})" class="w-7 h-7 rounded bg-crimson/20 hover:bg-crimson/40 text-red-300 text-xs shrink-0 cursor-pointer no-print">&times;</button>
             </div>
             <div class="bg-obsidian border border-borderWarm rounded-lg p-2 space-y-1">
-              <div class="flex items-center justify-between text-[11px]">
-                <span class="font-semibold ${status.color}" id="rep-label-${idx}">${status.text}</span>
-                <span class="font-bold text-inkLight" id="rep-val-${idx}">${val > 0 ? '+' + val : val}</span>
+              <div class="flex items-center justify-between text-[11px] gap-2">
+                <span class="font-semibold" style="color: ${status.color}" id="rep-label-${idx}">${status.text}</span>
+                <span class="font-bold text-inkLight shrink-0" id="rep-val-${idx}">${val > 0 ? '+' + val : val}</span>
               </div>
-              <input type="range" min="-100" max="100" step="5" value="${val}"
+              <input type="range" id="rep-slider-${idx}" min="-100" max="100" step="1" value="${val}"
                 oninput="updateReputation(${idx}, 'value', Number(this.value))"
                 class="w-full fluid-slider" />
+              <div class="flex items-center justify-center gap-1 no-print pt-0.5">
+                <button type="button" onclick="nudgeReputation(${idx}, -5)" class="min-h-[28px] min-w-[36px] px-1.5 rounded-lg bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-[11px] font-bold text-red-300 cursor-pointer">−5</button>
+                <button type="button" onclick="nudgeReputation(${idx}, -1)" class="min-h-[28px] min-w-[36px] px-1.5 rounded-lg bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-[11px] font-bold text-red-200 cursor-pointer">−1</button>
+                <button type="button" onclick="nudgeReputation(${idx}, 1)" class="min-h-[28px] min-w-[36px] px-1.5 rounded-lg bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-[11px] font-bold text-emerald-200 cursor-pointer">+1</button>
+                <button type="button" onclick="nudgeReputation(${idx}, 5)" class="min-h-[28px] min-w-[36px] px-1.5 rounded-lg bg-parchmentCard hover:bg-borderWarm/70 border border-borderWarm text-[11px] font-bold text-goldBright cursor-pointer">+5</button>
+              </div>
               <div class="flex justify-between text-[9px] text-inkMuted">
                 <span>-100</span>
                 <span>0</span>
@@ -6311,11 +6364,21 @@
         const num = document.getElementById(`rep-val-${idx}`);
         if (lbl) {
           lbl.textContent = status.text;
-          lbl.className = `font-semibold ${status.color}`;
+          lbl.className = 'font-semibold';
+          lbl.style.color = status.color;
         }
         if (num) num.textContent = val > 0 ? `+${val}` : `${val}`;
       }
       saveState();
+    }
+
+    function nudgeReputation(idx, delta) {
+      if (!state.reputation[idx]) return;
+      const current = Number(state.reputation[idx].value) || 0;
+      const next = Math.max(-100, Math.min(100, current + delta));
+      const slider = document.getElementById(`rep-slider-${idx}`);
+      if (slider) slider.value = String(next);
+      updateReputation(idx, 'value', next);
     }
 
     function removeReputationRow(idx) {
